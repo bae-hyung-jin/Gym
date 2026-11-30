@@ -1,0 +1,110 @@
+using System;
+using System.Runtime.InteropServices;
+using UnityEngine;
+
+namespace MiriSquat
+{
+    // [추가] JS(SendMessage("MiriBridge", ...))와 Unity C#을 연결하는 단일 브릿지
+    // 씬에서 반드시 이름이 정확히 "MiriBridge"인 GameObject에 부착한다.
+    public class PoseBridge : MonoBehaviour
+    {
+        public static PoseBridge Instance { get; private set; }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [DllImport("__Internal")] static extern void MiriSetPreviewVisible(int visible);
+#endif
+
+        [Header("▼ [디버그 로그]")]
+        [SerializeField] bool logIncomingFrames = false;
+
+        public event Action<PoseFrame> PoseReceived;
+        public event Action<EmgFrame> EmgReceived;
+        public event Action<string> StatusChanged;
+
+        public PoseFrame LastPose { get; private set; }
+        public EmgFrame LastEmg { get; private set; }
+        public string LastStatus { get; private set; } = "";
+
+        void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+        }
+
+        void OnEnable()
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            MiriSetPreviewVisible(1); // [추가] SquatStation 진입 시 웹캠 미리보기 표시
+#endif
+        }
+
+        void OnDisable()
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            MiriSetPreviewVisible(0); // [추가] 다른 씬으로 나갈 때 웹캠 미리보기 숨김
+#endif
+        }
+
+        void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        // JS SendMessage("MiriBridge", "OnPose", json) 진입점
+        public void OnPose(string json)
+        {
+            if (string.IsNullOrEmpty(json)) return;
+            try
+            {
+                var frame = JsonUtility.FromJson<PoseFrame>(json);
+                InjectPose(frame);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[PoseBridge] OnPose 파싱 실패: {e.Message}");
+            }
+        }
+
+        // JS SendMessage("MiriBridge", "OnEmg", json) 진입점
+        public void OnEmg(string json)
+        {
+            if (string.IsNullOrEmpty(json)) return;
+            try
+            {
+                var frame = JsonUtility.FromJson<EmgFrame>(json);
+                InjectEmg(frame);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[PoseBridge] OnEmg 파싱 실패: {e.Message}");
+            }
+        }
+
+        // JS SendMessage("MiriBridge", "OnPoseStatus", "camera_error"|"model_error"|"ready"|"no_korean_voice")
+        public void OnPoseStatus(string status)
+        {
+            LastStatus = status ?? "";
+            Debug.Log($"[PoseBridge] Status: {LastStatus}");
+            StatusChanged?.Invoke(LastStatus);
+        }
+
+        // 에디터 시뮬레이터(SquatSimulator)에서도 동일한 경로로 데이터 주입
+        public void InjectPose(PoseFrame frame)
+        {
+            LastPose = frame;
+            if (logIncomingFrames)
+                Debug.Log($"[PoseBridge] Pose t={frame.t:F2} ok={frame.ok} lk={frame.lk:F1} rk={frame.rk:F1} lean={frame.lean:F1} vis={frame.vis:F2}");
+            PoseReceived?.Invoke(frame);
+        }
+
+        public void InjectEmg(EmgFrame frame)
+        {
+            LastEmg = frame;
+            EmgReceived?.Invoke(frame);
+        }
+    }
+}

@@ -52,6 +52,8 @@ public class ExerciseStation : MonoBehaviour
     [SerializeField] string customHudTip;           // [추가] 운동 중 상단 HUD 한 줄 가이드
     [SerializeField] string customActionVerb;       // [추가] 인스펙터에서 직접 정할 버튼 문구 (예: 밀기, 모으기, 오르기)
     [SerializeField] bool isContinuousCardio;       // [추가] 천국의 계단처럼 앞으로만 계속 오르는 유산소 기구 체크박스
+    [SerializeField] bool forceDemoHandIK = false;  // [수정] 체크 시(또는 벤치프레스 자동) 시범자 손잡이 위치에 2-Bone IK 밀착 (다른 기구는 원래 애니메이션 유지)
+    [SerializeField] MuscleHighlighter.ExerciseMuscleGroup muscleGroupOverride = MuscleHighlighter.ExerciseMuscleGroup.Auto; // [추가] 3D 몸통 색칠 부위 (Auto면 기구 이름으로 자동 판별)
 
     // 운동 중에는 질문 버튼·T키·시점 고정 버튼을 막아 화면 버튼과 겹치지 않게 한다
     public static bool InUse { get; private set; }
@@ -68,8 +70,11 @@ public class ExerciseStation : MonoBehaviour
     bool holdBtn; // 화면의 누르기 버튼을 누르고 있는지
     CharacterController cc;
     Animator playerAnim;
+    MuscleHighlighter muscleHighlighter; // [추가] 운동 중 자극되는 근육 부위를 3D 보미오 몸에 색칠하는 컴포넌트
     Renderer[] demoRenderers; // 기존 시범 캐릭터 렌더러 (E키 운동 중 완벽 숨김, 끝나면 복구)
     Transform demoHips;       // 기존 시범 캐릭터 Hips 본 (보미오 앉는 위치 1:1 기준)
+    Transform demoLeftForeArm, demoLeftHand, demoRightForeArm, demoRightHand; // [추가] 시범 캐릭터 양손·팔꿈치 본 (손잡이 IK 정렬 기준)
+    bool demoIsMixamoRig;     // [추가] 동일 Mixamo 보미오 리그 여부 (손목 회전 1:1 복사 가능 판별)
     bool active, wentDown;
     float pull;
     float cardioTime;      // [추가] 천국의 계단(스텝밀) 전용: 역재생 없이 앞으로만 계속 오르는 연속 재생 시간(0~1 루프)
@@ -119,8 +124,13 @@ public class ExerciseStation : MonoBehaviour
             Transform armRoot = null;
             foreach (var t in machine.GetComponentsInChildren<Transform>(true))
             {
-                if (armRoot == null && t.name == "Armature") armRoot = t;
-                if (demoHips == null && t.name.Contains("Hips")) demoHips = t;
+                string tn = t.name;
+                if (armRoot == null && (tn == "Armature" || tn == "Bomio_Armature")) armRoot = t;
+                if (demoHips == null && tn.EndsWith("Hips")) demoHips = t;
+                if (demoLeftForeArm == null && (tn.EndsWith("LeftForeArm") || tn.EndsWith("LeftLowerArm"))) demoLeftForeArm = t;
+                if (demoLeftHand == null && tn.EndsWith("LeftHand")) { demoLeftHand = t; if (tn.Contains("mixamorig:")) demoIsMixamoRig = true; }
+                if (demoRightForeArm == null && (tn.EndsWith("RightForeArm") || tn.EndsWith("RightLowerArm"))) demoRightForeArm = t;
+                if (demoRightHand == null && tn.EndsWith("RightHand")) demoRightHand = t;
             }
             foreach (var r in machine.GetComponentsInChildren<Renderer>(true))
             {
@@ -172,7 +182,26 @@ public class ExerciseStation : MonoBehaviour
     }
 
     // [추가] 외부(DoorSurvey 자동 이동)에서 기구 표시 이름을 읽을 수 있도록 프로퍼티 공개
-    public string MachineDisplayName => machineName ?? "";
+    public string MachineDisplayName => FriendlyMachineName(machineName);
+
+    // [수정] 영어 기구명(힙 어덕션·암컬 등)을 완전히 빼고 어르신이 바로 이해하는 짧은 순우리말로 순화
+    public static string FriendlyMachineName(string raw)
+    {
+        string n = raw ?? "";
+        if (n.Contains("어덕션")) return "허벅지 안쪽 운동";
+        if (n.Contains("레그컬")) return "허벅지 뒤 운동";
+        if (n.Contains("벤치프레스")) return "누워서 가슴 운동";
+        if (n.Contains("계단") || n.Contains("스텝밀")) return "계단 오르기 운동";
+        if (n.Contains("스쿼트")) return "앉았다 일어서기 운동";
+        if (n.Contains("체스트")) return "앉아서 가슴 운동";
+        if (n.Contains("랫풀")) return "등 당기기 운동";
+        if (n.Contains("익스텐션")) return "허벅지 앞 운동";
+        if (n.Contains("레그프레스")) return "다리 밀기 운동";
+        if (n.Contains("암컬")) return "팔 운동";
+        if (n.Contains("풀업") || n.Contains("턱걸이")) return "매달리기 운동";
+        if (n.Contains("GX")) return "몸 풀기 스트레칭";
+        return n;
+    }
 
     // [수정] 인스펙터에 직접 적은 버튼 문구가 있으면 우선 사용, 비어 있으면 기구 이름으로 자동 선택
     string GetActionVerb()
@@ -189,14 +218,14 @@ public class ExerciseStation : MonoBehaviour
         return "당기기";
     }
 
-    // [추가] 신규 5종 포함 헬스장 전체 11종 기구의 운동 부위·사용법·안전 주의사항 데이터베이스
+    // [수정] 신규 5종 포함 헬스장 전체 11종 기구의 어르신 눈높이 쉬운 설명 데이터베이스
     MachineGuide GetMachineGuide()
     {
         string n = machineName ?? "";
         if (n.Contains("어덕션"))
             return new MachineGuide
             {
-                part = "허벅지 안쪽 · 골반 안정화",
+                part = "허벅지 안쪽 · 걸을 때 중심 잡기",
                 howTo = "의자에 등을 편히 붙이고 손잡이를 잡은 뒤, 양 무릎을 안쪽으로 천천히 모았다가 풀어 주세요.",
                 caution = "허리가 등받이에서 뜨지 않게 유지하고, 모을 때 숨을 내쉬세요.",
                 hudTip = "등받이 밀착 · 양 무릎을 부드럽게 모으기 · 아프면 즉시 멈춤"
@@ -204,7 +233,7 @@ public class ExerciseStation : MonoBehaviour
         if (n.Contains("레그컬"))
             return new MachineGuide
             {
-                part = "허벅지 뒤쪽 (햄스트링 · 무릎 보호)",
+                part = "허벅지 뒤쪽 · 걸을 때 무릎 보호",
                 howTo = "배와 허벅지를 패드에 대고 엎드린 뒤, 발목 패드를 엉덩이 쪽으로 천천히 접어 올리세요.",
                 caution = "허리가 과하게 꺾이지 않도록 상체를 패드에 붙이고 천천히 내리세요.",
                 hudTip = "무릎은 패드 고정 · 뒤꿈치를 엉덩이 쪽으로 천천히 접기"
@@ -214,13 +243,13 @@ public class ExerciseStation : MonoBehaviour
             {
                 part = "가슴 전체 · 어깨 앞쪽 · 팔 뒤쪽",
                 howTo = "벤치에 등을 대고 발을 바닥에 단단히 디딘 뒤, 양 손잡이를 천장 방향으로 부드럽게 밀어 올리세요.",
-                caution = "어깨가 귀 쪽으로 올라가지 않게 가슴을 펴고, 팔꿈치를 완전히 잠그지 마세요.",
+                caution = "어깨가 귀 쪽으로 올라가지 않게 가슴을 펴고, 팔꿈치를 끝까지 펴서 잠그지 마세요.",
                 hudTip = "양발 바닥 고정 · 가슴을 펴고 천장 방향으로 부드럽게 밀기"
             };
         if (n.Contains("계단") || n.Contains("스텝밀"))
             return new MachineGuide
             {
-                part = "심폐 지구력 · 하체 전체 체력",
+                part = "숨 차는 체력 · 다리 전체 힘",
                 howTo = "양쪽 손잡이를 가볍게 잡고 발바닥 전체로 계단을 밟으며 일정한 리듬으로 올라가세요.",
                 caution = "상체가 너무 숙여지지 않게 시선은 정면을 보고, 숨이 차면 바로 멈추세요.",
                 hudTip = "시선 정면 · 손잡이 가볍게 잡기 · 숨이 차면 쉬었다 하세요"
@@ -228,15 +257,15 @@ public class ExerciseStation : MonoBehaviour
         if (n.Contains("스쿼트"))
             return new MachineGuide
             {
-                part = "허벅지 전반 · 엉덩이 (등받이 허리 지지)",
+                part = "허벅지 전체 · 엉덩이 (등받이로 허리 안전)",
                 howTo = "어깨 패드 아래로 들어가 등을 기대고, 무릎을 굽혀 천천히 앉았다가 발판으로 밀어 일어나세요.",
-                caution = "무릎이 안쪽으로 모이지 않게 발끝 방향을 유지하고, 호흡을 참지 마세요.",
+                caution = "무릎이 안쪽으로 모이지 않게 발끝 방향을 유지하고, 숨을 참지 마세요.",
                 hudTip = "등받이 밀착 · 무릎과 발끝 같은 방향 · 천천히 앉았다 일어서기"
             };
         if (n.Contains("체스트"))
             return new MachineGuide
             {
-                part = "가슴 · 팔 뒤쪽 · 상체 밀기 근력",
+                part = "가슴 · 팔 뒤쪽 (문 밀기·상체 힘)",
                 howTo = "등받이에 등을 편하게 붙이고 손잡이를 잡은 뒤, 앞쪽으로 팔을 천천히 뻗어 밀어 주세요.",
                 caution = "밀 때 숨을 내쉬고, 어깨 앞쪽에 통증이 있으면 무리하게 뒤로 젖히지 마세요.",
                 hudTip = "등받이 밀착 · 숨을 내쉬며 앞쪽으로 천천히 밀기"
@@ -244,7 +273,7 @@ public class ExerciseStation : MonoBehaviour
         if (n.Contains("랫풀"))
             return new MachineGuide
             {
-                part = "등 근육 · 바른 상체 자세",
+                part = "등 전체 · 구부정한 어깨 펴기",
                 howTo = "의자에 앉아 위쪽 바를 넓게 잡고, 가슴 위쪽을 향해 팔꿈치를 아래로 천천히 당겨 내리세요.",
                 caution = "허리를 뒤로 과하게 젖히지 말고, 등을 조이는 느낌으로 부드럽게 당기세요.",
                 hudTip = "가슴 펴기 · 팔꿈치를 아래로 부드럽게 당기기"
@@ -252,7 +281,7 @@ public class ExerciseStation : MonoBehaviour
         if (n.Contains("익스텐션"))
             return new MachineGuide
             {
-                part = "허벅지 앞쪽 (대퇴사두근 · 무릎 지지)",
+                part = "허벅지 앞쪽 · 계단 오를 때 무릎 받쳐 주기",
                 howTo = "의자에 깊게 앉아 손잡이를 잡고, 발목 패드를 들어 올리듯 무릎을 천천히 펴 주세요.",
                 caution = "무릎을 탁 튕기지 말고 끝에서 잠깐 멈춘 뒤 천천히 내려 주세요.",
                 hudTip = "엉덩이 고정 · 반동 없이 무릎을 천천히 펴기"
@@ -260,7 +289,7 @@ public class ExerciseStation : MonoBehaviour
         if (n.Contains("레그프레스"))
             return new MachineGuide
             {
-                part = "허벅지 전반 · 엉덩이 하체 근력",
+                part = "허벅지 전체 · 엉덩이 (허리 부담 적은 하체 운동)",
                 howTo = "등받이에 허리를 꼭 붙이고 발판 중앙에 발을 올린 뒤, 다리 힘으로 발판을 천천히 밀어 주세요.",
                 caution = "무릎을 끝까지 쫙 펴서 잠그지 말고, 약간 여유를 둔 상태로 반복하세요.",
                 hudTip = "허리 등받이 밀착 · 무릎 완전히 잠그지 않기"
@@ -268,7 +297,7 @@ public class ExerciseStation : MonoBehaviour
         if (n.Contains("암컬"))
             return new MachineGuide
             {
-                part = "팔 앞쪽 (이두근 · 물건 들기 근력)",
+                part = "팔 앞쪽 · 장바구니·물건 드는 힘",
                 howTo = "앞쪽 패드에 팔꿈치를 안정적으로 고정하고, 손잡이를 어깨 쪽으로 천천히 접어 올리세요.",
                 caution = "어깨나 허리 반동을 쓰지 말고 팔 앞쪽 힘으로 부드럽게 올렸다 내려 주세요.",
                 hudTip = "팔꿈치 패드 고정 · 반동 없이 천천히 접어 올리기"
@@ -276,14 +305,14 @@ public class ExerciseStation : MonoBehaviour
         if (n.Contains("풀업") || n.Contains("턱걸이"))
             return new MachineGuide
             {
-                part = "등 상부 · 팔 전체 근력",
+                part = "등 위쪽 · 팔 전체 · 손아귀 힘",
                 howTo = "위쪽 바를 어깨너비보다 살짝 넓게 잡고, 가슴이 바에 가까워지도록 천천히 끌어올리세요.",
                 caution = "어깨가 아프면 무리하게 매달리지 말고 편한 범위까지만 천천히 연습하세요.",
                 hudTip = "어깨 힘 빼고 가슴을 바 쪽으로 천천히 끌어올리기"
             };
         return new MachineGuide
         {
-            part = "전신 근력 · 균형 운동",
+            part = "온몸 근력 · 균형 운동",
             howTo = "바른 자세로 기구에 자리 잡고 천천히 움직여 보세요.",
             caution = "아프거나 불편하면 바로 멈추고 쉬었다 하세요.",
             hudTip = "아프면 바로 멈추세요 · 쉬었다 하셔도 돼요"
@@ -311,10 +340,11 @@ public class ExerciseStation : MonoBehaviour
             return;
         }
         var g = GetEffectiveGuide();
-        if (infoTitleText != null)   infoTitleText.text   = $"{machineName}  안내";
-        if (infoPartText != null)    infoPartText.text    = $"운동 부위  ·  {g.part}";
-        if (infoHowToText != null)   infoHowToText.text   = $"사용법: {g.howTo}";
-        if (infoCautionText != null) infoCautionText.text = $"안전 팁: {g.caution}";
+        string niceName = FriendlyMachineName(machineName);
+        if (infoTitleText != null)   infoTitleText.text   = $"{niceName}  안내";
+        if (infoPartText != null)    infoPartText.text    = $"좋아지는 부위  ·  {g.part}";
+        if (infoHowToText != null)   infoHowToText.text   = $"하는 법: {g.howTo}";
+        if (infoCautionText != null) infoCautionText.text = $"주의할 점: {g.caution}";
         if (!infoCardRoot.activeSelf) infoCardRoot.SetActive(true);
     }
 
@@ -334,7 +364,8 @@ public class ExerciseStation : MonoBehaviour
             {
                 // [수정] 가까이 온 기구만 공용 PromptBanner + 기구 설명 카드를 함께 표시
                 promptOwner = this;
-                if (promptLabel != null) promptLabel.text = $"{machineName} 운동하기 (E)";
+                // [수정] 왼쪽 노란 원에 이미 E가 있으므로 중복 (E) 제거해 한 줄로 깔끔하게 표시
+                if (promptLabel != null) promptLabel.text = $"{FriendlyMachineName(machineName)} 하기";
                 if (promptBanner != null) promptBanner.SetActive(true);
                 ShowInfoCard();
                 if (kb.eKey.wasPressedThisFrame) Begin();
@@ -377,7 +408,9 @@ public class ExerciseStation : MonoBehaviour
             {
                 playerAnim.Play(playerAnimState, 0, cardioTime);
                 playerAnim.Update(0f);
+                ApplyDemoHandIK();
             }
+            if (muscleHighlighter != null) muscleHighlighter.UpdateHighlight(pull);
 
             UpdateExerciseUi(pressing);
 
@@ -404,7 +437,9 @@ public class ExerciseStation : MonoBehaviour
         {
             playerAnim.Play(playerAnimState, 0, pull * fullPullTime);
             playerAnim.Update(0f);
+            ApplyDemoHandIK();
         }
+        if (muscleHighlighter != null) muscleHighlighter.UpdateHighlight(pull);
 
         // [추가] 왼쪽 세로 힘 강도 게이지 & 버튼 눌림 피드백 실시간 갱신
         UpdateExerciseUi(pressing);
@@ -423,7 +458,7 @@ public class ExerciseStation : MonoBehaviour
     void UpdateExerciseUi(bool pressing)
     {
         if (hudTitleText != null)
-            hudTitleText.text = $"{machineName}  ·  {reps} / {targetReps}회";
+            hudTitleText.text = $"{FriendlyMachineName(machineName)}  ·  {reps} / {targetReps}회";
         if (hudSubText != null)
             hudSubText.text = GetEffectiveGuide().hudTip;
 
@@ -475,6 +510,34 @@ public class ExerciseStation : MonoBehaviour
         var rot = baseRot * Quaternion.Euler(-pitch, yaw + camYawOffset, 0f); // 기구 방향에 맞춘 3인칭 카메라 보정
         cam.transform.position = pivot + rot * new Vector3(0f, 0f, camDistance);
         cam.transform.LookAt(pivot);
+    }
+
+    // [수정] 벤치프레스(또는 forceDemoHandIK 체크 기구)에만 선택 적용 + 중복 호출 제거로 암컬 등 타 기구 팔 뻣뻣함 완벽 방지
+    void ApplyDemoHandIK()
+    {
+        bool needIK = forceDemoHandIK || (machineName != null && machineName.Contains("벤치프레스"));
+        if (!needIK || playerAnim == null || !playerAnim.isHuman) return;
+        if (demoLeftHand == null || demoRightHand == null) return;
+
+        SolveOneArm(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, demoLeftHand, demoLeftForeArm);
+        SolveOneArm(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, demoRightHand, demoRightForeArm);
+    }
+
+    void SolveOneArm(HumanBodyBones upBone, HumanBodyBones loBone, HumanBodyBones handBone, Transform demoHand, Transform demoElbow)
+    {
+        var up = playerAnim.GetBoneTransform(upBone);
+        var lo = playerAnim.GetBoneTransform(loBone);
+        var ha = playerAnim.GetBoneTransform(handBone);
+        if (up == null || lo == null || ha == null || demoHand == null) return;
+
+        float reach = (lo.position - up.position).magnitude + (ha.position - lo.position).magnitude;
+        float dist = Vector3.Distance(up.position, demoHand.position);
+        // 어깨에서 손 목표까지의 거리가 정상 팔 길이 범위 내일 때만 적용 (비정상 튐 방지)
+        if (dist < 0.08f || dist > reach * 1.35f) return;
+
+        Vector3 pole = demoElbow != null ? demoElbow.position : lo.position;
+        TrainerIK.Solve(up, lo, ha, demoHand.position, pole);
+        if (demoIsMixamoRig) ha.rotation = demoHand.rotation;
     }
 
     static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
@@ -532,15 +595,21 @@ public class ExerciseStation : MonoBehaviour
             {
                 player.transform.position += (targetHipsWorld.Value - bomioHips.position);
             }
+            ApplyDemoHandIK(); // [추가] 운동 시작 첫 프레임부터 양손을 손잡이에 정확히 밀착
         }
         else if (pose != null) pose.enabled = true;
+        // [추가] 운동 시작과 동시에 자극되는 근육 부위를 보미오 3D 모델에 색칠 시작
+        if (muscleHighlighter == null && player != null)
+            muscleHighlighter = player.GetComponent<MuscleHighlighter>() ?? player.gameObject.AddComponent<MuscleHighlighter>();
+        if (muscleHighlighter != null)
+            muscleHighlighter.BeginHighlight(machineName, muscleGroupOverride);
         fpCam.enabled = false; cam.gameObject.SetActive(true);
 
         if (trainer != null)
         {
             var g = GetEffectiveGuide();
             trainer.StartCoaching(seatPoint, faceT, an);
-            trainer.SayCoaching($"{machineName} 운동을 시작합니다! {g.part}에 좋은 기구예요. {g.howTo}");
+            trainer.SayCoaching($"{FriendlyMachineName(machineName)} 운동을 시작할게요! {g.part}에 좋아요. {g.howTo}");
         }
     }
 
@@ -552,6 +621,7 @@ public class ExerciseStation : MonoBehaviour
         if (exerciseHudRoot != null) exerciseHudRoot.SetActive(false);
 
         if (pose != null) pose.enabled = false;
+        if (muscleHighlighter != null) muscleHighlighter.EndHighlight(); // [추가] 운동 종료 시 근육 하이라이트 해제
         if (playerAnim != null && !string.IsNullOrEmpty(playerAnimState))
         {
             playerAnim.speed = 1f;
@@ -579,6 +649,11 @@ public class ExerciseStation : MonoBehaviour
                     : $"{reps}회 하셨어요. 수고하셨습니다! 불편한 곳이 있으면 현장 선생님과 먼저 이야기하세요.");
         }
 
-        if (reps > 0) SessionLog.Add(machineName, reps);
+        if (reps > 0)
+        {
+            SessionLog.Add(FriendlyMachineName(machineName), reps);
+            // [수정] 씬 Reload 여부와 무관하게 운동 종료 시 유머 실생활 일러스트 팝업이 100% 뜨도록 호출
+            WorkoutBenefitPopup.ShowOrCreate(machineName, reps, font);
+        }
     }
 }

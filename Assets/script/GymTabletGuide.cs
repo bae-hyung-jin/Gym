@@ -29,20 +29,20 @@ public class GymTabletGuide : MonoBehaviour
     [SerializeField] Text detailRecommendText;   // 우측 상세: 추천 대상
     [SerializeField] Button[] machineButtons;    // 좌측 11종 기구 버튼 (선택 하이라이트용)
 
-    [Header("▼ [기구 목록 (인스펙터에서 자유롭게 문구 수정 가능)]")]
+    [Header("▼ [기구 목록 (어르신 맞춤 순우리말 이름 · 인스펙터에서 자유 수정 가능)]")]
     [SerializeField] List<MachineEntry> machines = new()
     {
-        new MachineEntry { machineName = "체스트프레스", targetPart = "가슴 · 팔 뒤쪽 · 상체 밀기", howToUse = "등받이에 등을 편하게 붙이고 손잡이를 잡은 뒤, 앞쪽으로 팔을 천천히 뻗어 밀어 주세요.", safetyTip = "밀 때 숨을 내쉬고, 어깨 앞쪽에 통증이 있으면 범위를 줄여 주세요.", recommendedFor = "추천: 초보자 · 허리 부담 없이 상체 근력을 키우고 싶은 분", searchKeyword = "체스트" },
-        new MachineEntry { machineName = "플레이트 로디드 벤치프레스", targetPart = "가슴 전체 · 어깨 앞쪽 · 삼두근", howToUse = "벤치에 등을 대고 양발을 바닥에 단단히 디딘 뒤, 양 손잡이를 천장 방향으로 부드럽게 밀어 올리세요.", safetyTip = "어깨가 귀 쪽으로 올라가지 않게 가슴을 펴고, 팔꿈치를 완전히 잠그지 마세요.", recommendedFor = "추천: 상체 근력을 한 단계 더 탄탄하게 키우고 싶은 분", searchKeyword = "벤치프레스" },
-        new MachineEntry { machineName = "랫풀다운", targetPart = "등 근육 · 바른 상체 자세", howToUse = "의자에 앉아 위쪽 바를 넓게 잡고, 가슴 위쪽을 향해 팔꿈치를 아래로 천천히 당겨 내리세요.", safetyTip = "허리를 뒤로 과하게 젖히지 말고, 등을 조이는 느낌으로 부드럽게 당기세요.", recommendedFor = "추천: 굽은 등을 펴고 등 근력을 기르고 싶은 분", searchKeyword = "랫풀" },
-        new MachineEntry { machineName = "풀업바", targetPart = "등 상부 · 팔 전체 근력", howToUse = "위쪽 바를 어깨너비보다 살짝 넓게 잡고, 가슴이 바에 가까워지도록 천천히 끌어올리세요.", safetyTip = "어깨가 아프면 무리하게 매달리지 말고 편한 범위까지만 천천히 연습하세요.", recommendedFor = "추천: 상체 전반의 당기는 힘과 악력을 기르고 싶은 분", searchKeyword = "풀업" },
-        new MachineEntry { machineName = "암컬 머신", targetPart = "팔 앞쪽 (이두근 · 물건 들기 근력)", howToUse = "앞쪽 패드에 팔꿈치를 안정적으로 고정하고, 손잡이를 어깨 쪽으로 천천히 접어 올리세요.", safetyTip = "어깨나 허리 반동을 쓰지 말고 팔 앞쪽 힘으로 부드럽게 올렸다 내려 주세요.", recommendedFor = "추천: 장바구니·물건 들기 등 일상 팔 힘을 기르고 싶은 분", searchKeyword = "암컬" },
-        new MachineEntry { machineName = "파워 레그프레스", targetPart = "허벅지 전반 · 엉덩이 근력", howToUse = "등받이에 허리를 꼭 붙이고 발판 중앙에 발을 올린 뒤, 다리 힘으로 발판을 천천히 밀어 주세요.", safetyTip = "무릎을 끝까지 쫙 펴서 잠그지 말고, 약간 여유를 둔 상태로 반복하세요.", recommendedFor = "추천: 허리 부담을 줄이면서 탄탄한 하체 힘을 기르고 싶은 분", searchKeyword = "레그프레스" },
-        new MachineEntry { machineName = "레그 익스텐션", targetPart = "허벅지 앞쪽 (대퇴사두근 · 무릎 지지)", howToUse = "의자에 깊게 앉아 손잡이를 잡고, 발목 패드를 들어 올리듯 무릎을 천천히 펴 주세요.", safetyTip = "무릎을 탁 튕기지 말고 끝에서 잠깐 멈춘 뒤 천천히 내려 주세요.", recommendedFor = "추천: 무릎 주변 허벅지 앞쪽 근육을 안전하게 강화하고 싶은 분", searchKeyword = "익스텐션" },
-        new MachineEntry { machineName = "라잉 레그컬", targetPart = "허벅지 뒤쪽 (햄스트링 · 무릎 보호)", howToUse = "배와 허벅지를 패드에 대고 엎드린 뒤, 발목 패드를 엉덩이 쪽으로 천천히 접어 올리세요.", safetyTip = "허리가 과하게 꺾이지 않도록 상체를 패드에 붙이고 천천히 내리세요.", recommendedFor = "추천: 허벅지 뒤쪽 근력을 길러 무릎 관절을 보호하고 싶은 분", searchKeyword = "레그컬" },
-        new MachineEntry { machineName = "힙 어덕션", targetPart = "허벅지 안쪽 · 골반 안정화", howToUse = "의자에 등을 편히 붙이고 손잡이를 잡은 뒤, 양 무릎을 안쪽으로 천천히 모았다가 풀어 주세요.", safetyTip = "허리가 등받이에서 뜨지 않게 유지하고, 모을 때 숨을 내쉬세요.", recommendedFor = "추천: 걸을 때 중심 잡기·골반 안정화가 필요한 분", searchKeyword = "어덕션" },
-        new MachineEntry { machineName = "V-스쿼트", targetPart = "허벅지 전반 · 엉덩이 (허리 지지)", howToUse = "어깨 패드 아래로 들어가 등을 기대고, 무릎을 굽혀 천천히 앉았다가 발판으로 밀어 일어나세요.", safetyTip = "무릎이 안쪽으로 모이지 않게 발끝 방향을 유지하고, 호흡을 참지 마세요.", recommendedFor = "추천: 등받이 도움을 받으며 안정적으로 스쿼트를 하고 싶은 분", searchKeyword = "스쿼트" },
-        new MachineEntry { machineName = "천국의 계단 (스텝밀)", targetPart = "심폐 지구력 · 하체 전체 체력", howToUse = "양쪽 손잡이를 가볍게 잡고 발바닥 전체로 계단을 밟으며 일정한 리듬으로 올라가세요.", safetyTip = "상체가 너무 숙여지지 않게 시선은 정면을 보고, 숨이 차면 바로 멈추세요.", recommendedFor = "추천: 걷기 체력과 심폐 지구력을 함께 기르고 싶은 분", searchKeyword = "계단" },
+        new MachineEntry { machineName = "앉아서 가슴 운동", targetPart = "가슴 · 팔 뒤쪽 (문 밀기·상체 힘)", howToUse = "등받이에 등을 편하게 붙이고 손잡이를 잡은 뒤, 앞쪽으로 팔을 천천히 뻗어 밀어 주세요.", safetyTip = "밀 때 숨을 내쉬고, 어깨 앞쪽에 통증이 있으면 범위를 줄여 주세요.", recommendedFor = "추천: 처음 운동하는 분 · 허리 부담 없이 상체 힘을 키우고 싶은 분", searchKeyword = "체스트" },
+        new MachineEntry { machineName = "누워서 가슴 운동", targetPart = "가슴 전체 · 어깨 앞쪽 · 팔 뒤쪽", howToUse = "벤치에 등을 대고 양발을 바닥에 단단히 디딘 뒤, 양 손잡이를 천장 방향으로 부드럽게 밀어 올리세요.", safetyTip = "어깨가 귀 쪽으로 올라가지 않게 가슴을 펴고, 팔꿈치를 끝까지 잠그지 마세요.", recommendedFor = "추천: 가슴과 팔 힘을 한 단계 더 탄탄하게 키우고 싶은 분", searchKeyword = "벤치프레스" },
+        new MachineEntry { machineName = "등 당기기 운동", targetPart = "등 전체 · 구부정한 어깨 펴기", howToUse = "의자에 앉아 위쪽 바를 넓게 잡고, 가슴 위쪽을 향해 팔꿈치를 아래로 천천히 당겨 내리세요.", safetyTip = "허리를 뒤로 과하게 젖히지 말고, 등을 조이는 느낌으로 부드럽게 당기세요.", recommendedFor = "추천: 굽은 등을 펴고 바른 자세를 만들고 싶은 분", searchKeyword = "랫풀" },
+        new MachineEntry { machineName = "매달리기 운동", targetPart = "등 위쪽 · 팔 전체 · 손아귀 힘", howToUse = "위쪽 바를 어깨너비보다 살짝 넓게 잡고, 가슴이 바에 가까워지도록 천천히 끌어올리세요.", safetyTip = "어깨가 아프면 무리하게 매달리지 말고 편한 범위까지만 천천히 연습하세요.", recommendedFor = "추천: 팔 힘과 손아귀 힘을 함께 기르고 싶은 분", searchKeyword = "풀업" },
+        new MachineEntry { machineName = "팔 운동", targetPart = "팔 앞쪽 (장바구니·물건 드는 힘)", howToUse = "앞쪽 패드에 팔꿈치를 안정적으로 고정하고, 손잡이를 어깨 쪽으로 천천히 접어 올리세요.", safetyTip = "어깨나 허리 반동을 쓰지 말고 팔 앞쪽 힘으로 부드럽게 올렸다 내려 주세요.", recommendedFor = "추천: 장바구니나 무거운 물건을 편하게 들고 싶은 분", searchKeyword = "암컬" },
+        new MachineEntry { machineName = "다리 밀기 운동", targetPart = "허벅지 전체 · 엉덩이 (허리 부담 적음)", howToUse = "등받이에 허리를 꼭 붙이고 발판 중앙에 발을 올린 뒤, 다리 힘으로 발판을 천천히 밀어 주세요.", safetyTip = "무릎을 끝까지 쫙 펴서 잠그지 말고, 약간 여유를 둔 상태로 반복하세요.", recommendedFor = "추천: 허리에 무리 없이 탄탄한 다리 힘을 기르고 싶은 분", searchKeyword = "레그프레스" },
+        new MachineEntry { machineName = "허벅지 앞 운동", targetPart = "허벅지 앞쪽 (계단 오를 때 무릎 받쳐 줌)", howToUse = "의자에 깊게 앉아 손잡이를 잡고, 발목 패드를 들어 올리듯 무릎을 천천히 펴 주세요.", safetyTip = "무릎을 탁 튕기지 말고 끝에서 잠깐 멈춘 뒤 천천히 내려 주세요.", recommendedFor = "추천: 무릎을 든든하게 지켜 주는 허벅지 앞쪽 힘을 기르고 싶은 분", searchKeyword = "익스텐션" },
+        new MachineEntry { machineName = "허벅지 뒤 운동", targetPart = "허벅지 뒤쪽 (걸을 때 무릎 보호)", howToUse = "배와 허벅지를 패드에 대고 엎드린 뒤, 발목 패드를 엉덩이 쪽으로 천천히 접어 올리세요.", safetyTip = "허리가 과하게 꺾이지 않도록 상체를 패드에 붙이고 천천히 내리세요.", recommendedFor = "추천: 허벅지 뒤쪽을 튼튼하게 해 무릎 관절을 보호하고 싶은 분", searchKeyword = "레그컬" },
+        new MachineEntry { machineName = "허벅지 안쪽 운동", targetPart = "허벅지 안쪽 · 걸을 때 중심 잡기", howToUse = "의자에 등을 편히 붙이고 손잡이를 잡은 뒤, 양 무릎을 안쪽으로 천천히 모았다가 풀어 주세요.", safetyTip = "허리가 등받이에서 뜨지 않게 유지하고, 모을 때 숨을 내쉬세요.", recommendedFor = "추천: 걸을 때 비틀거리지 않고 중심을 잘 잡고 싶은 분", searchKeyword = "어덕션" },
+        new MachineEntry { machineName = "앉았다 일어서기 운동", targetPart = "허벅지 전체 · 엉덩이 (등받이로 허리 안전)", howToUse = "어깨 패드 아래로 들어가 등을 기대고, 무릎을 굽혀 천천히 앉았다가 발판으로 밀어 일어나세요.", safetyTip = "무릎이 안쪽으로 모이지 않게 발끝 방향을 유지하고, 숨을 참지 마세요.", recommendedFor = "추천: 등받이 도움을 받아 안전하게 앉았다 일어나기 연습을 하고 싶은 분", searchKeyword = "스쿼트" },
+        new MachineEntry { machineName = "계단 오르기 운동", targetPart = "숨 차는 체력 · 다리 전체 힘", howToUse = "양쪽 손잡이를 가볍게 잡고 발바닥 전체로 계단을 밟으며 일정한 리듬으로 올라가세요.", safetyTip = "상체가 너무 숙여지지 않게 시선은 정면을 보고, 숨이 차면 바로 멈추세요.", recommendedFor = "추천: 걷기 체력과 숨 차지 않는 튼튼한 다리를 기르고 싶은 분", searchKeyword = "계단" },
     };
 
     static readonly Color BtnNormal   = new Color(0.16f, 0.22f, 0.34f, 1f);
@@ -52,6 +52,25 @@ public class GymTabletGuide : MonoBehaviour
 
     void Start()
     {
+        // [추가] 씬에 저장된 옛 영어 이름을 어르신 쉬운 이름으로 자동 순화하고 좌측 버튼 라벨까지 동기화
+        if (machines != null)
+        {
+            for (int i = 0; i < machines.Count; i++)
+            {
+                machines[i].machineName = ExerciseStation.FriendlyMachineName(machines[i].machineName);
+                if (machineButtons != null && i < machineButtons.Length && machineButtons[i] != null)
+                {
+                    var lbl = machineButtons[i].GetComponentInChildren<Text>();
+                    if (lbl != null)
+                    {
+                        // 좌측 좁은 버튼에는 괄호 앞 쉬운 한글 이름만 깔끔하게 표시 (예: "팔 굽히기 운동")
+                        string full = machines[i].machineName;
+                        int p = full.IndexOf('(');
+                        lbl.text = p > 0 ? full.Substring(0, p).Trim() : full;
+                    }
+                }
+            }
+        }
         if (tabletPanel != null) tabletPanel.SetActive(false);
         SelectMachine(0);
     }
