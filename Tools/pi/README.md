@@ -2,7 +2,14 @@
 
 ## 1. 사전 준비
 - **OS**: Raspberry Pi OS 64-bit (Desktop)
-- **WebGL 빌드 복사**: Unity WebGL 빌드 출력 폴더를 `~/miriwabom_webgl`에 복사 (`index.html`, `Build/`, `miri/` 포함)
+- **WebGL 빌드 만들기** (`Assets/Editor/BuildWebGL.cs`): 출력은 `Builds/WebGL`(Git에 안 올라감). 템플릿 `MiriSquat`이 `miri/`를 넣는다.
+  - 에디터: `Tools > Build WebGL`
+  - 명령줄 (Windows, Unity를 닫고 프로젝트 폴더에서):
+    ```
+    "C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe" -batchmode -quit -projectPath . -buildTarget WebGL -executeMethod BuildWebGL.Build -logFile Builds\webgl_build.log
+    ```
+  - 선택 인자: `-buildPath <폴더>`, `-noOptimize`(릴리스 최적화 생략), `-development`(개발 빌드). 실패하면 종료 코드 1.
+- **WebGL 빌드 복사**: `Builds/WebGL` 폴더 내용을 `~/miriwabom_webgl`에 복사 (`index.html`, `Build/`, `miri/` 포함)
 - 실행 권한 부여:
   ```bash
   chmod +x ~/Gym/Tools/pi/start_station.sh ~/Gym/Tools/pi/serve_webgl.py
