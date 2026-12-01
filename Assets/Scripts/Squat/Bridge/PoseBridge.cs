@@ -1,6 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 using UnityEngine;
+using UnityEngine.Scripting;
 
 namespace MiriSquat
 {
@@ -79,6 +80,7 @@ namespace MiriSquat
         }
 
         // JS SendMessage("MiriBridge", "OnPose", json) 진입점
+        [Preserve]
         public void OnPose(string json)
         {
             if (string.IsNullOrEmpty(json)) return;
@@ -94,6 +96,7 @@ namespace MiriSquat
         }
 
         // JS SendMessage("MiriBridge", "OnEmg", json) 진입점
+        [Preserve]
         public void OnEmg(string json)
         {
             if (string.IsNullOrEmpty(json)) return;
@@ -109,6 +112,7 @@ namespace MiriSquat
         }
 
         // JS SendMessage("MiriBridge", "OnPoseStatus", "camera_error"|"model_error"|"ready"|"no_korean_voice")
+        [Preserve]
         public void OnPoseStatus(string status)
         {
             LastStatus = status ?? "";

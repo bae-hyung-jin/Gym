@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
+using UnityEngine.Scripting;
 
 namespace MiriSquat
 {
@@ -93,7 +94,8 @@ namespace MiriSquat
             UiPublished?.Invoke(CurrentUi);
         }
 
-        // JS SendMessage("MiriBridge", "OnRemote", json) 진입점
+        // JS SendMessage("MiriBridge", "OnRemote", json) 진입점 (JS에서만 불러서 코드 제거되지 않게 Preserve)
+        [Preserve]
         public void OnRemote(string json)
         {
             if (string.IsNullOrEmpty(json)) return;
@@ -109,6 +111,7 @@ namespace MiriSquat
         }
 
         // JS SendMessage("MiriBridge", "OnRemoteStatus", "online"|"offline") 진입점
+        [Preserve]
         public void OnRemoteStatus(string status)
         {
             bool online = string.Equals(status, "online", StringComparison.OrdinalIgnoreCase);
@@ -144,7 +147,11 @@ namespace MiriSquat
                 return false;
             }
 
-            if (seqConsumed)
+            // 꾹 누르기 버튼: "id:down" / "id:up"은 같은 화면에서 여러 번 오므로 소비 처리하지 않는다
+            bool holdEdge = id.EndsWith(":down", StringComparison.Ordinal) || id.EndsWith(":up", StringComparison.Ordinal);
+            string baseId = holdEdge ? id.Substring(0, id.LastIndexOf(':')) : id;
+
+            if (seqConsumed && !holdEdge)
             {
                 if (logRemoteEvents)
                     Debug.Log($"[RemoteBridge] 중복 입력 무시 ({source}: id={id}, seq={seq})");
@@ -156,7 +163,7 @@ namespace MiriSquat
                 bool valid = false;
                 for (int i = 0; i < CurrentUi.options.Count; i++)
                 {
-                    if (CurrentUi.options[i].id == id)
+                    if (CurrentUi.options[i].id == baseId)
                     {
                         valid = true;
                         break;
@@ -170,7 +177,7 @@ namespace MiriSquat
                 }
             }
 
-            seqConsumed = true;
+            if (!holdEdge) seqConsumed = true;
             LastInputSummary = $"{source}:{id} (seq {seq})";
             if (logRemoteEvents) Debug.Log($"[RemoteBridge] 선택 처리: {LastInputSummary}");
             OptionChosen?.Invoke(id);

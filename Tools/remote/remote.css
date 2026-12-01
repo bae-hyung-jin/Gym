@@ -120,6 +120,44 @@ body {
   font-size: clamp(44px, 4.4vw, 52px);
 }
 
+/* 선택지가 6~8개일 때: 2열 격자로 한 화면에 모두 보이게 */
+.options.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+  gap: 14px;
+}
+
+.options.grid .opt-btn {
+  min-height: 100px;
+  font-size: clamp(34px, 3.6vw, 44px);
+}
+
+/* 꾹 누르기 버튼: 누르는 동안만 동작 (큰 화면의 '오르기·당기기·밀기' 버튼) */
+.opt-btn.hold {
+  background: var(--yellow);
+  border-color: var(--navy);
+  flex-grow: 2;
+  flex-direction: column;
+  gap: 6px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.opt-btn.hold .hold-hint {
+  font-size: 0.5em;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+.opt-btn.hold.holding {
+  background: #ffb300;
+  border-width: 8px;
+  transform: scale(0.97);
+}
+
 /* 측정 중(남은 시간 + 횟수 크게) */
 .measure {
   flex: 1 1 auto;

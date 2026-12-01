@@ -116,6 +116,7 @@ public class ExerciseStation : MonoBehaviour
         if (promptBanner != null) promptBanner.SetActive(false);
         if (exerciseHudRoot != null) exerciseHudRoot.SetActive(false);
         WireSharedCanvasEvents();
+        MakePromptClickable();
 
         // 평소에는 기존 시범 캐릭터와 기구가 계속 시범 동작을 재생하도록 두고, 시범자 렌더러·Hips만 캐시
         if (machine != null)
@@ -541,6 +542,27 @@ public class ExerciseStation : MonoBehaviour
     }
 
     static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
+
+    // [추가] 기구 앞 안내 배너("○○ 하기")를 누를 수 있는 버튼으로 만든다.
+    // 마우스·터치로 눌러도 되고, 아이패드 리모컨(RemoteMirror)에도 "○○ 하기" 버튼으로 떠서 E 키 없이 시작할 수 있다.
+    void MakePromptClickable()
+    {
+        if (promptBanner == null || promptBanner.GetComponent<Button>() != null) return; // 여러 기구가 배너 하나를 함께 쓰므로 한 번만
+        var img = promptBanner.GetComponent<Image>();
+        if (img == null)
+        {
+            img = promptBanner.AddComponent<Image>();
+            img.color = new Color(0f, 0f, 0f, 0f);
+        }
+        img.raycastTarget = true;
+        var btn = promptBanner.AddComponent<Button>();
+        btn.targetGraphic = img;
+        btn.transition = Selectable.Transition.None;
+        btn.onClick.AddListener(() =>
+        {
+            if (promptOwner != null && !promptOwner.active && !InUse && !PlayerFreeze.Frozen) promptOwner.Begin();
+        });
+    }
 
     void Begin()
     {

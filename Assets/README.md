@@ -212,6 +212,15 @@ DoorSwitch               ← 오른쪽 벽면 스위치. DoorSwitch, Box Collide
 - 다시 만들려면 `blender -b --python make_eagle_human.py`를 실행한다 (원본 `Ch38_nonPBR.fbx`가 필요).
 - `make_avatar.py`는 초기 시도 스크립트이며 사용하지 않는다.
 
+## 아이패드 리모컨으로 모든 절차 진행 (RemoteMirror)
+
+- 어느 씬이든 `BridgeBootstrap`이 `MiriBridge`(RemoteBridge·RecordStore·PoseBridge)를 자동으로 만들고 `RemoteMirror`를 붙인다. 씬을 고칠 필요 없다.
+- `RemoteMirror`는 큰 화면에 보이는 uGUI `Button`을 아이패드에 그대로 띄운다. 팝업(화면을 거의 다 덮는 판이 있는 맨 위 캔버스)이 떠 있으면 그 팝업의 버튼만 보낸다. 제목·설명은 그 화면에서 가장 큰 글자 두 개.
+- `EventTrigger`의 PointerDown으로 동작하는 버튼(예: "오르기 (꾹 누르기)")은 아이패드에서도 누르는 동안만 눌린다.
+- 새 화면을 만들 때 규칙: 누르는 것은 반드시 uGUI `Button`으로 만든다 (키보드 전용 동작만 두지 않는다). 버튼 글자 첫 줄이 아이패드 버튼 이름이 된다. 한 화면 최대 8개.
+- 스쿼트 흐름(`ExperienceFlow`가 있는 SquatStation)은 직접 화면을 보내므로 자동 비추기를 끈다.
+- 에디터 콘솔에서 `[RemoteMirror] publish: 제목 [버튼…]` 로그로 아이패드에 무엇이 뜨는지 확인할 수 있다.
+
 ## 6. 알려진 문제와 할 일
 
 - [ ] 1인칭 모자·머리카락 숨김과 발소리를 코드로 넣었다. Windows 에디터에서 플레이로 확인하고 씬을 저장한다.

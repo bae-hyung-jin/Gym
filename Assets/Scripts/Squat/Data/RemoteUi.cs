@@ -9,11 +9,13 @@ namespace MiriSquat
     {
         public string id;
         public string label;
+        public bool hold; // true면 아이패드에서 누르는 동안 "id:down", 뗄 때 "id:up"을 보낸다 (꾹 누르기 버튼)
 
-        public RemoteOption(string id, string label)
+        public RemoteOption(string id, string label, bool hold = false)
         {
             this.id = id;
             this.label = label;
+            this.hold = hold;
         }
     }
 

@@ -102,6 +102,53 @@ function press(opt, btnEl) {
   });
 }
 
+// 꾹 누르기 버튼: 누르는 동안 "id:down", 뗄 때 "id:up"을 보낸다. 같은 화면에서 여러 번 눌러도 된다.
+function sendInput(id) {
+  if (!current || !db) return Promise.resolve();
+  return set(ref(db, `stations/${sid}/input`), {
+    id: String(id),
+    seq: Number(current.seq),
+    ts: Date.now(),
+  }).catch((err) => console.warn("[MiriRemote] 입력 전송 실패:", err));
+}
+
+function makeHoldButton(opt) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "opt-btn hold";
+  const main = document.createElement("span");
+  main.textContent = opt.label || opt.id;
+  const hint = document.createElement("span");
+  hint.className = "hold-hint";
+  hint.textContent = "누르고 있는 동안 움직여요";
+  btn.append(main, hint);
+
+  let down = false;
+  const start = (e) => {
+    e.preventDefault();
+    if (down) return;
+    down = true;
+    btn.classList.add("holding");
+    if (typeof navigator.vibrate === "function") navigator.vibrate(20);
+    acquireWakeLock();
+    try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+    sendInput(`${opt.id}:down`);
+  };
+  const stop = (e) => {
+    if (e) e.preventDefault();
+    if (!down) return;
+    down = false;
+    btn.classList.remove("holding");
+    sendInput(`${opt.id}:up`);
+  };
+  btn.addEventListener("pointerdown", start);
+  btn.addEventListener("pointerup", stop);
+  btn.addEventListener("pointercancel", stop);
+  btn.addEventListener("lostpointercapture", stop);
+  btn.addEventListener("contextmenu", (e) => e.preventDefault());
+  return btn;
+}
+
 function render(ui) {
   titleEl.textContent = ui.title || "";
   if (ui.sub && String(ui.sub).trim() !== "") {
@@ -112,17 +159,21 @@ function render(ui) {
     subEl.hidden = true;
   }
 
-  const opts = Array.isArray(ui.options) ? ui.options.slice(0, 5) : [];
+  const opts = Array.isArray(ui.options) ? ui.options.slice(0, 8) : [];
   const hasRemain = ui.info && typeof ui.info.remain === "number" && ui.info.remain >= 0;
 
   if (opts.length > 0) {
     measureEl.hidden = true;
     waitingEl.hidden = true;
     optionsEl.hidden = false;
-    optionsEl.className = `options count-${opts.length}`;
+    optionsEl.className = `options count-${opts.length}${opts.length > 5 ? " grid" : ""}`;
     optionsEl.innerHTML = "";
 
     for (const opt of opts) {
+      if (opt.hold) {
+        optionsEl.appendChild(makeHoldButton(opt));
+        continue;
+      }
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "opt-btn";

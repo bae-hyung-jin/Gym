@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
+using UnityEngine.Scripting;
 
 namespace MiriSquat
 {
@@ -70,6 +71,7 @@ namespace MiriSquat
         }
 
         // JS SendMessage("MiriBridge", "OnRecords", '{"items":[...]}') 진입점
+        [Preserve]
         public void OnRecords(string json)
         {
             if (string.IsNullOrEmpty(json)) return;

@@ -55,7 +55,7 @@ X-GNOME-Autostart-enabled=true
 python3 Tools/pi/serve_webgl.py 8000 /path/to/miriwabom_webgl
 ```
 크롬에서 `http://localhost:8000`을 열고 전체 화면(`Cmd+Ctrl+F` 또는 `F11`)으로 전환합니다.
-아이패드 리모컨은 Firebase를 통하므로 주소 변경 없이 그대로 동작합니다.
+아이패드 리모컨은 Firebase를 통하므로 주소 변경 없이 그대로 동작합니다. 입장 안내·설문·추천 코스·기구 운동·질문·요약 카드까지 큰 화면의 버튼이 아이패드에 자동으로 뜹니다 (`Assets/README.md`의 RemoteMirror 절).
 
 ## 6. 예비 라즈베리파이 SD 카드 복제
 설치와 12/16 리허설 검증이 끝나면 라즈베리파이 메뉴의 **Accessories → SD Card Copier**로 예비 MicroSD 카드에 그대로 복제하고 예비 기기에서 부팅을 1회 확인합니다.
