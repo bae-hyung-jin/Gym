@@ -8,6 +8,7 @@ import {
   maxPoseFps as cfgMaxPoseFps,
   showPerfBadge as cfgShowPerfBadge,
 } from "./config.js";
+import * as cfgAll from "./config.js"; // 손 커서 설정은 옛 config.js에 없어도 모듈이 깨지지 않게 이름공간으로 읽는다
 
 const WASM_ROOT = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
 const MODEL_URL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -20,6 +21,32 @@ let lastSendMs = 0;
 let lastNotFoundSendMs = 0;
 let poseFrames = 0;
 let poseFpsStart = performance.now();
+let lastInferMs = 0;
+let lastHandOk = false;
+let lastHandMissMs = 0;
+
+const handCursorOn = cfgAll.handCursor !== false;
+const handIntervalMs = 1000 / Math.max(1, cfgAll.handFps || 15);
+
+function sendHand(unityInstance, result, nowMs) {
+  const hand = window.MiriPoseCore.extractHand(result && result.landmarks && result.landmarks[0]);
+  if (hand.ok) {
+    lastHandOk = true;
+    sendTo(unityInstance, "MiriHandCursor", "OnHand", JSON.stringify(hand));
+  } else if (lastHandOk || nowMs - lastHandMissMs >= 500) {
+    // 손을 내리면 바로 한 번, 그 뒤로는 0.5초마다 한 번만 알린다
+    lastHandOk = false;
+    lastHandMissMs = nowMs;
+    sendTo(unityInstance, "MiriHandCursor", "OnHand", '{"ok":0}');
+  }
+}
+
+function sendTo(unityInstance, objectName, method, payload) {
+  if (!unityInstance) return;
+  try {
+    unityInstance.SendMessage(objectName, method, payload);
+  } catch (_) {}
+}
 
 function safeSend(unityInstance, method, payload) {
   if (!unityInstance) return;
@@ -94,16 +121,21 @@ async function startPoseRunner(unityInstance) {
     if (!running) return;
     requestAnimationFrame(tick);
 
-    // SquatStation 외 씬(intro, AIGym 등)에서는 추론을 건너뛰어 WebGL 프레임 확보
-    if (!sceneActive) return;
+    // SquatStation 외 씬(intro, AIGym 등)에서는 손 커서용으로만 느리게(handFps) 추론해 WebGL 프레임 확보
+    if (!sceneActive && !handCursorOn) return;
 
     const nowMs = performance.now();
-    if (nowMs - lastSendMs < minIntervalMs) return;
+    const interval = sceneActive ? minIntervalMs : handIntervalMs;
+    if (nowMs - lastInferMs < interval) return;
     if (!landmarker || video.readyState < 2) return;
     if (video.currentTime === lastVideoTime) return;
     lastVideoTime = video.currentTime;
+    lastInferMs = nowMs;
 
     const result = landmarker.detectForVideo(video, nowMs);
+    if (handCursorOn) sendHand(unityInstance, result, nowMs);
+    if (!sceneActive) return; // 스쿼트 자세 값은 SquatStation에서만 보낸다
+
     const frame = window.MiriPoseCore.extractPoseFrame(result, nowMs / 1000);
 
     if (ctx && cfgShowPreview !== false) {

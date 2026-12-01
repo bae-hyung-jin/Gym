@@ -105,12 +105,47 @@
     }
   }
 
+  // [추가] 손 커서: 팔꿈치보다 높이 든 손목을 찾아 화면 좌표(0~1, 왼쪽 위가 0)로 바꾼다.
+  // 어깨 너비를 기준으로 "편하게 닿는 상자"를 화면 전체로 늘리고, 거울처럼 좌우를 뒤집는다.
+  const HAND_BOX_W = 2.4;   // 어깨 너비의 몇 배를 화면 가로로 쓸지
+  const HAND_BOX_H = 1.8;   // 어깨 너비의 몇 배를 화면 세로로 쓸지
+  const HAND_BOX_UP = 0.3;  // 상자 가운데를 어깨선보다 어깨 너비의 몇 배만큼 위에 둘지
+
+  function vis(p) { return (p && typeof p.visibility === 'number') ? p.visibility : (p ? 1 : 0); }
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+  function round3(v) { return Math.round(v * 1000) / 1000; }
+
+  function extractHand(lm) {
+    if (!lm || lm.length < 17) return { ok: 0 };
+    const ls = lm[11], rs = lm[12];
+    if (vis(ls) < 0.5 || vis(rs) < 0.5) return { ok: 0 };
+    const sw = Math.hypot(ls.x - rs.x, ls.y - rs.y);
+    if (sw < 0.03) return { ok: 0 };
+
+    let best = null;
+    const pairs = [[15, 13], [16, 14]]; // [손목, 팔꿈치] 왼쪽·오른쪽
+    for (let i = 0; i < pairs.length; i++) {
+      const w = lm[pairs[i][0]], e = lm[pairs[i][1]];
+      if (vis(w) < 0.5 || !e) continue;
+      if (w.y >= e.y) continue;              // 손목이 팔꿈치보다 아래면 손을 내린 것
+      if (!best || w.y < best.y) best = w;   // 둘 다 들면 더 높은 손
+    }
+    if (!best) return { ok: 0 };
+
+    const cx = (ls.x + rs.x) * 0.5;
+    const cy = (ls.y + rs.y) * 0.5 - sw * HAND_BOX_UP;
+    const x = clamp01(0.5 - (best.x - cx) / (sw * HAND_BOX_W)); // 거울 모드
+    const y = clamp01(0.5 + (best.y - cy) / (sw * HAND_BOX_H));
+    return { ok: 1, x: round3(x), y: round3(y) };
+  }
+
   global.MiriPoseCore = {
     IDX: IDX,
     angle3D: angle3D,
     computeTorsoLean2D: computeTorsoLean2D,
     computeLowerBodyVisibility: computeLowerBodyVisibility,
     extractPoseFrame: extractPoseFrame,
+    extractHand: extractHand,
     drawPoseOverlay: drawPoseOverlay,
   };
 })(window);

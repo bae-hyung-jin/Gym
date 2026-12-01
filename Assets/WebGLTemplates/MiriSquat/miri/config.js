@@ -20,6 +20,10 @@ export const cameraHeight = 480;   // 느리면 240
 export const maxPoseFps = 30;      // 느리면 15
 export const showPerfBadge = false;
 
+// 손 커서: 웹캠으로 든 손을 따라가는 커서, 버튼 위에 1.5초 올리면 눌림 (모든 씬, SquatStation 제외)
+export const handCursor = true;    // 끄려면 false
+export const handFps = 15;         // 손 커서용 추론 속도. 라즈베리파이가 느리면 10
+
 window.MIRI_CONFIG = {
   firebaseConfig,
   stationId,
@@ -30,4 +34,6 @@ window.MIRI_CONFIG = {
   cameraHeight,
   maxPoseFps,
   showPerfBadge,
+  handCursor,
+  handFps,
 };

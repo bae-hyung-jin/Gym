@@ -57,5 +57,7 @@ python3 Tools/pi/serve_webgl.py 8000 /path/to/miriwabom_webgl
 크롬에서 `http://localhost:8000`을 열고 전체 화면(`Cmd+Ctrl+F` 또는 `F11`)으로 전환합니다.
 아이패드 리모컨은 Firebase를 통하므로 주소 변경 없이 그대로 동작합니다.
 
+웹캠 손 커서는 스쿼트 씬이 아닐 때도 `handFps`(기본 15)로 포즈 인식을 돌립니다. 라즈베리파이가 느리면 `miri/config.js`에서 `handFps`를 10으로 낮추거나 `handCursor: false`로 끕니다.
+
 ## 6. 예비 라즈베리파이 SD 카드 복제
 설치와 12/16 리허설 검증이 끝나면 라즈베리파이 메뉴의 **Accessories → SD Card Copier**로 예비 MicroSD 카드에 그대로 복제하고 예비 기기에서 부팅을 1회 확인합니다.

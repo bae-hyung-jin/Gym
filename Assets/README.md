@@ -212,6 +212,17 @@ DoorSwitch               ← 오른쪽 벽면 스위치. DoorSwitch, Box Collide
 - 다시 만들려면 `blender -b --python make_eagle_human.py`를 실행한다 (원본 `Ch38_nonPBR.fbx`가 필요).
 - `make_avatar.py`는 초기 시도 스크립트이며 사용하지 않는다.
 
+## 웹캠 손 커서 (HandCursor)
+
+- 큰 화면 앞 웹캠이 든 손을 따라가는 노란 원 커서를 띄운다. 버튼 위에 손을 **1.5초** 올려 두면 원이 차오르고 눌린다. 키보드·마우스·아이패드 없이 진행할 수 있다.
+- 손은 **팔꿈치보다 높이 들었을 때만** 잡는다. 손을 내리면 커서가 사라진다. 두 손을 들면 더 높은 손.
+- 가까운 버튼(1080p 기준 120px 안)으로 끌어당겨 맞추기 쉽게 하고, 팝업 뒤에 가려진 버튼은 고르지 않는다. 누른 뒤 같은 자리에서는 1.5초 쉬었다가 다시 누를 수 있다.
+- '꾹 누르기' 버튼(EventTrigger PointerDown, 예: "오르기 (꾹 누르기)")은 손을 올려 두는 동안만 눌린다.
+- SquatStation(ExperienceFlow가 있는 씬)에서는 스쿼트 동작과 헷갈리지 않게 끈다.
+- 설정: `Assets/WebGLTemplates/MiriSquat/miri/config.js`의 `handCursor`(끄려면 false), `handFps`(손 인식 속도, 기본 15). 대기 시간 등은 `Assets/Scripts/Squat/Bridge/HandCursor.cs` 위쪽 값.
+- 시험: 웹캠이 없는 에디터에서는 **F4**로 "마우스를 손처럼" 모드를 켜고, 클릭하지 말고 버튼 위에 올려 두기만 해서 확인한다.
+- 구조: `pose_runner.js`가 `MiriPoseCore.extractHand`로 손 위치(0~1)를 계산해 `SendMessage("MiriHandCursor", "OnHand", ...)`로 보낸다. Unity 쪽 `MiriHandCursor` 오브젝트는 시작할 때 자동으로 만들어지고 씬이 바뀌어도 남는다.
+
 ## 6. 알려진 문제와 할 일
 
 - [ ] 1인칭 모자·머리카락 숨김과 발소리를 코드로 넣었다. Windows 에디터에서 플레이로 확인하고 씬을 저장한다.
