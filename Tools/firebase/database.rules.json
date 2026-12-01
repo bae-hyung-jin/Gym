@@ -1,0 +1,28 @@
+{
+  "rules": {
+    "stations": {
+      "$sid": {
+        ".read": true,
+        "ui": {
+          ".write": true
+        },
+        "emg": {
+          ".write": true
+        },
+        "input": {
+          ".write": true,
+          ".validate": "newData.val() == null || (newData.hasChildren(['id', 'seq', 'ts']) && newData.child('id').isString() && newData.child('id').val().length <= 40 && newData.child('seq').isNumber())"
+        }
+      }
+    },
+    "records": {
+      ".read": true,
+      "$day": {
+        "$rid": {
+          ".write": "!data.exists()",
+          ".validate": "newData.hasChildren(['nick', 'age', 'sex', 'count', 'ts', 'team']) && newData.child('count').isNumber() && newData.child('count').val() >= 0 && newData.child('count').val() <= 60 && newData.child('nick').isString() && newData.child('nick').val().length <= 20"
+        }
+      }
+    }
+  }
+}

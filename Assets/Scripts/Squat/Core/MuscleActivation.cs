@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace MiriSquat
 {
-    // [추가] T6: 양쪽 허벅지 근전도(EMG) 기준값 보정 · 0~1 정규화 · 30초 평균/최고 기록
+    // P5-1: 양쪽 허벅지 근전도(EMG) 기준값 보정 · 0~1 정규화 · 30초 평균/최고 기록
     public class MuscleActivation : MonoBehaviour
     {
         [Header("▼ [정규화·연결 설정]")]
@@ -14,6 +14,12 @@ namespace MiriSquat
 
         public float NormalizedLeft { get; private set; }
         public float NormalizedRight { get; private set; }
+        public float RawLeft { get; private set; }
+        public float RawRight { get; private set; }
+        public float RestLeft => restL;
+        public float RestRight => restR;
+        public float MaxLeft => maxL;
+        public float MaxRight => maxR;
         public bool IsConnected { get; private set; }
 
         public float AvgLeft => sampleCount > 0 ? sumLeft / sampleCount : 0f;
@@ -61,7 +67,7 @@ namespace MiriSquat
 
         void Update()
         {
-            IsConnected = (Time.time - lastReceiveTime) <= disconnectTimeoutSeconds;
+            IsConnected = lastReceiveTime >= 0f && (Time.unscaledTime - lastReceiveTime) <= disconnectTimeoutSeconds;
         }
 
         public void ResetCalibration()
@@ -76,6 +82,15 @@ namespace MiriSquat
             NormalizedLeft = 0f;
             NormalizedRight = 0f;
             ResetRecording();
+        }
+
+        // 수동 보정(F2 등): 현재 기준값으로 즉시 재설정
+        public void Calibrate(float newRestL, float newRestR, float newMaxL, float newMaxR)
+        {
+            restL = newRestL;
+            restR = newRestR;
+            maxL = Mathf.Max(newMaxL, restL + minCalibrationSpan);
+            maxR = Mathf.Max(newMaxR, restR + minCalibrationSpan);
         }
 
         // 연습 단계 시작 2초 동안 가만히 앉은 상태의 평균값 측정 시작
@@ -129,8 +144,10 @@ namespace MiriSquat
 
         void OnEmgReceived(EmgFrame frame)
         {
-            lastReceiveTime = Time.time;
+            lastReceiveTime = Time.unscaledTime;
             IsConnected = true;
+            RawLeft = frame.l;
+            RawRight = frame.r;
 
             if (restCalibrating)
             {

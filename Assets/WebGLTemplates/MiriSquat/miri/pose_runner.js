@@ -1,12 +1,20 @@
-// [추가] Unity 로드 완료 후 웹캠 + MediaPipe PoseLandmarker를 구동하고 MiriBridge로 OnPose 전송
-import { FilesetResolver, PoseLandmarker } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
+// Unity 로드 완료 후 웹캠 + MediaPipe PoseLandmarker를 구동하고 MiriBridge로 OnPose 전송 (P1-2)
+import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+import {
+  showPreview as cfgShowPreview,
+  poseDelegate as cfgPoseDelegate,
+  cameraWidth as cfgCameraWidth,
+  cameraHeight as cfgCameraHeight,
+  maxPoseFps as cfgMaxPoseFps,
+  showPerfBadge as cfgShowPerfBadge,
+} from "./config.js";
 
-const WASM_ROOT = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm';
-const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+const WASM_ROOT = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
+const MODEL_URL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
 
 let landmarker = null;
 let running = false;
-let previewAllowedByScene = false; // [추가] SquatStation 씬 진입 시에만 웹캠 미리보기 표시
+let sceneActive = false; // SquatStation(PoseBridge) 활성 상태에서만 추론·미리보기 실행
 let lastVideoTime = -1;
 let lastSendMs = 0;
 let lastNotFoundSendMs = 0;
@@ -16,28 +24,29 @@ let poseFpsStart = performance.now();
 function safeSend(unityInstance, method, payload) {
   if (!unityInstance) return;
   try {
-    unityInstance.SendMessage('MiriBridge', method, payload);
-  } catch (e) {
+    unityInstance.SendMessage("MiriBridge", method, payload);
+  } catch (_) {
     // MiriBridge가 없는 다른 씬(intro, AIGym)에서는 조용히 무시
   }
 }
 
+function syncPreviewVisibility() {
+  const previewWrap = document.getElementById("miri-preview-wrap");
+  if (!previewWrap) return;
+  previewWrap.style.display = (cfgShowPreview !== false && sceneActive) ? "block" : "none";
+}
+
 async function startPoseRunner(unityInstance) {
-  const cfg = window.MIRI_CONFIG || {};
-  const previewWrap = document.getElementById('miri-preview-wrap');
-  const video = document.getElementById('miri-video');
-  const canvas = document.getElementById('miri-overlay');
-  const ctx = canvas ? canvas.getContext('2d') : null;
-  const perfEl = document.getElementById('miri-perf');
+  const video = document.getElementById("miri-video");
+  const canvas = document.getElementById("miri-overlay");
+  const ctx = canvas ? canvas.getContext("2d") : null;
+  const perfEl = document.getElementById("miri-perf");
 
-  if (previewWrap) {
-    // [수정] 처음에는 숨겨 두고 SquatStation(PoseBridge)이 활성화될 때만 표시
-    previewWrap.style.display = (cfg.showPreview !== false && previewAllowedByScene) ? 'block' : 'none';
-  }
+  syncPreviewVisibility();
 
-  const width = cfg.cameraWidth || 640;
-  const height = cfg.cameraHeight || 480;
-  const maxFps = Math.max(1, cfg.maxPoseFps || 30);
+  const width = cfgCameraWidth || 640;
+  const height = cfgCameraHeight || 480;
+  const maxFps = Math.max(1, cfgMaxPoseFps || 30);
   const minIntervalMs = 1000 / maxFps;
 
   // 1) 웹캠 시작
@@ -53,8 +62,8 @@ async function startPoseRunner(unityInstance) {
       canvas.height = video.videoHeight || height;
     }
   } catch (err) {
-    console.warn('[MiriPoseRunner] 카메라 권한/장치 오류:', err);
-    safeSend(unityInstance, 'OnPoseStatus', 'camera_error');
+    console.warn("[MiriPoseRunner] 카메라 권한/장치 오류:", err);
+    safeSend(unityInstance, "OnPoseStatus", "camera_error");
     return;
   }
 
@@ -64,26 +73,29 @@ async function startPoseRunner(unityInstance) {
     landmarker = await PoseLandmarker.createFromOptions(vision, {
       baseOptions: {
         modelAssetPath: MODEL_URL,
-        delegate: cfg.poseDelegate || 'GPU',
+        delegate: cfgPoseDelegate || "GPU",
       },
-      runningMode: 'VIDEO',
+      runningMode: "VIDEO",
       numPoses: 1,
       minPoseDetectionConfidence: 0.5,
       minPosePresenceConfidence: 0.5,
       minTrackingConfidence: 0.5,
     });
   } catch (err) {
-    console.warn('[MiriPoseRunner] MediaPipe 모델 로드 실패:', err);
-    safeSend(unityInstance, 'OnPoseStatus', 'model_error');
+    console.warn("[MiriPoseRunner] MediaPipe 모델 로드 실패:", err);
+    safeSend(unityInstance, "OnPoseStatus", "model_error");
     return;
   }
 
-  safeSend(unityInstance, 'OnPoseStatus', 'ready');
+  safeSend(unityInstance, "OnPoseStatus", "ready");
   running = true;
 
   function tick() {
     if (!running) return;
     requestAnimationFrame(tick);
+
+    // SquatStation 외 씬(intro, AIGym 등)에서는 추론을 건너뛰어 WebGL 프레임 확보
+    if (!sceneActive) return;
 
     const nowMs = performance.now();
     if (nowMs - lastSendMs < minIntervalMs) return;
@@ -94,25 +106,25 @@ async function startPoseRunner(unityInstance) {
     const result = landmarker.detectForVideo(video, nowMs);
     const frame = window.MiriPoseCore.extractPoseFrame(result, nowMs / 1000);
 
-    if (ctx && cfg.showPreview !== false) {
+    if (ctx && cfgShowPreview !== false) {
       window.MiriPoseCore.drawPoseOverlay(ctx, result.landmarks && result.landmarks[0], canvas.width, canvas.height);
     }
 
     if (frame.ok) {
       lastSendMs = nowMs;
-      safeSend(unityInstance, 'OnPose', JSON.stringify(frame));
+      safeSend(unityInstance, "OnPose", JSON.stringify(frame));
     } else if (nowMs - lastNotFoundSendMs >= 500) {
-      // 사람 미감지 시 1초에 2번만 ok:false 전송
+      // 사람 미감지 시 1초에 2번만 ok:false 전송 (4-1 규격)
       lastNotFoundSendMs = nowMs;
       lastSendMs = nowMs;
-      safeSend(unityInstance, 'OnPose', JSON.stringify(frame));
+      safeSend(unityInstance, "OnPose", JSON.stringify(frame));
     }
 
     poseFrames++;
-    if (cfg.showPerfBadge && perfEl && nowMs - poseFpsStart >= 1000) {
+    if (cfgShowPerfBadge && perfEl && nowMs - poseFpsStart >= 1000) {
       const pfps = (poseFrames * 1000) / (nowMs - poseFpsStart);
-      perfEl.style.display = 'block';
-      perfEl.textContent = `Pose ${pfps.toFixed(1)} fps | ${frame.ok ? `무릎 ${frame.lk}/${frame.rk}°` : '미감지'}`;
+      perfEl.style.display = "block";
+      perfEl.textContent = `Pose ${pfps.toFixed(1)} fps | ${frame.ok ? `무릎 ${frame.lk}/${frame.rk}°` : "미감지"}`;
       poseFrames = 0;
       poseFpsStart = nowMs;
     }
@@ -123,12 +135,9 @@ async function startPoseRunner(unityInstance) {
 
 window.MiriPoseRunner = { start: startPoseRunner };
 
-// [추가] Unity PoseBridge(SquatStation)에서 호출해 웹캠 미리보기 표시/숨김 제어
-window.miriSetPreviewVisible = function (visible) {
-  previewAllowedByScene = !!visible;
-  const cfg = window.MIRI_CONFIG || {};
-  const previewWrap = document.getElementById('miri-preview-wrap');
-  if (previewWrap) {
-    previewWrap.style.display = (cfg.showPreview !== false && previewAllowedByScene) ? 'block' : 'none';
-  }
+// Unity PoseBridge(SquatStation)에서 호출해 미리보기 표시 및 추론 활성 제어 (4-9 MiriSetPreview)
+window.miriSetPreview = function (on) {
+  sceneActive = !!on;
+  syncPreviewVisibility();
 };
+window.miriSetPreviewVisible = window.miriSetPreview;

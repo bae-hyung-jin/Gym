@@ -506,6 +506,12 @@ GameObject:
   - component: {fileID: 100408}
   - component: {fileID: 100409}
   - component: {fileID: 100410}
+  - component: {fileID: 100411}
+  - component: {fileID: 100412}
+  - component: {fileID: 100413}
+  - component: {fileID: 100414}
+  - component: {fileID: 100415}
+  - component: {fileID: 100416}
   m_Layer: 0
   m_Name: MiriBridge
   m_TagString: Untagged
@@ -666,6 +672,10 @@ MonoBehaviour:
   counter: {fileID: 100405}
   muscleActivation: {fileID: 100406}
   resultCard: {fileID: 100409}
+  remoteBridge: {fileID: 100411}
+  recordStore: {fileID: 100412}
+  recordBoardView: {fileID: 100413}
+  stationHud: {fileID: 100414}
   panelSafety: {fileID: 210001}
   panelProfile: {fileID: 220001}
   panelPractice: {fileID: 230001}
@@ -701,6 +711,76 @@ MonoBehaviour:
   practiceRestCalibSeconds: 2
   missingPauseThresholdSeconds: 5
   resultAutoResetSeconds: 30
+  optionHighlightSeconds: 0.5
+--- !u!114 &100411
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 113fca3e36099848cb538ad9f8f094c9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiriSquat.RemoteBridge
+  logRemoteEvents: 0
+--- !u!114 &100412
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d472f0129f2b2c7aa66d8037d1bb748e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiriSquat.RecordStore
+  teamMode: 0
+--- !u!114 &100413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b9a6ca6a0e7ec929cb08e519ecf1b42, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiriSquat.RecordBoardView
+  recordStore: {fileID: 100412}
+  normsAsset: {fileID: 11400000, guid: f5a1000e4a2b4c3d8e9f01234567890e, type: 2}
+--- !u!114 &100414
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb275cd0d7591452e47cd478c5fb3f8b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiriSquat.StationHud
+  remoteBridge: {fileID: 100411}
+  highlightDuration: 0.5
+--- !u!114 &100415
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9558d36911ee91d9aeca8059ae995ef9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiriSquat.StaffKeys
+  flow: {fileID: 100410}
+  remoteBridge: {fileID: 100411}
+  debugOverlay: {fileID: 100416}
+--- !u!114 &100416
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adbc28480d0e62236407763e7fe29088, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiriSquat.DebugOverlay
+  visibleOnStart: 0
+  flow: {fileID: 100410}
+  counter: {fileID: 100405}
+  muscle: {fileID: 100406}
+  remoteBridge: {fileID: 100411}
+  recordStore: {fileID: 100412}
 --- !u!1 &200001
 GameObject:
   m_ObjectHideFlags: 0

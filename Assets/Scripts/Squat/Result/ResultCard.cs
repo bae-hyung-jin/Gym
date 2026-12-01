@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace MiriSquat
 {
-    // [추가] T5: 4칸 결과 카드 (1. 오늘 횟수 / 2. 연령대 기준 비교 / 3. 근육 사용 / 4. AI 코칭 한마디 + 면책 문구)
+    // P4-2: 4칸 결과 카드 (1. 오늘 횟수 / 2. 연령대 기준 비교 + 범위 막대 / 3. 근육 사용 / 4. AI 코칭 한마디 + 면책 문구)
     public class ResultCard : MonoBehaviour
     {
         [Header("▼ [데이터·클라이언트 참조]")]
@@ -20,6 +20,10 @@ namespace MiriSquat
         [SerializeField] UiTextSlot card4CoachText;       // 4칸: AI 코칭 한마디
         [SerializeField] UiTextSlot citationText;         // 기준표 출처 작은 글씨
         [SerializeField] UiTextSlot disclaimerText;       // 하단 면책 문구
+
+        [Header("▼ [2칸 범위 막대 (선택 연결)]")]
+        [SerializeField] RectTransform normBarTrack;
+        [SerializeField] RectTransform normBarMarker;
 
         [Header("▼ [실생활 도움 유머 일러스트 (선택)]")]
         [SerializeField] UnityEngine.UI.Image benefitIllustration;
@@ -37,7 +41,7 @@ namespace MiriSquat
 
         ChairStandNorms runtimeNorms;
 
-        ChairStandNorms ActiveNorms
+        public ChairStandNorms ActiveNorms
         {
             get
             {
@@ -64,10 +68,11 @@ namespace MiriSquat
             // 1칸: 오늘 횟수
             card1CountText.SetText($"{count}회");
 
-            // 2칸: 연령대 기준 비교 + 하체 건강 나이(참고용)
-            card2NormText.SetText($"{eval.levelSummary}\n{eval.levelDetail}\n하체 건강 나이: {eval.fitnessAgeText}");
+            // 2칸: 연령대 기준 비교 + 체력 나이(참고용) + 다음 목표
+            card2NormText.SetText($"{eval.levelSummary}\n{eval.levelDetail}\n체력 나이: {eval.fitnessAgeText}\n다음 목표: {eval.nextGoalCount}회");
+            UpdateNormBar(eval.barPosition01);
 
-            // 3칸: 허벅지 힘쓰기 (왼/오른 평균·최고, 좌우 차이 표시)
+            // 3칸: 허벅지 근육 사용 (왼/오른 평균·최고, 좌우 차이 표시)
             if (hadEmg || avgLeft > 0.01f || avgRight > 0.01f)
             {
                 int al = Mathf.RoundToInt(avgLeft * 100f);
@@ -94,8 +99,8 @@ namespace MiriSquat
                 benefitIllustration.gameObject.SetActive(benefitIllustration.sprite != null);
             }
 
-            // 4칸: Claude AI 코칭 한마디 (요청 중 안내 -> 응답/기본 문구)
-            card4CoachText.SetText("맞춤 코칭 한마디를 준비하고 있어요...");
+            // 4칸: Claude AI 코칭 한마디 (P4-4 지정 로딩 문구 -> 응답/기본 문구)
+            card4CoachText.SetText("코치가 한마디 준비 중이에요…");
             Speech.Say($"수고하셨어요! 서른 초 동안 {Speech.KoreanCount(count)} 번 일어나셨고, {eval.levelSummary}.");
 
             var req = new CoachClient.CoachRequest
@@ -120,14 +125,22 @@ namespace MiriSquat
             }
             else
             {
-                string localFallback = eval.levelCode == "below"
-                    ? "끝까지 해내신 것만으로도 정말 훌륭해요! 하루에 조금씩 꾸준히 연습해 보세요."
-                    : "아주 잘하셨어요! 다음에도 지금처럼 천천히 호흡하며 이어가 보세요.";
+                string localFallback = CoachClient.PickFallback(req);
                 card4CoachText.SetText(localFallback);
             }
         }
 
-        // [추가] 의자 앉았다 일어나기 횟수 결과별 유머러스한 K-시니어 실생활 도움 문구
+        void UpdateNormBar(float pos01)
+        {
+            if (normBarTrack == null || normBarMarker == null) return;
+            float w = normBarTrack.rect.width;
+            if (w <= 1f) return;
+            float x = Mathf.Lerp(-w * 0.5f, w * 0.5f, Mathf.Clamp01(pos01));
+            var p = normBarMarker.anchoredPosition;
+            p.x = x;
+            normBarMarker.anchoredPosition = p;
+        }
+
         static string PickLifeHumor(string levelCode)
         {
             if (levelCode == "above")

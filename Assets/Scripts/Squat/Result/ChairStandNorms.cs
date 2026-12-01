@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace MiriSquat
 {
-    // [추가] T5: 30초 의자 일어서기 연령대별 기준표 ScriptableObject (국민체력100 또는 Rikli & Jones 수치 교체 가능)
+    // P4-1 / P4-2: 30초 의자 일어서기 연령대별 기준표 ScriptableObject (Rikli & Jones / 국민체력100 교체 가능)
     [CreateAssetMenu(fileName = "ChairStandNorms", menuName = "MiriSquat/Chair Stand Norms")]
     public class ChairStandNorms : ScriptableObject
     {
@@ -28,10 +28,14 @@ namespace MiriSquat
             public string ageGroupCode;   // 예: "70-74"
             public string ageGroupLabel;  // 예: "70~74세"
             public string levelCode;      // "above" | "within" | "below"
-            public string levelSummary;   // 예: "기준 안이에요"
-            public string levelDetail;    // 예: "70~74세 여성 기준(10~15회) 안이에요"
+            public string levelSummary;   // "기준보다 높아요!" | "기준 안이에요" | "기준보다 조금 낮아요"
+            public string levelDetail;    // 예: "70~74세 여성 기준(10~15회) 안이에요."
             public string fitnessAgeText; // 예: "약 70~74세 수준 (참고용)"
             public string sourceCitation;
+            public int minCount;
+            public int maxCount;
+            public int nextGoalCount;     // "다음 목표: ○회" (하위/꼴찌 표현 금지)
+            public float barPosition01;   // 범위 막대(0~1) 위 내 위치 (0.25=min, 0.75=max)
         }
 
         [Header("▼ [기준 출처 표기]")]
@@ -61,11 +65,22 @@ namespace MiriSquat
             return inst;
         }
 
+        public static int ParseStartAge(string ageGroup)
+        {
+            if (string.IsNullOrEmpty(ageGroup)) return 70;
+            if (ageGroup.StartsWith("60")) return 60;
+            if (ageGroup.StartsWith("65")) return 65;
+            if (ageGroup.StartsWith("70")) return 70;
+            if (ageGroup.StartsWith("75")) return 75;
+            if (ageGroup.StartsWith("85")) return 85;
+            if (ageGroup.StartsWith("90")) return 90;
+            return 80; // "80+" 및 "80-84"는 80~84 행 사용 (P4-1)
+        }
+
         public Evaluation Evaluate(int startAge, bool isFemale, int count)
         {
             var list = (entries != null && entries.Length > 0) ? entries : DefaultEntries();
 
-            // 선택한 연령대에 가장 가까운 항목 찾기
             AgeRangeNorm selected = list[0];
             int bestAgeDiff = int.MaxValue;
             for (int i = 0; i < list.Length; i++)
@@ -85,24 +100,33 @@ namespace MiriSquat
             string levelCode;
             string levelSummary;
             string levelDetail;
+            int nextGoal;
+
             if (count > max)
             {
                 levelCode = "above";
-                levelSummary = "또래 평균보다 훌륭해요!";
-                levelDetail = $"{selected.label}세 {sexKor} 평균({min}~{max}회)보다 높아요!";
+                levelSummary = "기준보다 높아요!";
+                levelDetail = $"{selected.label}세 {sexKor} 기준({min}~{max}회)보다 높아요!";
+                nextGoal = count + 1;
             }
             else if (count >= min)
             {
                 levelCode = "within";
-                levelSummary = "또래 평균만큼 잘하셨어요";
-                levelDetail = $"{selected.label}세 {sexKor} 평균({min}~{max}회) 안에 들어요.";
+                levelSummary = "기준 안이에요";
+                levelDetail = $"{selected.label}세 {sexKor} 기준({min}~{max}회) 안이에요.";
+                nextGoal = Mathf.Min(max + 1, count + 2);
             }
             else
             {
                 levelCode = "below";
-                levelSummary = "조금 아쉬워요";
-                levelDetail = $"{selected.label}세 {sexKor} 평균({min}~{max}회)보다 조금 적어요.\n꾸준히 하시면 금방 좋아져요!";
+                levelSummary = "기준보다 조금 낮아요";
+                levelDetail = $"{selected.label}세 {sexKor} 기준({min}~{max}회)보다 조금 적어요.\n꾸준히 하시면 좋아져요!";
+                nextGoal = Mathf.Min(min, count + 2);
             }
+
+            // 범위 막대 위치 계산: min = 0.25, max = 0.75 기준 선형 보간
+            float span = Mathf.Max(1f, max - min);
+            float barPos = Mathf.Clamp01(0.25f + ((count - min) / span) * 0.5f);
 
             // 체력 나이(참고용): 같은 성별 표에서 범위 중간값과 가장 가까운 연령대
             AgeRangeNorm closest = list[0];
@@ -130,6 +154,10 @@ namespace MiriSquat
                 levelDetail = levelDetail,
                 fitnessAgeText = fitnessAge,
                 sourceCitation = sourceCitation,
+                minCount = min,
+                maxCount = max,
+                nextGoalCount = nextGoal,
+                barPosition01 = barPos,
             };
         }
     }

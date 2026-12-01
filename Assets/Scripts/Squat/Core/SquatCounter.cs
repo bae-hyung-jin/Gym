@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace MiriSquat
 {
-    // [추가] T3: 의자 스쿼트 횟수 카운트 및 시니어 맞춤 자세 피드백 판정기
+    // P2: 의자 스쿼트 횟수 카운트 및 시니어 맞춤 자세 피드백 판정기
     public class SquatCounter : MonoBehaviour
     {
         [Serializable]
@@ -31,13 +31,16 @@ namespace MiriSquat
         [SerializeField] float feedbackCooldownSeconds = 4.0f;
 
         public event Action<int> RepCompleted;
-        public event Action<string> FeedbackChanged;
+        // P2 공개 API: (code, message) — code: hidden | lean | asym | fast | good
+        public event Action<string, string> FeedbackChanged;
 
         public int Count { get; private set; }
         public float SmoothedKneeAngle { get; private set; } = 170f;
         public bool IsTracking { get; private set; }
         public bool IsSitting { get; private set; }
+        public bool IsEasyMode => easyMode;
         public float NotVisibleDuration { get; private set; }
+        public List<RepRecord> Reps => records;
         public IReadOnlyList<RepRecord> Records => records;
 
         readonly List<RepRecord> records = new List<RepRecord>();
@@ -119,6 +122,7 @@ namespace MiriSquat
         {
             float now = frame.t > 0f ? frame.t : Time.time;
 
+            // 1순위: 사람 안 보임 (0.5초 이상 시 상태 유지, 카운트 안 함)
             if (!frame.ok)
             {
                 IsTracking = false;
@@ -127,7 +131,7 @@ namespace MiriSquat
 
                 if (counting && NotVisibleDuration >= notVisibleHoldSeconds)
                 {
-                    EmitFeedback("몸 전체가 화면에 보이게 서 주세요", now, "hidden");
+                    EmitFeedback("hidden", "몸 전체가 화면에 보이게 서 주세요", now, recordSessionTag: true);
                 }
                 return;
             }
@@ -181,12 +185,12 @@ namespace MiriSquat
                     if (duration < minRepDurationSeconds)
                     {
                         tag = "fast";
-                        EmitFeedback("조금만 천천히 해 볼까요", now, "fast");
+                        EmitFeedback("fast", "조금만 천천히 해 볼까요", now, recordSessionTag: true);
                     }
                     else
                     {
                         string praise = (Count % 3 == 0) ? "아주 잘하고 계세요" : "좋아요!";
-                        EmitFeedback(praise, now, null);
+                        EmitFeedback("good", praise, now, recordSessionTag: false);
                     }
 
                     records.Add(new RepRecord
@@ -194,7 +198,7 @@ namespace MiriSquat
                         repIndex = Count,
                         duration = duration,
                         minAngle = currentRepMinAngle,
-                        feedbackTag = tag,
+                        feedbackTag = string.IsNullOrEmpty(tag) ? "good" : tag,
                     });
 
                     RepCompleted?.Invoke(Count);
@@ -208,20 +212,21 @@ namespace MiriSquat
             if (IsSitting && frame.lean > leanLimitAngle)
             {
                 currentRepFeedbackTag = "lean";
-                EmitFeedback("가슴을 펴고 천천히 일어나 볼까요", now, "lean");
+                EmitFeedback("lean", "가슴을 펴고 천천히 일어나 볼까요", now, recordSessionTag: true);
             }
             else if (asymStartTime >= 0f && (now - asymStartTime) >= asymmetryHoldSeconds)
             {
                 if (string.IsNullOrEmpty(currentRepFeedbackTag))
                     currentRepFeedbackTag = "asym";
-                EmitFeedback("양쪽 다리에 고르게 힘을 주세요", now, "asym");
+                EmitFeedback("asym", "양쪽 다리에 고르게 힘을 주세요", now, recordSessionTag: true);
             }
         }
 
-        void EmitFeedback(string message, float now, string tag)
+        void EmitFeedback(string code, string message, float now, bool recordSessionTag)
         {
             if (string.IsNullOrEmpty(message)) return;
-            if (!string.IsNullOrEmpty(tag)) sessionFeedbackTags.Add(tag);
+            if (recordSessionTag && !string.IsNullOrEmpty(code))
+                sessionFeedbackTags.Add(code);
 
             // 같은 말은 4초 안에 반복하지 않음
             if (message == lastFeedbackText && (now - lastFeedbackTime) < feedbackCooldownSeconds)
@@ -229,7 +234,7 @@ namespace MiriSquat
 
             lastFeedbackText = message;
             lastFeedbackTime = now;
-            FeedbackChanged?.Invoke(message);
+            FeedbackChanged?.Invoke(code, message);
         }
     }
 }

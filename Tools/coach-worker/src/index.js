@@ -2,7 +2,7 @@
 // 비밀값 등록: wrangler secret put ANTHROPIC_API_KEY
 import Anthropic from '@anthropic-ai/sdk';
 
-const ALLOWED_AGE_GROUPS = new Set(['60-64', '65-69', '70-74', '75-79', '80-84', '85-89', '90-94']);
+const ALLOWED_AGE_GROUPS = new Set(['60-64', '65-69', '70-74', '75-79', '80-84', '85-89', '90-94', '80+']);
 const ALLOWED_SEX = new Set(['F', 'M']);
 const ALLOWED_LEVEL = new Set(['above', 'within', 'below']);
 const ALLOWED_DISCOMFORT = new Set(['none', 'knee', 'back']);

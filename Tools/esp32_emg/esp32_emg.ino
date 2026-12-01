@@ -1,20 +1,25 @@
-// [추가] T9: 미리와봄 ESP32 2채널 허벅지 근전도(EMG) -> Firebase Realtime Database 펌웨어
+// 미리와봄 ESP32 2채널 허벅지 근전도(EMG) -> Firebase Realtime Database 펌웨어 (P5-3)
 // 보드: ESP32 Dev Module (Arduino IDE)
-// 배선(납땜 없음):
+// 배선(납땜 없음, 수-암 점퍼선):
 //   센서 VCC -> 3V3, GND -> GND
 //   왼쪽 센서 SIG -> GPIO34 (ADC1_CH6), 오른쪽 센서 SIG -> GPIO35 (ADC1_CH7)
+//   ※ ADC2 핀은 WiFi와 충돌하므로 반드시 ADC1 핀만 사용
 
 #include <WiFi.h>
 #include <HTTPClient.h>
 #include <WiFiClientSecure.h>
-#include "secrets.h" // secrets.h.example을 복사해 WIFI_SSID, WIFI_PASSWORD, FIREBASE_DB_URL 입력 (깃 제외)
+#include "secrets.h" // secrets.example.h를 복사해 WIFI_SSID, WIFI_PASSWORD, FIREBASE_DB_URL 입력 (깃 제외)
 
-constexpr int PIN_EMG_LEFT  = 34; // ADC1 (와이파이와 충돌 없음)
+#ifndef STATION_ID
+#define STATION_ID "station1"
+#endif
+
+constexpr int PIN_EMG_LEFT  = 34; // ADC1
 constexpr int PIN_EMG_RIGHT = 35; // ADC1
 
 constexpr unsigned long SAMPLE_INTERVAL_US = 1000; // 1kHz (1ms)
 constexpr int ENVELOPE_WINDOW = 100;               // 100ms 이동평균 엔벨로프
-constexpr unsigned long SEND_INTERVAL_MS = 125;    // 8Hz (초당 8회 Firebase PUT)
+constexpr unsigned long SEND_INTERVAL_MS = 125;    // 8Hz (초당 8회 Firebase PUT, 5~10Hz 규격)
 constexpr unsigned long WIFI_RETRY_MS = 5000;
 
 float baselineL = 2048.0f;
@@ -69,13 +74,17 @@ void setup() {
   calibrateBaseline();
   connectWiFi();
 
-  secureClient.setInsecure(); // 데모 시연용 간편 HTTPS (인증서 번들 생략)
+  secureClient.setInsecure(); // 전시 시연용 간편 HTTPS
   firebaseEndpoint = String(FIREBASE_DB_URL);
   if (firebaseEndpoint.endsWith("/")) firebaseEndpoint.remove(firebaseEndpoint.length() - 1);
-  firebaseEndpoint += "/emg/station1.json";
+  // 4-2 고정 경로: stations/{sid}/emg
+  firebaseEndpoint += "/stations/";
+  firebaseEndpoint += STATION_ID;
+  firebaseEndpoint += "/emg.json";
 
   http.setReuse(true);
   http.setTimeout(1500);
+  Serial.printf("Firebase endpoint: %s\n", firebaseEndpoint.c_str());
 }
 
 void loop() {

@@ -1,17 +1,21 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using System.Text;
 using UnityEngine;
 using UnityEngine.Networking;
 
 namespace MiriSquat
 {
-    // [추가] T8-2: Cloudflare Worker(/coach)를 통해 Claude AI 코칭 한마디를 받아오는 C# 클라이언트
+    // P4-4: Cloudflare Worker(/coach)를 통해 Claude AI 코칭 한마디를 받아오는 C# 클라이언트
     // API 키는 Worker 비밀값에만 두고, 실패·타임아웃·null이면 미리 써 둔 안전한 시니어 코칭 문장 6개 중 선택한다.
     public class CoachClient : MonoBehaviour
     {
-        [Header("▼ [Cloudflare Worker 주소 (빌드마다 인스펙터에서 변경)]")]
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [DllImport("__Internal")] static extern string MiriGetCoachUrl();
+#endif
+
+        [Header("▼ [Cloudflare Worker 주소 (빌드마다 인스펙터에서 변경, WebGL은 config.js 우선)]")]
         [SerializeField] string workerUrl = "http://127.0.0.1:8787/coach";
         [SerializeField] int timeoutSeconds = 6;
 
@@ -53,11 +57,25 @@ namespace MiriSquat
             activeRequest = StartCoroutine(SendRoutine(req, onComplete));
         }
 
+        string ResolveWorkerUrl()
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            try
+            {
+                string cfgUrl = MiriGetCoachUrl();
+                if (!string.IsNullOrWhiteSpace(cfgUrl)) return cfgUrl.Trim();
+            }
+            catch (Exception) { }
+#endif
+            return string.IsNullOrWhiteSpace(workerUrl) ? "" : workerUrl.Trim();
+        }
+
         IEnumerator SendRoutine(CoachRequest req, Action<string> onComplete)
         {
             string fallback = PickFallback(req);
+            string url = ResolveWorkerUrl();
 
-            if (string.IsNullOrWhiteSpace(workerUrl))
+            if (string.IsNullOrWhiteSpace(url))
             {
                 onComplete?.Invoke(fallback);
                 activeRequest = null;
@@ -65,7 +83,7 @@ namespace MiriSquat
             }
 
             string json = JsonUtility.ToJson(req);
-            using (var www = new UnityWebRequest(workerUrl.Trim(), "POST"))
+            using (var www = new UnityWebRequest(url, "POST"))
             {
                 byte[] bodyRaw = Encoding.UTF8.GetBytes(json);
                 www.uploadHandler = new UploadHandlerRaw(bodyRaw);
@@ -102,7 +120,7 @@ namespace MiriSquat
             activeRequest = null;
         }
 
-        static string PickFallback(CoachRequest req)
+        public static string PickFallback(CoachRequest req)
         {
             if (req == null) return FallbackMessages[1];
             if (req.discomfort == "knee") return FallbackMessages[3];

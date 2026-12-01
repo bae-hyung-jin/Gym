@@ -1,0 +1,233 @@
+:root {
+  --bg: #ffffff;
+  --navy: #1e2b4a;
+  --navy-soft: #eef2f8;
+  --navy-border: #c5d1e5;
+  --yellow: #ffc531;
+  --muted: #4b5a78;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--navy);
+  font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+           max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  gap: 20px;
+}
+
+.header {
+  flex: 0 0 auto;
+  text-align: center;
+  padding: 6px 8px 0;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(40px, 5.4vw, 56px);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+  word-break: keep-all;
+}
+
+.sub {
+  margin: 12px 0 0;
+  font-size: clamp(28px, 3.6vw, 40px);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.options {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+}
+
+.options[hidden] {
+  display: none;
+}
+
+.opt-btn {
+  flex: 1 1 0;
+  min-height: 120px;
+  width: 100%;
+  border: 4px solid var(--navy-border);
+  border-radius: 24px;
+  background: var(--navy-soft);
+  color: var(--navy);
+  font-family: inherit;
+  font-size: clamp(44px, 5vw, 58px);
+  font-weight: 800;
+  line-height: 1.15;
+  padding: 14px 24px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  word-break: keep-all;
+  transition: background-color 0.08s ease, border-color 0.08s ease, transform 0.08s ease;
+}
+
+.opt-btn:active,
+.opt-btn.on {
+  background: var(--yellow);
+  border-color: var(--navy);
+  border-width: 6px;
+  color: var(--navy);
+  transform: scale(0.99);
+}
+
+.opt-btn.locked:not(.on) {
+  opacity: 0.55;
+}
+
+/* 선택지가 5개일 때도 스크롤 없이 한 화면에 120px 이상 유지 */
+.options.count-5 {
+  gap: 16px;
+}
+
+.options.count-5 .opt-btn {
+  min-height: 120px;
+  font-size: clamp(44px, 4.4vw, 52px);
+}
+
+/* 측정 중(남은 시간 + 횟수 크게) */
+.measure {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.measure[hidden] {
+  display: none;
+}
+
+.measure-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.measure-label {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.measure-number {
+  font-size: clamp(104px, 16vw, 152px);
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--navy);
+}
+
+.measure-count {
+  font-size: clamp(100px, 13vw, 136px);
+  font-weight: 800;
+  line-height: 1.05;
+  color: #0f766e;
+}
+
+.measure-hint {
+  margin: 12px 0 0;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* 대기 / 안내 전용 화면 */
+.waiting {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+}
+
+.waiting[hidden] {
+  display: none;
+}
+
+.waiting-text {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+/* 오프라인 덮개 */
+.offline-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 43, 74, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  z-index: 100;
+}
+
+.offline-overlay[hidden] {
+  display: none;
+}
+
+.offline-card {
+  background: #ffffff;
+  color: var(--navy);
+  border: 6px solid var(--yellow);
+  border-radius: 28px;
+  padding: 44px 52px;
+  text-align: center;
+  max-width: 560px;
+  width: 100%;
+}
+
+.offline-title {
+  margin: 0;
+  font-size: 46px;
+  font-weight: 800;
+}
+
+.offline-sub {
+  margin: 14px 0 0;
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--muted);
+}
