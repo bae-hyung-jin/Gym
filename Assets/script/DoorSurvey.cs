@@ -237,6 +237,28 @@ public class DoorSurvey : MonoBehaviour
         CoachCurrentStep(); // [추가] 2D AI 아바타 등장 + Gemini 실시간 맞춤 코칭 + TTS 음성 재생!
     }
 
+    // [추가] 아이패드 '맞춤 운동' 버튼용: 불편 부위(설문 문구)를 바로 받아 추천 코스를 시작한다. null이면 불편 없음.
+    public static bool StartRouteFor(string pain)
+    {
+        if (instance == null) return false;
+        instance.picked.Clear();
+        if (!string.IsNullOrEmpty(pain)) instance.picked.Add(pain);
+        Summary = string.IsNullOrEmpty(pain) ? "없음" : pain;
+        instance.routeSteps.Clear();
+        instance.StartRecommendedRoute();
+        return true;
+    }
+
+    // [추가] 아이패드가 현재 코스 단계를 보여주기 위한 읽기 전용 값
+    public static bool HasRoute => instance != null && instance.routeSteps.Count > 0;
+    public static int StepNumber => instance == null ? 0 : instance.routeStepIndex + 1;
+    public static int StepTotal => instance == null ? 0 : instance.routeSteps.Count;
+    public static string StepName => HasRoute && instance.routeStepIndex < instance.routeSteps.Count ? instance.routeSteps[instance.routeStepIndex] : "";
+    public static void RouteNext() { if (instance != null) instance.NextStep(); }
+    public static void RoutePrev() { if (instance != null) instance.PrevStep(); }
+    public static void RouteGo() { if (instance != null) instance.GoCurrentStep(); }
+    public static void RouteEnd() { if (instance != null) instance.CloseRouteHud(); }
+
     // [추가] '자유 탐색' 버튼 OnClick
     public void StartFreeExplore()
     {
@@ -419,7 +441,7 @@ public class DoorSurvey : MonoBehaviour
 
         int myTicket = ++coachTicket;
         if (coachText != null)
-            coachText.text = $"{step} 맞춤 코칭을 준비하고 있어요...";
+            coachText.text = $"{ExerciseStation.FriendlyMachineName(step)} 코칭을 준비하고 있어요...";
 
         if (geminiClient == null)
         {
@@ -636,6 +658,7 @@ public class DoorSurvey : MonoBehaviour
     public static bool IsCoachingActive => instance != null &&
         ((instance.routeHud != null && instance.routeHud.activeSelf) ||
          (instance.coachBar != null && instance.coachBar.activeSelf));
+    public static bool IsRouteHudOn => instance != null && instance.routeHud != null && instance.routeHud.activeInHierarchy;
     static DoorSurvey instance;
     static readonly List<string> lastBuiltSteps = new();
     static int healthyThemeIndex = 0; // [추가] 불편 부위 없을 때 매번 다른 테마 코스를 순환 추천

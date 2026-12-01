@@ -78,6 +78,14 @@ public class SummaryCard : MonoBehaviour
         }
     }
 
+    RectTransform gymTabletBtn;
+
+    static void SetLeftTop(RectTransform rt, float y)
+    {
+        if (rt == null || Mathf.Approximately(rt.anchoredPosition.y, y)) return;
+        rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, y);
+    }
+
     void Update()
     {
         if (root == null) return;
@@ -86,6 +94,12 @@ public class SummaryCard : MonoBehaviour
         bool showOpen = !open && !ExerciseStation.InUse && !PlayerFreeze.Frozen;
         if (openBtn != null && openBtn.activeSelf != showOpen) openBtn.SetActive(showOpen);
         if (squatBtn != null && squatBtn.activeSelf != showOpen) squatBtn.SetActive(showOpen);
+
+        // [추가] 맞춤 코스 카드가 켜지면 그 아래로, 꺼지면 '맞춤 코스 선택' 버튼 바로 아래로 왼쪽 버튼들을 붙인다
+        float top = DoorSurvey.IsRouteHudOn ? -315f : -115f;
+        if (gymTabletBtn == null) gymTabletBtn = GameObject.Find("Btn_GymTablet")?.transform as RectTransform;
+        SetLeftTop(squatBtn != null ? squatBtn.transform as RectTransform : null, top);
+        SetLeftTop(gymTabletBtn, top - 76f);
 
         if (autoOpenOnExit)
         {

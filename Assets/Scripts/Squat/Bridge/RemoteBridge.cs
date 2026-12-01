@@ -22,6 +22,11 @@ namespace MiriSquat
         public event Action<bool> OnlineStatusChanged;
         public event Action<RemoteUiPayload> UiPublished;
 
+        static int s_globalSeq; // [추가] 씬 전환(intro -> AIGym -> SquatStation) 시에도 seq가 계속 증가해 리모컨이 즉시 갱신되도록 유지
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetGlobalSeq() => s_globalSeq = 0;
+
         public int CurrentSeq { get; private set; }
         public bool IsOnline { get; private set; }
         public RemoteUiPayload CurrentUi { get; private set; }
@@ -49,10 +54,11 @@ namespace MiriSquat
             if (Instance == this) Instance = null;
         }
 
-        // 화면 전환 시 호출: seq + 1 후 stations/{sid}/ui 발행
+        // 화면 전환 시 호출: 전역 seq + 1 후 stations/{sid}/ui 발행
         public int PublishUi(string step, string title, string sub, List<RemoteOption> options, int remain = -1, int count = -1)
         {
-            CurrentSeq++;
+            s_globalSeq++;
+            CurrentSeq = s_globalSeq;
             seqConsumed = false;
 
             var payload = new RemoteUiPayload

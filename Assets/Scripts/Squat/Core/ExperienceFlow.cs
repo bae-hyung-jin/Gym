@@ -232,29 +232,35 @@ namespace MiriSquat
             {
                 case Step.Idle:
                     if (id == "start") EnterSafety();
+                    else if (id == "prev") OnGoMain();
                     break;
 
                 case Step.Safety:
-                    if (id == "ok") EnterConditionAge();
+                    if (id == "prev") GoIdle();
+                    else if (id == "ok") EnterConditionAge();
                     break;
 
                 case Step.ConditionAge:
+                    if (id == "prev") { EnterSafety(); break; }
                     ApplyAgeGroup(id);
                     EnterConditionSex();
                     break;
 
                 case Step.ConditionSex:
+                    if (id == "prev") { EnterConditionAge(); break; }
                     ApplySex(id);
                     EnterConditionDiscomfort();
                     break;
 
                 case Step.ConditionDiscomfort:
+                    if (id == "prev") { EnterConditionSex(); break; }
                     ApplyDiscomfort(id);
                     EnterSensor();
                     break;
 
                 case Step.Sensor:
                     if (id == "ready") EnterPractice();
+                    else if (id == "prev") EnterConditionDiscomfort();
                     break;
 
                 case Step.Paused:
@@ -317,7 +323,7 @@ namespace MiriSquat
 
             SetStep(Step.Idle);
             Publish("idle", "안녕하세요! 운동 체험을 해 볼까요?", "",
-                new List<RemoteOption> { new RemoteOption("start", "네, 시작할게요") });
+                new List<RemoteOption> { new RemoteOption("start", "네, 시작할게요"), new RemoteOption("prev", "메인으로") });
             Speech.Say("안녕하세요! 의자 앉았다 일어나기 체험을 해 볼까요? 옆의 아이패드를 눌러 주세요.");
         }
 
@@ -327,7 +333,7 @@ namespace MiriSquat
             SetStep(Step.Safety);
             Publish("safety", "시작하기 전에 확인해 주세요",
                 "의자에 깊숙이 앉고 발은 어깨너비로 바닥에 붙여 주세요",
-                new List<RemoteOption> { new RemoteOption("ok", "확인했어요") });
+                new List<RemoteOption> { new RemoteOption("ok", "확인했어요"), new RemoteOption("prev", "← 뒤로") });
             Speech.Say("의자에 깊숙이 앉고, 발은 어깨너비로 바닥에 붙여 주세요. 무릎이나 허리가 아프면 바로 멈춰도 됩니다. 확인했어요 버튼을 눌러 주세요.");
         }
 
@@ -344,6 +350,7 @@ namespace MiriSquat
                     new RemoteOption("70-74", "70~74세"),
                     new RemoteOption("75-79", "75~79세"),
                     new RemoteOption("80+", "80세 이상"),
+                    new RemoteOption("prev", "← 뒤로"),
                 });
             Speech.Say("나이를 골라 주세요.");
         }
@@ -358,6 +365,7 @@ namespace MiriSquat
                 {
                     new RemoteOption("F", "여성"),
                     new RemoteOption("M", "남성"),
+                    new RemoteOption("prev", "← 뒤로"),
                 });
             Speech.Say("성별을 골라 주세요.");
         }
@@ -373,6 +381,7 @@ namespace MiriSquat
                     new RemoteOption("none", "없어요"),
                     new RemoteOption("knee", "무릎이 불편해요"),
                     new RemoteOption("back", "허리가 불편해요"),
+                    new RemoteOption("prev", "← 뒤로"),
                 });
             Speech.Say("무릎이나 허리에 불편한 곳이 있나요?");
         }
@@ -385,7 +394,7 @@ namespace MiriSquat
                 ? "허벅지 띠가 연결되었어요! 준비되면 아래 버튼을 눌러 주세요."
                 : "허벅지 띠 연결 확인 중이에요 (없어도 진행할 수 있어요)";
             Publish("sensor", "직원이 허벅지에 밴드를 감아 드려요", sub,
-                new List<RemoteOption> { new RemoteOption("ready", "다 감았어요") });
+                new List<RemoteOption> { new RemoteOption("ready", "다 감았어요"), new RemoteOption("prev", "← 뒤로") });
             Speech.Say("직원이 허벅지에 밴드를 감아 드려요. 다 감으면 아이패드에서 다 감았어요 버튼을 눌러 주세요.");
         }
 

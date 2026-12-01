@@ -88,6 +88,24 @@ public class GymTabletGuide : MonoBehaviour
         else if (tabletPanel.activeSelf && kb.escapeKey.wasPressedThisFrame) CloseTablet();
     }
 
+    // [추가] 아이패드 리모컨에서 기구 설명 팝업 열림 상태 확인 및 키워드 열기 지원
+    public bool IsOpen => tabletPanel != null && tabletPanel.activeSelf;
+
+    public bool OpenMachineByKeyword(string kw)
+    {
+        if (machines == null || string.IsNullOrEmpty(kw)) return false;
+        for (int i = 0; i < machines.Count; i++)
+        {
+            if (machines[i] != null && !string.IsNullOrEmpty(machines[i].searchKeyword) &&
+                machines[i].searchKeyword.Contains(kw))
+            {
+                OpenMachine(i);
+                return true;
+            }
+        }
+        return false;
+    }
+
     // Unity 3D 태블릿 화면 Button OnClick(int index)에서 한 번에 해당 기구 설명 열기
     public void OpenMachine(int index)
     {

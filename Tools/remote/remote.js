@@ -17,6 +17,23 @@ const offlineOverlayEl = document.getElementById("offline-overlay");
 const offlineTitleEl = document.getElementById("offline-title");
 const offlineSubEl = document.getElementById("offline-sub");
 
+// 큰 화면(Unity)의 같은 기능 버튼과 같은 색. 목록에 없으면 베이지(선택지·이전/다음).
+const BUTTON_COLOR = {
+  start: "yellow", ok: "yellow", ready: "yellow", resume: "yellow", save: "yellow", again: "yellow",
+  go_gym: "yellow", start_ex: "yellow", route_go: "yellow", close_benefit: "yellow",
+  go_squat: "green", toggle_guide: "green", toggle_auto: "green",
+  stop_ex: "red", route_end: "red",
+  part_survey: "navy", go_intro: "navy", home: "navy", rotate_cam: "navy",
+};
+
+// "추천 운동 · 1 / 4"처럼 단계 숫자가 든 짧은 부제는 큰 화면처럼 노란 배지로 보여 준다
+function setSub(text) {
+  const t = text ? String(text).trim() : "";
+  subEl.textContent = t;
+  subEl.hidden = t === "";
+  subEl.classList.toggle("chip", t.length <= 20 && /\d+\s*\/\s*\d+/.test(t));
+}
+
 let db = null;
 let current = null;
 let locked = false;
@@ -51,7 +68,7 @@ function showWaiting(msg) {
   current = null;
   locked = false;
   titleEl.textContent = "미리와봄";
-  subEl.hidden = true;
+  setSub("");
   optionsEl.hidden = true;
   optionsEl.innerHTML = "";
   measureEl.hidden = true;
@@ -104,15 +121,9 @@ function press(opt, btnEl) {
 
 function render(ui) {
   titleEl.textContent = ui.title || "";
-  if (ui.sub && String(ui.sub).trim() !== "") {
-    subEl.textContent = ui.sub;
-    subEl.hidden = false;
-  } else {
-    subEl.textContent = "";
-    subEl.hidden = true;
-  }
+  setSub(ui.sub);
 
-  const opts = Array.isArray(ui.options) ? ui.options.slice(0, 5) : [];
+  const opts = Array.isArray(ui.options) ? ui.options.slice(0, 6) : [];
   const hasRemain = ui.info && typeof ui.info.remain === "number" && ui.info.remain >= 0;
 
   if (opts.length > 0) {
@@ -127,6 +138,8 @@ function render(ui) {
       btn.type = "button";
       btn.className = "opt-btn";
       btn.textContent = opt.label || opt.id;
+      const color = BUTTON_COLOR[opt.id];
+      if (color) btn.classList.add(color);
       btn.addEventListener("pointerup", (e) => {
         e.preventDefault();
         press(opt, btn);
@@ -171,8 +184,9 @@ function boot() {
         showWaiting("큰 화면이 시작되기를 기다리고 있어요…");
         return;
       }
-      if (current && ui.seq === current.seq) {
+      if (current && ui.seq === current.seq && ui.step === current.step && ui.title === current.title) {
         current = ui;
+        if (ui.sub && String(ui.sub).trim() !== "") setSub(ui.sub);
         updateInfo(ui.info, ui.step);
         return;
       }

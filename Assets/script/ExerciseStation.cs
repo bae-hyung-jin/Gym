@@ -57,6 +57,10 @@ public class ExerciseStation : MonoBehaviour
 
     // 운동 중에는 질문 버튼·T키·시점 고정 버튼을 막아 화면 버튼과 겹치지 않게 한다
     public static bool InUse { get; private set; }
+    public static ExerciseStation ActiveStation => activeStation; // [추가] 아이패드 리모컨에서 현재 체험 중인 기구 조회
+    public int CurrentReps => reps;                               // [추가] 현재 완료 횟수 조회
+    public int TargetReps => targetReps;                          // [추가] 목표 횟수 조회
+    public bool AutoDemoMode { get; set; }                        // [추가] 아이패드 체험 모드: 자동으로 부드럽게 1회씩 왕복 운동
     static ExerciseStation promptOwner;  // [추가] 6대 기구가 하나의 PromptBanner를 공유할 때 충돌 방지
     static ExerciseStation activeStation; // [추가] 6대 기구가 하나의 버튼 세트를 공유할 때 현재 활성 기구 추적
 
@@ -68,6 +72,8 @@ public class ExerciseStation : MonoBehaviour
     static readonly Color BtnHeld   = new Color(0.98f, 0.74f, 0.16f, 1f);
 
     bool holdBtn; // 화면의 누르기 버튼을 누르고 있는지
+    bool autoPulling; // [추가] 아이패드 자동 시범 중 현재 수축(올리기/밀기) 구간인지 여부
+    float autoHoldTimer; // [추가] 최대 수축·이완 지점에서 잠시 멈추는 리듬 타이머
     CharacterController cc;
     Animator playerAnim;
     MuscleHighlighter muscleHighlighter; // [추가] 운동 중 자극되는 근육 부위를 3D 보미오 몸에 색칠하는 컴포넌트
@@ -351,11 +357,37 @@ public class ExerciseStation : MonoBehaviour
     // [수정] 인스펙터 체크박스(isContinuousCardio) 우선, 미체크 시 기구 이름으로 자동 판별
     bool IsContinuousCardio() => isContinuousCardio || (machineName != null && (machineName.Contains("계단") || machineName.Contains("스텝밀")));
 
+    // [추가] 아이패드 리모컨에서 바로 기구 체험 시작 (자동 시범 켜기)
+    public void StartFromRemote()
+    {
+        if (InUse || active) return;
+        Begin();
+        AutoDemoMode = true;
+        autoPulling = true;
+        autoHoldTimer = 0f;
+    }
+
+    // [추가] 아이패드 리모컨에서 현재 기구 체험 종료
+    public void StopFromRemote()
+    {
+        if (!active) return;
+        AutoDemoMode = false;
+        End();
+    }
+
+    // [추가] 아이패드 리모컨 '다른 각도 보기' 버튼으로 3D 근육 관찰 시점 회전
+    public void RotateCameraFromRemote(float deltaYaw)
+    {
+        if (!active) return;
+        yaw += deltaYaw;
+        if (yaw > 110f) yaw = -85f;
+        else if (yaw < -110f) yaw = 85f;
+    }
+
     void Update()
     {
         if (seatPoint == null || player == null || machine == null) return;
         var kb = Keyboard.current; var mouse = Mouse.current;
-        if (kb == null || mouse == null) return;
 
         if (!active)
         {
@@ -368,7 +400,7 @@ public class ExerciseStation : MonoBehaviour
                 if (promptLabel != null) promptLabel.text = $"{FriendlyMachineName(machineName)} 하기";
                 if (promptBanner != null) promptBanner.SetActive(true);
                 ShowInfoCard();
-                if (kb.eKey.wasPressedThisFrame) Begin();
+                if (kb != null && kb.eKey.wasPressedThisFrame) Begin();
             }
             else if (promptOwner == this)
             {
@@ -379,18 +411,54 @@ public class ExerciseStation : MonoBehaviour
             return;
         }
 
-        if (kb.eKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame) { End(); return; }
+        if (kb != null && (kb.eKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame)) { End(); return; }
 
         // 마우스 오른쪽 버튼을 누른 채 움직이면 카메라를 돌려 앉은 모습을 여러 각도에서 본다
-        if (mouse.rightButton.isPressed)
+        if (mouse != null && mouse.rightButton.isPressed)
         {
             var look = mouse.delta.ReadValue() * 0.15f;
             yaw = Mathf.Clamp(yaw + look.x, -110f, 110f);
             pitch = Mathf.Clamp(pitch - look.y, 0f, 45f);
         }
 
-        bool pressing = kb.spaceKey.isPressed || holdBtn;
+        // [수정] 키보드 스페이스·화면 버튼 외에도 아이패드 자동 시범(AutoDemoMode) 리듬으로 부드럽게 반복
+        bool manualPress = (kb != null && kb.spaceKey.isPressed) || holdBtn;
         bool isCardio = IsContinuousCardio();
+        bool autoPress = false;
+        if (AutoDemoMode)
+        {
+            if (isCardio)
+            {
+                autoPress = true;
+            }
+            else
+            {
+                if (autoHoldTimer > 0f)
+                {
+                    autoHoldTimer -= Time.deltaTime;
+                    autoPress = autoPulling;
+                }
+                else if (autoPulling)
+                {
+                    autoPress = true;
+                    if (pull >= 0.99f)
+                    {
+                        autoPulling = false;
+                        autoHoldTimer = 0.35f; // 최대 수축 지점에서 3D 근육 강조 잠깐 유지
+                    }
+                }
+                else
+                {
+                    autoPress = false;
+                    if (pull <= 0.01f)
+                    {
+                        autoPulling = true;
+                        autoHoldTimer = 0.35f; // 다음 반복 전 잠깐 호흡
+                    }
+                }
+            }
+        }
+        bool pressing = manualPress || autoPress;
 
         if (isCardio)
         {
@@ -615,7 +683,7 @@ public class ExerciseStation : MonoBehaviour
 
     void End()
     {
-        active = false; InUse = false;
+        active = false; InUse = false; AutoDemoMode = false;
         if (activeStation == this) activeStation = null;
         holdBtn = false;
         if (exerciseHudRoot != null) exerciseHudRoot.SetActive(false);

@@ -1,12 +1,12 @@
 // 미리와봄 WebGL 실행 설정 (배포·라즈베리파이 성능 튜닝 시 이 파일만 수정)
 export const firebaseConfig = {
-  apiKey: "",
-  authDomain: "",
-  databaseURL: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: "",
+  apiKey: "AIzaSyAfYfAuinK-5n8OopURZobikhaSnMCUNOc",
+  authDomain: "miriwabom.firebaseapp.com",
+  databaseURL: "https://miriwabom-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "miriwabom",
+  storageBucket: "miriwabom.firebasestorage.app",
+  messagingSenderId: "176450002400",
+  appId: "1:176450002400:web:af42af766f24927dd95f85",
 };
 
 export const stationId = "station1";

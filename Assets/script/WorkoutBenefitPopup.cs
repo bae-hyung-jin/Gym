@@ -25,6 +25,9 @@ public class WorkoutBenefitPopup : MonoBehaviour
     bool isOpen;
     float openedAt; // [추가] 운동 종료 직후 같은 프레임 키 입력으로 팝업이 즉시 닫히는 현상 방지
 
+    public static bool AnyOpen => Instance != null && Instance.isOpen; // [추가] 아이패드 리모컨에서 유머 팝업 열림 감지
+    public static void CloseIfOpen() { if (Instance != null && Instance.isOpen) Instance.Close(); } // [추가] 아이패드 닫기 버튼 연동
+
     void Awake()
     {
         Instance = this;
