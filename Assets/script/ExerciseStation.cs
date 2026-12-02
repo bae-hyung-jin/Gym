@@ -83,7 +83,6 @@ public class ExerciseStation : MonoBehaviour
     bool demoIsMixamoRig;     // [추가] 동일 Mixamo 보미오 리그 여부 (손목 회전 1:1 복사 가능 판별)
     bool active, wentDown;
     float pull;
-    float currentAnimTime; // [추가] Update에서 계산한 현재 정규화 재생 시간 (LateUpdate에서 힙·IK 동기화)
     float cardioTime;      // [추가] 천국의 계단(스텝밀) 전용: 역재생 없이 앞으로만 계속 오르는 연속 재생 시간(0~1 루프)
     float cardioStepAccum; // [추가] 한 걸음(1/6 사이클) 누적 카운터
     int reps;
@@ -127,29 +126,17 @@ public class ExerciseStation : MonoBehaviour
         // 평소에는 기존 시범 캐릭터와 기구가 계속 시범 동작을 재생하도록 두고, 시범자 렌더러·Hips만 캐시
         if (machine != null)
         {
-            // [수정] CullUpdateTransforms 상태면 시범자 숨김·화면 가장자리에서 본 갱신이 멈춰 IK가 어긋나므로 AlwaysAnimate 고정
-            machine.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-
             var demos = new System.Collections.Generic.List<Renderer>();
             Transform armRoot = null;
             foreach (var t in machine.GetComponentsInChildren<Transform>(true))
             {
                 string tn = t.name;
                 if (armRoot == null && (tn == "Armature" || tn == "Bomio_Armature")) armRoot = t;
-
-                // [수정] 블렌더 제어용 본(Ctrl_Hips, IK_* 등)은 실제 변형 본이 아니므로 제외
-                if (tn.StartsWith("Ctrl_") || tn.StartsWith("IK_")) continue;
-
-                bool isMixamo = tn.IndexOf("mixamorig", System.StringComparison.OrdinalIgnoreCase) >= 0;
-                if (tn.EndsWith("Hips") && (demoHips == null || isMixamo)) demoHips = t;
-                if ((tn.EndsWith("LeftForeArm") || tn.EndsWith("LeftLowerArm")) && (demoLeftForeArm == null || isMixamo)) demoLeftForeArm = t;
-                if (tn.EndsWith("LeftHand") && (demoLeftHand == null || isMixamo))
-                {
-                    demoLeftHand = t;
-                    if (isMixamo) demoIsMixamoRig = true;
-                }
-                if ((tn.EndsWith("RightForeArm") || tn.EndsWith("RightLowerArm")) && (demoRightForeArm == null || isMixamo)) demoRightForeArm = t;
-                if (tn.EndsWith("RightHand") && (demoRightHand == null || isMixamo)) demoRightHand = t;
+                if (demoHips == null && tn.EndsWith("Hips")) demoHips = t;
+                if (demoLeftForeArm == null && (tn.EndsWith("LeftForeArm") || tn.EndsWith("LeftLowerArm"))) demoLeftForeArm = t;
+                if (demoLeftHand == null && tn.EndsWith("LeftHand")) { demoLeftHand = t; if (tn.Contains("mixamorig:")) demoIsMixamoRig = true; }
+                if (demoRightForeArm == null && (tn.EndsWith("RightForeArm") || tn.EndsWith("RightLowerArm"))) demoRightForeArm = t;
+                if (demoRightHand == null && tn.EndsWith("RightHand")) demoRightHand = t;
             }
             foreach (var r in machine.GetComponentsInChildren<Renderer>(true))
             {
@@ -161,17 +148,6 @@ public class ExerciseStation : MonoBehaviour
             }
             demoRenderers = demos.ToArray();
         }
-    }
-
-    bool IsAncestorOfDemoBones(Transform t)
-    {
-        if (t == null) return false;
-        if (demoHips != null && demoHips.IsChildOf(t)) return true;
-        if (demoLeftHand != null && demoLeftHand.IsChildOf(t)) return true;
-        if (demoRightHand != null && demoRightHand.IsChildOf(t)) return true;
-        if (demoLeftForeArm != null && demoLeftForeArm.IsChildOf(t)) return true;
-        if (demoRightForeArm != null && demoRightForeArm.IsChildOf(t)) return true;
-        return false;
     }
 
     // [추가] 씬 캔버스의 공용 '꾹 누르기' / '그만하기' 버튼 이벤트를 한 번만 연결
@@ -197,7 +173,7 @@ public class ExerciseStation : MonoBehaviour
         stopButton.onClick.AddListener(() => { if (activeStation != null && activeStation.active) activeStation.End(); });
     }
 
-    // [추가] 시범 캐릭터 숨김/표시 헬퍼 (Animator의 가시성 키에도 절대 겹치지 않도록 차단하되 본 계층은 활성 유지)
+    // [추가] 시범 캐릭터 숨김/표시 헬퍼 (Animator의 가시성 키에도 절대 겹치지 않도록 3중 차단)
     void SetDemoVisible(bool visible)
     {
         if (demoRenderers == null) return;
@@ -206,7 +182,7 @@ public class ExerciseStation : MonoBehaviour
             if (r == null) continue;
             r.forceRenderingOff = !visible;
             r.enabled = visible;
-            if (machine != null && r.gameObject != machine.gameObject && !IsAncestorOfDemoBones(r.transform))
+            if (machine != null && r.gameObject != machine.gameObject)
                 r.gameObject.SetActive(visible);
         }
     }
@@ -399,31 +375,6 @@ public class ExerciseStation : MonoBehaviour
         End();
     }
 
-    // [추가] 아이패드 '운동 그만하기' 시 activeStation 참조가 어긋나 있더라도 실행 중인 기구를 끝까지 찾아 확실히 종료
-    public static bool StopActiveIfAny()
-    {
-        if (activeStation != null && activeStation.active)
-        {
-            activeStation.StopFromRemote();
-            return true;
-        }
-        bool stopped = false;
-        foreach (var st in FindObjectsByType<ExerciseStation>(FindObjectsSortMode.None))
-        {
-            if (st != null && st.active)
-            {
-                st.StopFromRemote();
-                stopped = true;
-            }
-        }
-        if (!stopped && InUse)
-        {
-            InUse = false;
-            activeStation = null;
-        }
-        return stopped;
-    }
-
     // [추가] 아이패드 리모컨 '다른 각도 보기' 버튼으로 3D 근육 관찰 시점 회전
     public void RotateCameraFromRemote(float deltaYaw)
     {
@@ -516,16 +467,16 @@ public class ExerciseStation : MonoBehaviour
             float delta = pull * 0.28f * Time.deltaTime; // 120프레임(6계단) 기준 자연스러운 오르기 속도
             cardioTime = (cardioTime + delta) % 1f;
             cardioStepAccum += delta;
-            currentAnimTime = cardioTime;
 
-            machine.Play(machineAnimState, 0, currentAnimTime);
+            machine.Play(machineAnimState, 0, cardioTime);
             machine.Update(0f);
             SetDemoVisible(false);
 
             if (playerAnim != null && !string.IsNullOrEmpty(playerAnimState))
             {
-                playerAnim.Play(playerAnimState, 0, currentAnimTime);
+                playerAnim.Play(playerAnimState, 0, cardioTime);
                 playerAnim.Update(0f);
+                ApplyDemoHandIK();
             }
             if (muscleHighlighter != null) muscleHighlighter.UpdateHighlight(pull);
 
@@ -545,16 +496,16 @@ public class ExerciseStation : MonoBehaviour
 
         var target = pressing ? 1f : 0f;
         pull = Mathf.MoveTowards(pull, target, pullSpeed * Time.deltaTime);
-        currentAnimTime = pull * fullPullTime;
 
-        machine.Play(machineAnimState, 0, currentAnimTime);
+        machine.Play(machineAnimState, 0, pull * fullPullTime);
         machine.Update(0f);
         SetDemoVisible(false); // [추가] 매 프레임 Animator 갱신 직후 시범자 재활성화 완벽 차단
 
         if (playerAnim != null && !string.IsNullOrEmpty(playerAnimState))
         {
-            playerAnim.Play(playerAnimState, 0, currentAnimTime);
+            playerAnim.Play(playerAnimState, 0, pull * fullPullTime);
             playerAnim.Update(0f);
+            ApplyDemoHandIK();
         }
         if (muscleHighlighter != null) muscleHighlighter.UpdateHighlight(pull);
 
@@ -623,51 +574,16 @@ public class ExerciseStation : MonoBehaviour
     void LateUpdate()
     {
         if (!active) return;
-
-        // [수정] Unity Animator 패스가 Update~LateUpdate 사이에 본을 덮어쓰므로,
-        // 힙 위치 동기화와 양손 IK는 반드시 LateUpdate에서 매 프레임 적용해야 IK가 어긋나지 않는다.
-        SyncPlayerPoseToDemo();
-
         var pivot = seatPoint.position + Vector3.up * 1.12f; // [수정] 헬스장 통합 스케일(1.28x) 기구에 맞춘 3인칭 시선 높이
         var rot = baseRot * Quaternion.Euler(-pitch, yaw + camYawOffset, 0f); // 기구 방향에 맞춘 3인칭 카메라 보정
         cam.transform.position = pivot + rot * new Vector3(0f, 0f, camDistance);
         cam.transform.LookAt(pivot);
     }
 
-    void SyncPlayerPoseToDemo()
-    {
-        if (machine == null || player == null) return;
-        if (playerAnim == null || string.IsNullOrEmpty(playerAnimState)) return;
-
-        machine.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-        machine.Play(machineAnimState, 0, currentAnimTime);
-        machine.Update(0f);
-        SetDemoVisible(false);
-
-        playerAnim.Play(playerAnimState, 0, currentAnimTime);
-        playerAnim.Update(0f);
-
-        // [수정] 시작 프레임(0) 한 번만 맞추던 힙 위치를 동작 내내 매 프레임 동기화해 기구와 아바타 이탈 방지
-        var bomioHips = playerAnim.GetBoneTransform(HumanBodyBones.Hips);
-        if (demoHips != null && bomioHips != null)
-        {
-            Vector3 targetHipsWorld = demoHips.position + machine.transform.TransformVector(hipsOffsetLocal);
-            player.transform.position += (targetHipsWorld - bomioHips.position);
-        }
-
-        ApplyDemoHandIK();
-    }
-
-    // [수정] 손잡이·바를 잡는 상체 기구(벤치·체스트·랫풀·풀업) 및 forceDemoHandIK 체크 기구에 LateUpdate 부드러운 2-Bone IK 적용
+    // [수정] 벤치프레스(또는 forceDemoHandIK 체크 기구)에만 선택 적용 + 중복 호출 제거로 암컬 등 타 기구 팔 뻣뻣함 완벽 방지
     void ApplyDemoHandIK()
     {
-        bool needIK = forceDemoHandIK || (machineName != null && (
-            machineName.Contains("벤치프레스")
-            || machineName.Contains("체스트")
-            || machineName.Contains("랫풀")
-            || machineName.Contains("풀업")
-            || machineName.Contains("턱걸이")
-        ));
+        bool needIK = forceDemoHandIK || (machineName != null && machineName.Contains("벤치프레스"));
         if (!needIK || playerAnim == null || !playerAnim.isHuman) return;
         if (demoLeftHand == null || demoRightHand == null) return;
 
@@ -683,20 +599,13 @@ public class ExerciseStation : MonoBehaviour
         if (up == null || lo == null || ha == null || demoHand == null) return;
 
         float reach = (lo.position - up.position).magnitude + (ha.position - lo.position).magnitude;
-        if (reach < 0.05f) return;
         float dist = Vector3.Distance(up.position, demoHand.position);
-        if (dist < 0.08f) return;
-
-        // 팔 길이를 크게 벗어나는 구간에서도 갑자기 끊기지 않고 부드럽게 가중치를 줄여 튐 방지
-        float weight = 1f;
-        if (dist > reach * 1.15f)
-            weight = Mathf.Clamp01(1f - (dist - reach * 1.15f) / Mathf.Max(0.05f, reach * 0.30f));
-        if (weight <= 0.001f) return;
+        // 어깨에서 손 목표까지의 거리가 정상 팔 길이 범위 내일 때만 적용 (비정상 튐 방지)
+        if (dist < 0.08f || dist > reach * 1.35f) return;
 
         Vector3 pole = demoElbow != null ? demoElbow.position : lo.position;
-        TrainerIK.Solve(up, lo, ha, demoHand.position, pole, weight);
-        if (demoIsMixamoRig)
-            ha.rotation = Quaternion.Slerp(ha.rotation, demoHand.rotation, weight);
+        TrainerIK.Solve(up, lo, ha, demoHand.position, pole);
+        if (demoIsMixamoRig) ha.rotation = demoHand.rotation;
     }
 
     static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
@@ -704,7 +613,7 @@ public class ExerciseStation : MonoBehaviour
     void Begin()
     {
         active = true; InUse = true; activeStation = this;
-        pull = 0; currentAnimTime = 0; cardioTime = 0; cardioStepAccum = 0; reps = 0; wentDown = false; holdBtn = false;
+        pull = 0; cardioTime = 0; cardioStepAccum = 0; reps = 0; wentDown = false; holdBtn = false;
         promptOwner = null;
         if (promptBanner != null) promptBanner.SetActive(false);
         if (infoCardRoot != null) infoCardRoot.SetActive(false);
@@ -715,11 +624,13 @@ public class ExerciseStation : MonoBehaviour
         Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
         player.SetExerciseUiHidden(true); // [추가] 우측 하단 '시점 고정' 버튼 즉시 숨김
 
-        // 기구를 0프레임으로 맞춘 뒤 기존 시범 캐릭터 숨김 (본 갱신은 AlwaysAnimate 유지)
-        machine.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        // 기구를 0프레임으로 맞춘 뒤 기존 시범 캐릭터의 정확한 Hips 위치를 읽고 시범자만 완벽 숨김
         machine.enabled = true; machine.speed = 0f;
         machine.Play(machineAnimState, 0, 0f);
         machine.Update(0f);
+        Vector3? targetHipsWorld = demoHips != null
+            ? (Vector3?)(demoHips.position + machine.transform.TransformVector(hipsOffsetLocal))
+            : null;
         SetDemoVisible(false);
 
         var faceT = facing != null ? facing : seatPoint;
@@ -745,7 +656,14 @@ public class ExerciseStation : MonoBehaviour
         if (!string.IsNullOrEmpty(playerAnimState))
         {
             playerAnim.speed = 0f;
-            SyncPlayerPoseToDemo(); // [수정] 시작 첫 프레임부터 힙·양손 IK 정밀 정렬
+            playerAnim.Play(playerAnimState, 0, 0f);
+            playerAnim.Update(0f);
+            var bomioHips = playerAnim.GetBoneTransform(HumanBodyBones.Hips);
+            if (targetHipsWorld.HasValue && bomioHips != null)
+            {
+                player.transform.position += (targetHipsWorld.Value - bomioHips.position);
+            }
+            ApplyDemoHandIK(); // [추가] 운동 시작 첫 프레임부터 양손을 손잡이에 정확히 밀착
         }
         else if (pose != null) pose.enabled = true;
         // [추가] 운동 시작과 동시에 자극되는 근육 부위를 보미오 3D 모델에 색칠 시작
@@ -777,30 +695,18 @@ public class ExerciseStation : MonoBehaviour
             playerAnim.speed = 1f;
             playerAnim.Play("Idle Walk Run Blend", 0, 0f);
         }
-        if (cam != null) cam.gameObject.SetActive(false);
-        if (fpCam != null) fpCam.enabled = true;
-        if (headParts != null)
-        {
-            foreach (var r in headParts)
-                if (r != null) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
-        }
-        if (player != null)
-        {
-            player.transform.localScale = origPlayerScale;
-            player.transform.position = exitPos;
-            if (player.cameraTransform != null) player.cameraTransform.localRotation = Quaternion.identity;
-            if (cc != null) cc.enabled = true;
-            player.enabled = true;
-            player.SetExerciseUiHidden(false); // [추가] 시점 고정 버튼 복구
-        }
+        cam.gameObject.SetActive(false); fpCam.enabled = true;
+        foreach (var r in headParts) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+        player.transform.localScale = origPlayerScale;
+        player.transform.position = exitPos;
+        player.cameraTransform.localRotation = Quaternion.identity;
+        cc.enabled = true; player.enabled = true;
+        player.SetExerciseUiHidden(false); // [추가] 시점 고정 버튼 복구
 
         // 운동이 끝나면 기존 시범 캐릭터를 다시 보이게 하고 시범 애니메이션 재개
         SetDemoVisible(true);
-        if (machine != null)
-        {
-            machine.speed = 1f; machine.enabled = true;
-            machine.Play(machineAnimState, 0, 0f);
-        }
+        machine.speed = 1f; machine.enabled = true;
+        machine.Play(machineAnimState, 0, 0f);
 
         if (trainer != null)
         {

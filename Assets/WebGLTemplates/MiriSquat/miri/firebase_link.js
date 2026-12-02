@@ -11,15 +11,13 @@ let unity = null;
 let initialized = false;
 let pendingUiJson = null;
 
-function safeSend(method, payload, warnOnError = false) {
+function safeSend(method, payload) {
   const inst = unity || window.unityInstance;
   if (!inst) return;
   try {
     inst.SendMessage("MiriBridge", method, payload);
-  } catch (err) {
-    if (warnOnError) {
-      console.warn(`[MiriFirebase] SendMessage(MiriBridge.${method}) 실패:`, err);
-    }
+  } catch (_) {
+    // MiriBridge가 없는 다른 씬(intro, AIGym 등)에서는 조용히 무시
   }
 }
 
@@ -102,7 +100,7 @@ function startFirebaseLink(unityInstance) {
         id: String(v.id || ""),
         seq: Number(v.seq) || 0,
         ts: Number(v.ts) || 0,
-      }), true);
+      }));
     }, (err) => {
       console.warn("[MiriFirebase] input 구독 오류:", err);
     });

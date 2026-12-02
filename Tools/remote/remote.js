@@ -13,8 +13,6 @@ const countRowEl = document.getElementById("count-row");
 const countEl = document.getElementById("count-value");
 const waitingEl = document.getElementById("waiting");
 const waitingTextEl = document.getElementById("waiting-text");
-const exitFooterEl = document.getElementById("exit-footer");
-const exitBtnEl = document.getElementById("btn-exit-main");
 const offlineOverlayEl = document.getElementById("offline-overlay");
 const offlineTitleEl = document.getElementById("offline-title");
 const offlineSubEl = document.getElementById("offline-sub");
@@ -25,10 +23,8 @@ const BUTTON_COLOR = {
   go_gym: "yellow", start_ex: "yellow", route_go: "yellow", close_benefit: "yellow",
   go_squat: "green", toggle_guide: "green", toggle_auto: "green",
   stop_ex: "red", route_end: "red",
-  part_survey: "navy", go_intro: "red", home: "navy", rotate_cam: "navy",
+  part_survey: "navy", go_intro: "navy", home: "navy", rotate_cam: "navy",
 };
-
-const EMERGENCY_IDS = new Set(["stop_ex", "go_intro"]);
 
 // "추천 운동 · 1 / 4"처럼 단계 숫자가 든 짧은 부제는 큰 화면처럼 노란 배지로 보여 준다
 function setSub(text) {
@@ -41,24 +37,7 @@ function setSub(text) {
 let db = null;
 let current = null;
 let locked = false;
-let unlockTimer = null;
 let wakeLock = null;
-
-function clearUnlockTimer() {
-  if (unlockTimer !== null) {
-    clearTimeout(unlockTimer);
-    unlockTimer = null;
-  }
-}
-
-function unlockButtons() {
-  clearUnlockTimer();
-  locked = false;
-  optionsEl.querySelectorAll(".opt-btn").forEach((b) => {
-    b.classList.remove("on", "locked");
-  });
-  if (exitBtnEl) exitBtnEl.classList.remove("on");
-}
 
 async function acquireWakeLock() {
   if (!("wakeLock" in navigator)) return;
@@ -78,13 +57,6 @@ document.addEventListener("visibilitychange", () => {
 // 핀치 줌/더블탭 확대 추가 방지 (iPad Safari 대응)
 document.addEventListener("gesturestart", (e) => e.preventDefault());
 
-if (exitBtnEl) {
-  exitBtnEl.addEventListener("click", (e) => {
-    e.preventDefault();
-    press({ id: "go_intro", label: "그만하기 · 메인으로 나가기" }, exitBtnEl);
-  });
-}
-
 function setOffline(isOffline, title, sub) {
   if (!offlineOverlayEl) return;
   offlineTitleEl.textContent = title || "연결 중이에요…";
@@ -93,7 +65,6 @@ function setOffline(isOffline, title, sub) {
 }
 
 function showWaiting(msg) {
-  clearUnlockTimer();
   current = null;
   locked = false;
   titleEl.textContent = "미리와봄";
@@ -102,8 +73,6 @@ function showWaiting(msg) {
   optionsEl.innerHTML = "";
   measureEl.hidden = true;
   waitingEl.hidden = false;
-  if (exitFooterEl) exitFooterEl.hidden = true;
-  if (exitBtnEl) exitBtnEl.classList.remove("on");
   waitingTextEl.textContent = msg || "큰 화면을 보고 잠시만 기다려 주세요.";
 }
 
@@ -125,26 +94,13 @@ function updateInfo(info, step) {
 }
 
 function press(opt, btnEl) {
-  if (!current || !db) return;
-  // '운동 그만하기(stop_ex)' 및 '메인으로 나가기(go_intro)'는 잠금 중이어도 즉시 누를 수 있게 허용
-  if (locked && !EMERGENCY_IDS.has(opt.id)) return;
-
+  if (locked || !current || !db) return;
   locked = true;
-  clearUnlockTimer();
+  btnEl.classList.add("on");
   const allBtns = optionsEl.querySelectorAll(".opt-btn");
   allBtns.forEach((b) => {
-    b.classList.remove("on", "locked");
-    if (b === btnEl) b.classList.add("on");
-    else b.classList.add("locked");
+    if (b !== btnEl) b.classList.add("locked");
   });
-  if (exitBtnEl) {
-    exitBtnEl.classList.toggle("on", btnEl === exitBtnEl);
-  }
-
-  // 네트워크 지연·seq 경합 등으로 새 화면이 오지 않아도 버튼이 영구 잠기지 않도록 자동 해제
-  unlockTimer = setTimeout(() => {
-    unlockButtons();
-  }, 1800);
 
   if (typeof navigator.vibrate === "function") {
     navigator.vibrate(30);
@@ -157,26 +113,18 @@ function press(opt, btnEl) {
     ts: Date.now(),
   }).catch((err) => {
     console.warn("[MiriRemote] 입력 전송 실패:", err);
-    unlockButtons();
+    locked = false;
+    btnEl.classList.remove("on");
+    allBtns.forEach((b) => b.classList.remove("locked"));
   });
 }
 
 function render(ui) {
-  clearUnlockTimer();
   titleEl.textContent = ui.title || "";
   setSub(ui.sub);
 
-  const opts = Array.isArray(ui.options) ? ui.options.slice(0, 7) : [];
+  const opts = Array.isArray(ui.options) ? ui.options.slice(0, 6) : [];
   const hasRemain = ui.info && typeof ui.info.remain === "number" && ui.info.remain >= 0;
-  const alreadyHasExitOpt = opts.some((o) => o && o.id === "go_intro");
-  const isIntroStep = ui.step === "intro";
-
-  if (exitFooterEl) {
-    exitFooterEl.hidden = isIntroStep || alreadyHasExitOpt;
-  }
-  if (exitBtnEl) {
-    exitBtnEl.classList.remove("on");
-  }
 
   if (opts.length > 0) {
     measureEl.hidden = true;
@@ -192,8 +140,7 @@ function render(ui) {
       btn.textContent = opt.label || opt.id;
       const color = BUTTON_COLOR[opt.id];
       if (color) btn.classList.add(color);
-      // iPad Safari에서 손가락 미세 흔들림으로 pointerup이 취소되는 문제 방지 (touch-action: manipulation으로 지연 없음)
-      btn.addEventListener("click", (e) => {
+      btn.addEventListener("pointerup", (e) => {
         e.preventDefault();
         press(opt, btn);
       });
@@ -243,7 +190,6 @@ function boot() {
         updateInfo(ui.info, ui.step);
         return;
       }
-      clearUnlockTimer();
       current = ui;
       locked = false;
       render(ui);

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
-using UnityEngine.Scripting;
 
 namespace MiriSquat
 {
@@ -24,14 +23,9 @@ namespace MiriSquat
         public event Action<RemoteUiPayload> UiPublished;
 
         static int s_globalSeq; // [추가] 씬 전환(intro -> AIGym -> SquatStation) 시에도 seq가 계속 증가해 리모컨이 즉시 갱신되도록 유지
-        static long s_lastHandledTs; // [추가] stop_ex 등 긴급 정지 버튼이 seq 경합으로 무시되지 않도록 최신 타임스탬프 추적
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetGlobalSeq()
-        {
-            s_globalSeq = 0;
-            s_lastHandledTs = 0;
-        }
+        static void ResetGlobalSeq() => s_globalSeq = 0;
 
         public int CurrentSeq { get; private set; }
         public bool IsOnline { get; private set; }
@@ -106,14 +100,13 @@ namespace MiriSquat
         }
 
         // JS SendMessage("MiriBridge", "OnRemote", json) 진입점
-        [Preserve]
         public void OnRemote(string json)
         {
             if (string.IsNullOrEmpty(json)) return;
             try
             {
                 var input = JsonUtility.FromJson<RemoteInputPayload>(json);
-                HandleInput(input.id, input.seq, "iPad", input.ts);
+                HandleInput(input.id, input.seq, "iPad");
             }
             catch (Exception e)
             {
@@ -122,7 +115,6 @@ namespace MiriSquat
         }
 
         // JS SendMessage("MiriBridge", "OnRemoteStatus", "online"|"offline") 진입점
-        [Preserve]
         public void OnRemoteStatus(string status)
         {
             bool online = string.Equals(status, "online", StringComparison.OrdinalIgnoreCase);
@@ -146,62 +138,45 @@ namespace MiriSquat
             return HandleInput(optionId, CurrentSeq, "Monitor");
         }
 
-        bool HasCurrentOption(string id)
-        {
-            if (CurrentUi == null || CurrentUi.options == null) return false;
-            for (int i = 0; i < CurrentUi.options.Count; i++)
-                if (CurrentUi.options[i].id == id) return true;
-            return false;
-        }
-
-        bool HandleInput(string id, int seq, string source, long ts = 0)
+        bool HandleInput(string id, int seq, string source)
         {
             if (string.IsNullOrEmpty(id)) return false;
 
-            // [수정] '메인으로 나가기(go_intro)'는 어느 화면(30초 측정·연습 등 버튼 없는 화면 포함)에서든 즉시 작동해야 함
-            bool isGlobalExit = id == "go_intro"
-                && CurrentUi != null
-                && CurrentUi.step != "intro"
-                && (ts == 0 || ts > s_lastHandledTs)
-                && seq >= CurrentSeq - 3 && seq <= CurrentSeq;
-
-            // [수정] '운동 그만하기(stop_ex)'는 안전·종료 버튼이므로 직전 버튼(잠시 멈추기/각도 회전 등)과
-            // seq가 1~2칸 어긋나더라도 새로운 터치(ts 증가)라면 무시하지 않고 즉시 종료 처리한다.
-            bool isFreshStop = id == "stop_ex"
-                && ts > s_lastHandledTs
-                && HasCurrentOption("stop_ex")
-                && seq >= CurrentSeq - 2 && seq <= CurrentSeq;
-
-            if (!isGlobalExit && !isFreshStop)
+            // 4-4 규칙: 현재 seq와 일치할 때만 처리, 같은 seq 두 번째 입력은 무시
+            if (seq != CurrentSeq)
             {
-                // 4-4 규칙: 현재 seq와 일치할 때만 처리, 같은 seq 두 번째 입력은 무시
-                if (seq != CurrentSeq)
-                {
-                    if (logRemoteEvents)
-                        Debug.Log($"[RemoteBridge] 이전/불일치 seq 무시 ({source}: id={id}, seq={seq}, cur={CurrentSeq})");
-                    return false;
-                }
+                if (logRemoteEvents)
+                    Debug.Log($"[RemoteBridge] 이전/불일치 seq 무시 ({source}: id={id}, seq={seq}, cur={CurrentSeq})");
+                return false;
+            }
 
-                if (seqConsumed)
-                {
-                    if (logRemoteEvents)
-                        Debug.Log($"[RemoteBridge] 중복 입력 무시 ({source}: id={id}, seq={seq})");
-                    return false;
-                }
+            if (seqConsumed)
+            {
+                if (logRemoteEvents)
+                    Debug.Log($"[RemoteBridge] 중복 입력 무시 ({source}: id={id}, seq={seq})");
+                return false;
+            }
 
-                if (CurrentUi != null && CurrentUi.options != null && CurrentUi.options.Count > 0)
+            if (CurrentUi != null && CurrentUi.options != null && CurrentUi.options.Count > 0)
+            {
+                bool valid = false;
+                for (int i = 0; i < CurrentUi.options.Count; i++)
                 {
-                    if (!HasCurrentOption(id))
+                    if (CurrentUi.options[i].id == id)
                     {
-                        if (logRemoteEvents)
-                            Debug.LogWarning($"[RemoteBridge] 현재 화면에 없는 옵션 id 무시: {id}");
-                        return false;
+                        valid = true;
+                        break;
                     }
+                }
+                if (!valid)
+                {
+                    if (logRemoteEvents)
+                        Debug.LogWarning($"[RemoteBridge] 현재 화면에 없는 옵션 id 무시: {id}");
+                    return false;
                 }
             }
 
             seqConsumed = true;
-            if (ts > s_lastHandledTs) s_lastHandledTs = ts;
             LastInputSummary = $"{source}:{id} (seq {seq})";
             if (logRemoteEvents) Debug.Log($"[RemoteBridge] 선택 처리: {LastInputSummary}");
             OptionChosen?.Invoke(id);
