@@ -119,14 +119,38 @@ public class TrainerIK : MonoBehaviour
     // 두 마디(어깨-팔꿈치-손목)를 목표에 닿게 구부린다. pole 쪽으로 팔꿈치가 꺾인다.
     public static void Solve(Transform a, Transform b, Transform c, Vector3 target, Vector3 pole)
     {
+        Solve(a, b, c, target, pole, 1f);
+    }
+
+    // weight(0~1)로 원래 애니메이션 손/발 위치와 목표 사이를 부드럽게 보간해 튐·뒤틀림을 방지한다.
+    public static void Solve(Transform a, Transform b, Transform c, Vector3 target, Vector3 pole, float weight)
+    {
+        if (a == null || b == null || c == null || weight <= 0.001f) return;
+
         var pa = a.position;
         var l1 = (b.position - pa).magnitude;
         var l2 = (c.position - b.position).magnitude;
-        var to = target - pa;
-        var d = Mathf.Clamp(to.magnitude, 0.05f, (l1 + l2) * 0.999f);
+        if (l1 < 1e-4f || l2 < 1e-4f) return;
+
+        var effTarget = weight >= 0.999f ? target : Vector3.Lerp(c.position, target, Mathf.Clamp01(weight));
+        var to = effTarget - pa;
+        if (to.sqrMagnitude < 1e-6f) return;
+
+        var minD = Mathf.Max(0.05f, Mathf.Abs(l1 - l2) + 0.001f);
+        var maxD = (l1 + l2) * 0.999f;
+        var d = Mathf.Clamp(to.magnitude, minD, maxD);
         var dir = to.normalized;
+
+        // 팔/다리가 거의 펴진 구간에서 pole이 dir과 나란해져 팔꿈치가 갑자기 뒤집히는 현상 방지
         var side = Vector3.ProjectOnPlane(pole - pa, dir);
-        side = side.sqrMagnitude < 1e-6f ? Vector3.up : side.normalized;
+        if (side.sqrMagnitude < 1e-4f)
+            side = Vector3.ProjectOnPlane(b.position - pa, dir);
+        if (side.sqrMagnitude < 1e-4f)
+            side = Vector3.ProjectOnPlane(Vector3.up, dir);
+        if (side.sqrMagnitude < 1e-4f)
+            side = Vector3.ProjectOnPlane(Vector3.forward, dir);
+        side.Normalize();
+
         var ang = Mathf.Acos(Mathf.Clamp((l1 * l1 + d * d - l2 * l2) / (2f * l1 * d), -1f, 1f));
         var newB = pa + (dir * Mathf.Cos(ang) + side * Mathf.Sin(ang)) * l1;
         a.rotation = Quaternion.FromToRotation(b.position - pa, newB - pa) * a.rotation;

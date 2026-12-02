@@ -37,7 +37,23 @@ function setSub(text) {
 let db = null;
 let current = null;
 let locked = false;
+let unlockTimer = null;
 let wakeLock = null;
+
+function clearUnlockTimer() {
+  if (unlockTimer !== null) {
+    clearTimeout(unlockTimer);
+    unlockTimer = null;
+  }
+}
+
+function unlockButtons() {
+  clearUnlockTimer();
+  locked = false;
+  optionsEl.querySelectorAll(".opt-btn").forEach((b) => {
+    b.classList.remove("on", "locked");
+  });
+}
 
 async function acquireWakeLock() {
   if (!("wakeLock" in navigator)) return;
@@ -65,6 +81,7 @@ function setOffline(isOffline, title, sub) {
 }
 
 function showWaiting(msg) {
+  clearUnlockTimer();
   current = null;
   locked = false;
   titleEl.textContent = "미리와봄";
@@ -94,13 +111,23 @@ function updateInfo(info, step) {
 }
 
 function press(opt, btnEl) {
-  if (locked || !current || !db) return;
+  if (!current || !db) return;
+  // '운동 그만하기(stop_ex)'는 직전 버튼 잠금 상태라도 즉시 누를 수 있게 허용
+  if (locked && opt.id !== "stop_ex") return;
+
   locked = true;
-  btnEl.classList.add("on");
+  clearUnlockTimer();
   const allBtns = optionsEl.querySelectorAll(".opt-btn");
   allBtns.forEach((b) => {
-    if (b !== btnEl) b.classList.add("locked");
+    b.classList.remove("on", "locked");
+    if (b === btnEl) b.classList.add("on");
+    else b.classList.add("locked");
   });
+
+  // 네트워크 지연·seq 경합 등으로 새 화면이 오지 않아도 버튼이 영구 잠기지 않도록 자동 해제
+  unlockTimer = setTimeout(() => {
+    unlockButtons();
+  }, 1800);
 
   if (typeof navigator.vibrate === "function") {
     navigator.vibrate(30);
@@ -113,13 +140,12 @@ function press(opt, btnEl) {
     ts: Date.now(),
   }).catch((err) => {
     console.warn("[MiriRemote] 입력 전송 실패:", err);
-    locked = false;
-    btnEl.classList.remove("on");
-    allBtns.forEach((b) => b.classList.remove("locked"));
+    unlockButtons();
   });
 }
 
 function render(ui) {
+  clearUnlockTimer();
   titleEl.textContent = ui.title || "";
   setSub(ui.sub);
 
@@ -140,7 +166,8 @@ function render(ui) {
       btn.textContent = opt.label || opt.id;
       const color = BUTTON_COLOR[opt.id];
       if (color) btn.classList.add(color);
-      btn.addEventListener("pointerup", (e) => {
+      // iPad Safari에서 손가락 미세 흔들림으로 pointerup이 취소되는 문제 방지 (touch-action: manipulation으로 지연 없음)
+      btn.addEventListener("click", (e) => {
         e.preventDefault();
         press(opt, btn);
       });
@@ -190,6 +217,7 @@ function boot() {
         updateInfo(ui.info, ui.step);
         return;
       }
+      clearUnlockTimer();
       current = ui;
       locked = false;
       render(ui);

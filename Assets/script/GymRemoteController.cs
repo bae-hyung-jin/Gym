@@ -376,7 +376,7 @@ public class GymRemoteController : MonoBehaviour
             {
                 new RemoteOption("toggle_auto", autoOn ? "잠시 멈추기" : "계속 움직이기"),
                 new RemoteOption("rotate_cam",  "다른 각도 보기"),
-                new RemoteOption("stop_ex",     "운동 그만하기 (ESC)"),
+                new RemoteOption("stop_ex",     "운동 그만하기"),
             });
     }
 
@@ -402,15 +402,17 @@ public class GymRemoteController : MonoBehaviour
         {
             case "go_gym":
                 WorkoutBenefitPopup.CloseIfOpen();
+                ExerciseStation.StopActiveIfAny();
                 SceneManager.LoadScene("AIGym");
                 return;
             case "go_squat":
                 WorkoutBenefitPopup.CloseIfOpen();
-                if (ExerciseStation.ActiveStation != null) ExerciseStation.ActiveStation.StopFromRemote();
+                ExerciseStation.StopActiveIfAny();
                 SceneManager.LoadScene("SquatStation");
                 return;
             case "go_intro":
                 WorkoutBenefitPopup.CloseIfOpen();
+                ExerciseStation.StopActiveIfAny();
                 SceneManager.LoadScene("intro");
                 return;
             case "part_upper":
@@ -461,7 +463,7 @@ public class GymRemoteController : MonoBehaviour
                 }
                 else
                 {
-                    ShowGymAtMachine();
+                    ShowGymHome();
                 }
                 return;
             case "rotate_cam":
@@ -470,21 +472,23 @@ public class GymRemoteController : MonoBehaviour
                     ExerciseStation.ActiveStation.RotateCameraFromRemote(55f);
                     ShowGymExercising();
                 }
+                else
+                {
+                    // [수정] 활성 기구가 없어도 새 UI를 발행해 아이패드 버튼 잠금(locked)이 영구 유지되지 않도록 방지
+                    ShowGymHome();
+                }
                 return;
             case "stop_ex":
-                if (ExerciseStation.ActiveStation != null)
+                bool stopped = ExerciseStation.StopActiveIfAny();
+                wasInUse = false;
+                if (WorkoutBenefitPopup.AnyOpen)
                 {
-                    ExerciseStation.ActiveStation.StopFromRemote();
-                    wasInUse = false;
-                    if (WorkoutBenefitPopup.AnyOpen)
-                    {
-                        wasBenefitOpen = true;
-                        ShowGymBenefit();
-                    }
-                    else
-                    {
-                        ShowGymAtMachine();
-                    }
+                    wasBenefitOpen = true;
+                    ShowGymBenefit();
+                }
+                else if (stopped && selectedStation != null)
+                {
+                    ShowGymAtMachine();
                 }
                 else
                 {
