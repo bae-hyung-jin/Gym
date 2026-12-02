@@ -205,7 +205,16 @@ namespace MiriSquat
 
         void OnRemoteOptionChosen(string id)
         {
-            if (awaitingTransition || string.IsNullOrEmpty(id)) return;
+            if (string.IsNullOrEmpty(id)) return;
+
+            // [추가] 아이패드 상시 '그만하기 · 메인으로 나가기' 버튼은 연습·카운트다운·측정·전환 대기 중에도 즉시 메인으로 이동
+            if (id == "go_intro")
+            {
+                OnGoMain();
+                return;
+            }
+
+            if (awaitingTransition) return;
             resultIdleTimer = 0f;
 
             string label = FindOptionLabel(id);
@@ -228,6 +237,12 @@ namespace MiriSquat
 
         void ProcessOption(string id)
         {
+            if (id == "go_intro")
+            {
+                OnGoMain();
+                return;
+            }
+
             switch (CurrentStep)
             {
                 case Step.Idle:
@@ -766,6 +781,10 @@ namespace MiriSquat
 
         public void OnGoMain()
         {
+            StopActiveRoutines();
+            if (recalibRoutine != null) { StopCoroutine(recalibRoutine); recalibRoutine = null; }
+            if (counter != null) counter.SetCounting(false);
+            if (muscleActivation != null) muscleActivation.SetRecording(false);
             Speech.Stop();
             SceneManager.LoadScene("intro");
         }

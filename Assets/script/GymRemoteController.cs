@@ -411,8 +411,10 @@ public class GymRemoteController : MonoBehaviour
                 SceneManager.LoadScene("SquatStation");
                 return;
             case "go_intro":
+                CloseTabletIfOpen();
                 WorkoutBenefitPopup.CloseIfOpen();
                 ExerciseStation.StopActiveIfAny();
+                if (routeActive) { routeActive = false; DoorSurvey.RouteEnd(); }
                 SceneManager.LoadScene("intro");
                 return;
             case "part_upper":
