@@ -32,6 +32,36 @@ sudo certbot renew --dry-run  # 자동 갱신 확인
 - 아이패드 리모컨: `https://hyungjin.duckdns.org/remote/`
 - Firebase는 원래 HTTPS라 설정을 바꿀 필요 없다.
 
+## 4. Gemini 중계 (API 키를 서버에만 두기)
+
+게임 빌드에는 Gemini API 키가 없다. 빌드는 `https://hyungjin.duckdns.org/gemini/...`로 보내고, nginx가 서버에만 있는 키를 붙여 Google로 전달한다.
+허용한 모델 4개(`gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3.8-flash-tts`, `gemini-3.8-flash-lite-tts`)와 `interactions`만 통과하고, IP당 분당 30회로 제한한다.
+
+```bash
+# 1) 설정 파일 복사
+sudo cp Tools/server/gemini-relay-http.conf /etc/nginx/conf.d/gemini-relay-http.conf
+sudo cp Tools/server/nginx-gemini-relay.conf /etc/nginx/snippets/gemini-relay.conf
+
+# 2) 키 파일 (서버에만 둔다. Git에 올리지 않는다)
+echo 'set $gemini_key "여기에_API_키";' | sudo tee /etc/nginx/snippets/gemini-key.conf > /dev/null
+sudo chmod 600 /etc/nginx/snippets/gemini-key.conf
+
+# 3) 443 server 블록 안에 한 줄 추가 (IP로 http 접속도 쓰면 80 server 블록에도)
+#    include snippets/gemini-relay.conf;
+
+sudo nginx -t && sudo systemctl reload nginx
+
+# 4) 확인: 200과 답변 JSON이 나오면 성공
+curl -s -X POST https://hyungjin.duckdns.org/gemini/models/gemini-3.5-flash-lite:generateContent \
+  -H 'Content-Type: application/json' \
+  -d '{"contents":[{"parts":[{"text":"안녕"}]}]}' | head -c 300
+```
+
+- 키를 바꿀 때는 `gemini-key.conf`만 고치고 `sudo systemctl reload nginx`. 게임을 다시 빌드할 필요가 없다.
+- 허용 모델을 바꾸면 `nginx-gemini-relay.conf`의 `location ~` 줄도 같이 고친다.
+- 게임을 IP(`http://211.233.201.85`)로 열어도 중계는 도메인 주소로 간다. 허용 출처는 `gemini-relay-http.conf`의 `map`에 있다.
+- 에디터는 중계를 쓰지 않고 `UserSettings/gemini_key.txt`의 키로 Google에 바로 보낸다. 에디터에서 중계를 시험하려면 `GeminiClient`의 `Use Relay In Editor`를 켠다.
+
 ## 문제 해결
 | 증상 | 확인할 것 |
 |---|---|
@@ -39,5 +69,9 @@ sudo certbot renew --dry-run  # 자동 갱신 확인
 | 카메라 허용 창이 안 뜸 | 주소가 `https://`인지, 브라우저 사이트 설정에서 카메라가 "차단"으로 저장돼 있지 않은지 |
 | "Unable to parse Build/....br" / Brotli 경고 | 2번 설정이 443 server 블록 안에 들어갔는지, `nginx -t` 후 reload 했는지 |
 | 새 빌드가 반영 안 됨 | `Ctrl+Shift+R`로 캐시 없이 새로 고침 |
+| Gemini 중계가 403 | 게임 주소가 `gemini-relay-http.conf`의 `map` 허용 출처에 있는지 |
+| Gemini 중계가 400/403 (Google 응답) | `gemini-key.conf`의 키가 맞는지, `nginx -t` 후 reload 했는지 |
+| Gemini 중계가 404 | 게임이 허용하지 않은 모델을 부르는지 (`location ~` 목록 확인) |
+| Gemini 중계가 502 | 서버가 외부 DNS(1.1.1.1)와 HTTPS에 나갈 수 있는지 |
 
 포트를 열 수 없는 환경이면 Cloudflare Tunnel(`cloudflared`)로 포트 개방 없이 `https://` 주소를 받을 수 있다.
