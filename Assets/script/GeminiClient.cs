@@ -51,7 +51,8 @@ public class GeminiClient : MonoBehaviour
     const string GoogleBase = "https://generativelanguage.googleapis.com/v1beta/";
 
     [Tooltip("빌드에서 쓸 Gemini 중계 주소. 끝은 /로 끝난다. Tools/server/nginx-gemini-relay.conf 참고")]
-    [SerializeField] string relayUrl = "https://hyungjin.duckdns.org/gemini/";
+    [SerializeField] string relayUrl = DefaultRelayUrl;
+    const string DefaultRelayUrl = "https://seowon2003.duckdns.org/gemini/";
     [Tooltip("켜면 에디터에서도 키 파일 대신 중계 서버를 쓴다 (중계 서버 테스트용)")]
     [SerializeField] bool useRelayInEditor = false;
     [Tooltip("비워 둔다. 씬에 저장되어 Git에 올라가고 빌드에도 들어간다. 키는 UserSettings/gemini_key.txt에 둔다")]
@@ -65,6 +66,10 @@ public class GeminiClient : MonoBehaviour
     {
         if (keyResolved) return;
         keyResolved = true;
+
+        // 씬에 예전 중계 주소(hyungjin.duckdns.org, 지금은 응답 없음)가 저장돼 있으면 현재 서버로 바꾼다
+        if (string.IsNullOrEmpty(relayUrl) || relayUrl.Contains("hyungjin.duckdns.org"))
+            relayUrl = DefaultRelayUrl;
 
 #if UNITY_EDITOR
         if (!useRelayInEditor)
@@ -101,7 +106,8 @@ public class GeminiClient : MonoBehaviour
         req.downloadHandler = new DownloadHandlerBuffer();
         req.SetRequestHeader("Content-Type", "application/json");
         if (!useRelay) req.SetRequestHeader("x-goog-api-key", apiKey);
-        req.timeout = timeout;
+        // 중계 서버를 거치면 첫 요청이 8초 가까이 걸릴 때가 있어 최소 15초를 준다
+        req.timeout = useRelay ? Mathf.Max(timeout, 15) : timeout;
         return req;
     }
 

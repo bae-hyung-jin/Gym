@@ -9,7 +9,7 @@ Unity 6000.6.7f1 / URP / Input System 기반 1인칭 헬스장 프로젝트. 구
 - `.unity` 씬 파일은 합치기 어렵다. 한 컴퓨터에서 작업한 씬을 푸시하기 전에 다른 컴퓨터에서 같은 씬을 고치지 않는다.
 - `.vscode/settings.json`은 Unity가 폴더 이름에 맞춰 다시 쓴다. 커밋하지 않는다.
 - Git Auto Commit 버튼은 받지 않은 변경이 있는지 확인한 뒤 쓴다.
-- Gemini API 키: 에디터는 `UserSettings/gemini_key.txt`(Git 제외, 컴퓨터마다 직접 만든다)를 읽어 Google에 바로 보낸다. 빌드에는 키를 넣지 않고 서버 nginx 중계(`https://hyungjin.duckdns.org/gemini/`, `Tools/server/README.md` 4번)로 보낸다. `Assets/Resources`·`StreamingAssets`에 키 파일을 두거나 `Fallback Api Key` 칸에 키를 넣으면 `GeminiKeyBuildGuard`가 빌드를 멈춘다.
+- Gemini API 키: 에디터는 `UserSettings/gemini_key.txt`(Git 제외, 컴퓨터마다 직접 만든다)를 읽어 Google에 바로 보낸다. 빌드에는 키를 넣지 않고 서버 nginx 중계(`https://seowon2003.duckdns.org/gemini/`, `Tools/server/README.md` 4번)로 보낸다. `Assets/Resources`·`StreamingAssets`에 키 파일을 두거나 `Fallback Api Key` 칸에 키를 넣으면 `GeminiKeyBuildGuard`가 빌드를 멈춘다.
 - Gemini 기본 모델은 무료 한도가 넉넉한 `gemini-3.5-flash-lite`, 폴백은 `gemini-3.1-flash-lite`다. `gemini-4-hydrogen`은 무료로 하루 20회뿐이라 쓰지 않는다.
 
 ## 작업 방식

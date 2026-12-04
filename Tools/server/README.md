@@ -34,32 +34,39 @@ sudo certbot renew --dry-run  # 자동 갱신 확인
 
 ## 4. Gemini 중계 (API 키를 서버에만 두기)
 
-게임 빌드에는 Gemini API 키가 없다. 빌드는 `https://hyungjin.duckdns.org/gemini/...`로 보내고, nginx가 서버에만 있는 키를 붙여 Google로 전달한다.
+게임 빌드에는 Gemini API 키가 없다. 빌드는 `https://seowon2003.duckdns.org/gemini/...`로 보내고, nginx가 서버에만 있는 키를 붙여 Google로 전달한다.
 허용한 모델 4개(`gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3.8-flash-tts`, `gemini-3.8-flash-lite-tts`)와 `interactions`만 통과하고, IP당 분당 30회로 제한한다.
+
+**2026-12-05에 211.233.201.85(`ssh hjin@211.233.201.85`, 네이버 클라우드 VM, seowon2003.duckdns.org)에 설치했다.**
+이 서버는 여러 사용자가 함께 쓰는 nginx다(`/etc/nginx/conf.d/users.conf`: 사용자 폴더, `/signup`, `/api/`). 설치 전 백업: `/root/nginx-backup-20261205-003250/`.
 
 ```bash
 # 1) 설정 파일 복사
 sudo cp Tools/server/gemini-relay-http.conf /etc/nginx/conf.d/gemini-relay-http.conf
-sudo cp Tools/server/nginx-gemini-relay.conf /etc/nginx/snippets/gemini-relay.conf
+sudo mkdir -p /etc/nginx/gemini
+sudo cp Tools/server/nginx-gemini-relay.conf /etc/nginx/gemini/relay.conf
 
 # 2) 키 파일 (서버에만 둔다. Git에 올리지 않는다)
-echo 'set $gemini_key "여기에_API_키";' | sudo tee /etc/nginx/snippets/gemini-key.conf > /dev/null
-sudo chmod 600 /etc/nginx/snippets/gemini-key.conf
+echo 'set $gemini_key "여기에_API_키";' | sudo tee /etc/nginx/gemini/key.conf > /dev/null
+sudo chmod 600 /etc/nginx/gemini/key.conf
 
-# 3) 443 server 블록 안에 한 줄 추가 (IP로 http 접속도 쓰면 80 server 블록에도)
-#    include snippets/gemini-relay.conf;
+# 3) users.conf의 443 server 블록에서 사용자 폴더 규칙 "location ~ ^/([a-zA-Z0-9_-]+)$" 바로 앞에 한 줄 추가
+#    include /etc/nginx/gemini/relay.conf;
+#    (정규식 location은 적힌 순서대로 검사한다. 뒤에 넣으면 /gemini/가 사용자 폴더로 잡힌다)
 
 sudo nginx -t && sudo systemctl reload nginx
 
 # 4) 확인: 200과 답변 JSON이 나오면 성공
-curl -s -X POST https://hyungjin.duckdns.org/gemini/models/gemini-3.5-flash-lite:generateContent \
+curl -s -X POST https://seowon2003.duckdns.org/gemini/models/gemini-3.5-flash-lite:generateContent \
   -H 'Content-Type: application/json' \
   -d '{"contents":[{"parts":[{"text":"안녕"}]}]}' | head -c 300
 ```
 
-- 키를 바꿀 때는 `gemini-key.conf`만 고치고 `sudo systemctl reload nginx`. 게임을 다시 빌드할 필요가 없다.
+- 키를 바꿀 때는 `/etc/nginx/gemini/key.conf`만 고치고 `sudo systemctl reload nginx`. 게임을 다시 빌드할 필요가 없다.
 - 허용 모델을 바꾸면 `nginx-gemini-relay.conf`의 `location ~` 줄도 같이 고친다.
-- 게임을 IP(`http://211.233.201.85`)로 열어도 중계는 도메인 주소로 간다. 허용 출처는 `gemini-relay-http.conf`의 `map`에 있다.
+- 네이버 클라우드 VM은 바깥 DNS(1.1.1.1 등)가 막혀 있어 `resolver`는 VM 기본 DNS(`169.254.169.53`)를 쓴다.
+- 허용 출처(게임 페이지 주소)는 `gemini-relay-http.conf`의 `map`에 있다. 지금은 `https://seowon2003.duckdns.org`와 로컬 테스트 주소다.
+- `hyungjin.duckdns.org`는 다른 IP(35.208.135.45)를 가리키며 2026-12-05 현재 응답이 없다. 위 1~3번 HTTPS 설명은 그 도메인 기준이다.
 - 에디터는 중계를 쓰지 않고 `UserSettings/gemini_key.txt`의 키로 Google에 바로 보낸다. 에디터에서 중계를 시험하려면 `GeminiClient`의 `Use Relay In Editor`를 켠다.
 
 ## 문제 해결
