@@ -9,9 +9,35 @@ using UnityEngine.Networking;
 public class GeminiClient : MonoBehaviour
 {
     // GeminiClient.cs 상단 모델 선언부
-    // 최신 Gemini 4 빠르고 정확한 기본 모델(gemini-4-hydrogen)을 메인으로, 초고속 gemini-3.5-flash-lite를 폴백으로 쓴다.
-    [SerializeField] string model = "gemini-4-hydrogen";
-    [SerializeField] string fallbackModel = "gemini-3.5-flash-lite"; // 대체: 503/429 발생 시 넘어갈 폴백 모델
+    // 무료 등급 한도: gemini-4-hydrogen은 분당 5회·하루 20회라 금방 막힌다.
+    // 그래서 분당 15회·하루 500회인 gemini-3.5-flash-lite를 메인으로, 같은 한도의 gemini-3.1-flash-lite를 폴백으로 쓴다.
+    [SerializeField] string model = "gemini-3.5-flash-lite";
+    [SerializeField] string fallbackModel = "gemini-3.1-flash-lite"; // 대체: 503/429 발생 시 넘어갈 폴백 모델
+
+    // 429(한도 초과)를 낸 모델은 잠시 건너뛴다. 연속으로 막히면 1분 → 5분 → 30분으로 늘린다.
+    static readonly System.Collections.Generic.Dictionary<string, float> blockedUntil = new();
+    static readonly System.Collections.Generic.Dictionary<string, int> strikeCount = new();
+    static readonly float[] CooldownSteps = { 60f, 300f, 1800f };
+
+    static bool IsBlocked(string m) =>
+        blockedUntil.TryGetValue(m, out var t) && Time.realtimeSinceStartup < t;
+
+    static void MarkResult(string m, long code)
+    {
+        if (code == 429)
+        {
+            strikeCount.TryGetValue(m, out var n);
+            float wait = CooldownSteps[Mathf.Min(n, CooldownSteps.Length - 1)];
+            strikeCount[m] = n + 1;
+            blockedUntil[m] = Time.realtimeSinceStartup + wait;
+            Debug.LogWarning($"[Gemini] {m} 한도 초과(429) - {wait:0}초 동안 건너뜁니다.");
+        }
+        else if (code == 200)
+        {
+            strikeCount.Remove(m);
+            blockedUntil.Remove(m);
+        }
+    }
     [TextArea, SerializeField] string systemPrompt =
         "너는 어르신을 돕는 헬스장 AI 트레이너다. 두세 문장으로 쉽고 다정하게 한국어로 답한다. " +
         "현재 헬스장에는 체스트프레스, 플레이트 로디드 벤치프레스, 랫풀다운, 풀업바, 암컬 머신, 파워 레그프레스, 레그 익스텐션, 라잉 레그컬, 힙 어덕션, V-스쿼트, 천국의 계단(스텝밀) 총 11종 기구와 GX룸이 있으니 질문과 불편 부위에 맞춰 다양한 기구를 골고루 추천해 줘. " +
@@ -54,11 +80,12 @@ public class GeminiClient : MonoBehaviour
 
     void Awake()
     {
-        // 씬에 예전 모델명이 저장돼 있으면 최신 Gemini 4 기본 모델로 자동 업그레이드한다
-        if (string.IsNullOrEmpty(model) || model == "gemini-3.8-flash" || model == "gemini-3.6-flash" || model == "gemini-3.5-flash" || model == "gemini-3.5-flash-lite" || model == "gemini-3.1-flash-lite" || model.StartsWith("gemini-2.") || model.StartsWith("gemini-1."))
-            model = "gemini-4-hydrogen";
-        if (string.IsNullOrEmpty(fallbackModel) || fallbackModel == "gemini-3.5-flash" || fallbackModel == "gemini-3.1-flash-lite" || fallbackModel == "gemini-3.1-pro" || fallbackModel.StartsWith("gemini-2.") || fallbackModel.StartsWith("gemini-1."))
-            fallbackModel = "gemini-3.5-flash-lite";
+        // 씬에 한도가 낮은 모델(하루 20회 이하)이나 예전 모델명이 저장돼 있으면 무료 한도가 넉넉한 모델로 바꾼다.
+        // 결제를 설정해 gemini-4-hydrogen을 다시 쓰려면 아래 목록에서 빼고 Inspector에서 지정한다.
+        if (string.IsNullOrEmpty(model) || model == "gemini-4-hydrogen" || model == "gemini-3.8-flash" || model == "gemini-3.6-flash" || model == "gemini-3.5-flash" || model.StartsWith("gemini-2.") || model.StartsWith("gemini-1."))
+            model = "gemini-3.5-flash-lite";
+        if (string.IsNullOrEmpty(fallbackModel) || fallbackModel == model || fallbackModel == "gemini-4-hydrogen" || fallbackModel == "gemini-3.5-flash" || fallbackModel == "gemini-3.1-pro" || fallbackModel.StartsWith("gemini-2.") || fallbackModel.StartsWith("gemini-1."))
+            fallbackModel = model == "gemini-3.1-flash-lite" ? "gemini-3.5-flash-lite" : "gemini-3.1-flash-lite";
 
         StartCoroutine(EnsureApiKey());
     }
@@ -99,6 +126,8 @@ public class GeminiClient : MonoBehaviour
 
         foreach (var m in models)
         {
+            if (IsBlocked(m)) { lastCode = 429; continue; }
+
             // [수정] Gemini 4 모델에는 thinkingLevel=LOW를 함께 보내 응답 속도를 높이고 문장 잘림을 방지
             string jsonStr = m.StartsWith("gemini-4")
                 ? JsonUtility.ToJson(new Request4 { system_instruction = sysInstr, contents = usrCont })
@@ -114,6 +143,7 @@ public class GeminiClient : MonoBehaviour
             req.timeout = 7;
             Debug.Log($"[Gemini] 질문 전송: {m}");
             yield return req.SendWebRequest();
+            MarkResult(m, req.responseCode);
 
             if (req.result == UnityWebRequest.Result.Success)
             {
@@ -316,7 +346,7 @@ public class GeminiClient : MonoBehaviour
             // 1. Interactions API 시도 (gemini-3.8-flash-tts / gemini-3.8-flash-lite-tts 공식 REST 규격)
             foreach (var tm in new[] { ttsModel, ttsFallbackModel })
             {
-                if (string.IsNullOrEmpty(tm)) continue;
+                if (string.IsNullOrEmpty(tm) || IsBlocked(tm)) continue;
                 var interBody = new TtsInterReq
                 {
                     model = tm,
@@ -333,6 +363,7 @@ public class GeminiClient : MonoBehaviour
                     req.SetRequestHeader("x-goog-api-key", apiKey);
                     req.timeout = 6;
                     yield return req.SendWebRequest();
+                    MarkResult(tm, req.responseCode);
                     if (req.result == UnityWebRequest.Result.Success)
                     {
                         var res = JsonUtility.FromJson<TtsInterRes>(req.downloadHandler.text);
@@ -381,6 +412,7 @@ public class GeminiClient : MonoBehaviour
             var json = Encoding.UTF8.GetBytes(JsonUtility.ToJson(body));
             foreach (var m in new[] { ttsModel, ttsFallbackModel })
             {
+                if (string.IsNullOrEmpty(m) || IsBlocked(m)) continue;
                 using var req = new UnityWebRequest($"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent", "POST");
                 req.uploadHandler = new UploadHandlerRaw(json);
                 req.downloadHandler = new DownloadHandlerBuffer();
@@ -388,6 +420,7 @@ public class GeminiClient : MonoBehaviour
                 req.SetRequestHeader("x-goog-api-key", apiKey);
                 req.timeout = 5;
                 yield return req.SendWebRequest();
+                MarkResult(m, req.responseCode);
                 if (req.result == UnityWebRequest.Result.Success)
                 {
                     var res = JsonUtility.FromJson<AudioResponse>(req.downloadHandler.text);
