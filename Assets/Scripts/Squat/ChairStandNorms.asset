@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5a100074a2b4c3d8e9f012345678907, type: 3}
+  m_Name: ChairStandNorms
+  m_EditorClassIdentifier: Assembly-CSharp::MiriSquat.ChairStandNorms
+  sourceCitation: "\uCC38\uACE0 \uAE30\uC900: \uC2DC\uB2C8\uC5B4 \uCCB4\uB825\uAC80\uC0AC(Rikli & Jones) 30\uCD08 \uC758\uC790 \uC77C\uC5B4\uC11C\uAE30"
+  entries:
+  - label: 60~64
+    startAge: 60
+    endAge: 64
+    femaleMin: 12
+    femaleMax: 17
+    maleMin: 14
+    maleMax: 19
+  - label: 65~69
+    startAge: 65
+    endAge: 69
+    femaleMin: 11
+    femaleMax: 16
+    maleMin: 12
+    maleMax: 18
+  - label: 70~74
+    startAge: 70
+    endAge: 74
+    femaleMin: 10
+    femaleMax: 15
+    maleMin: 12
+    maleMax: 17
+  - label: 75~79
+    startAge: 75
+    endAge: 79
+    femaleMin: 10
+    femaleMax: 15
+    maleMin: 11
+    maleMax: 17
+  - label: 80~84
+    startAge: 80
+    endAge: 84
+    femaleMin: 9
+    femaleMax: 14
+    maleMin: 10
+    maleMax: 15
+  - label: 85~89
+    startAge: 85
+    endAge: 89
+    femaleMin: 8
+    femaleMax: 13
+    maleMin: 8
+    maleMax: 14
+  - label: 90~94
+    startAge: 90
+    endAge: 94
+    femaleMin: 4
+    femaleMax: 11
+    maleMin: 7
+    maleMax: 12

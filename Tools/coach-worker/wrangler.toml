@@ -1,0 +1,9 @@
+name = "miri-coach-worker"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# 허용할 출처 목록 (쉼표 구분, 로컬 테스트 + 배포 주소만 허용)
+ALLOWED_ORIGINS = "http://localhost:8000,http://127.0.0.1:8000,http://localhost:5173"
+CLAUDE_MODEL = "claude-haiku-5-5"

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="미리와봄" />
+  <title>미리와봄 리모컨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./remote.css" />
+</head>
+<body>
+  <main id="app" class="app" aria-live="polite">
+    <header class="header">
+      <h1 id="title" class="title">화면을 준비하고 있어요…</h1>
+      <p id="sub" class="sub" hidden></p>
+    </header>
+
+    <section id="options" class="options" role="group" aria-label="선택 버튼"></section>
+
+    <section id="measure" class="measure" hidden>
+      <div class="measure-row">
+        <span class="measure-label">남은 시간</span>
+        <strong id="remain-value" class="measure-number">30초</strong>
+      </div>
+      <div id="count-row" class="measure-row count-row">
+        <span class="measure-label">지금까지</span>
+        <strong id="count-value" class="measure-count">0회</strong>
+      </div>
+      <p class="measure-hint">누를 버튼이 없어요. 편하게 움직여 주세요.</p>
+    </section>
+
+    <section id="waiting" class="waiting" hidden>
+      <p id="waiting-text" class="waiting-text">큰 화면을 보고 잠시만 기다려 주세요.</p>
+    </section>
+  </main>
+
+  <div id="offline-overlay" class="offline-overlay" hidden role="alert">
+    <div class="offline-card">
+      <p id="offline-title" class="offline-title">연결 중이에요…</p>
+      <p id="offline-sub" class="offline-sub">잠시만 기다려 주세요</p>
+    </div>
+  </div>
+
+  <script type="module" src="./remote.js"></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #10161e;
+  font-family: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+}
+
+#unity-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+#unity-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: #10161e;
+}
+
+#unity-loading-bar {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: #f4f7fb;
+}
+
+.loading-title {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+#unity-progress-bar-empty {
+  width: 340px;
+  height: 18px;
+  background: #233247;
+  border-radius: 9px;
+  overflow: hidden;
+  margin-top: 14px;
+}
+
+#unity-progress-bar-full {
+  width: 0%;
+  height: 100%;
+  background: #ffc531;
+  transition: width 0.15s ease;
+}
+
+/* 오른쪽 아래 웹캠 + 관절 점 미리보기 */
+#miri-preview-wrap {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  width: 240px;
+  height: 180px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid rgba(56, 239, 125, 0.85);
+  background: #000;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  z-index: 20;
+  display: none;
+}
+
+#miri-video,
+#miri-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#miri-perf {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  background: rgba(16, 22, 30, 0.85);
+  color: #38ef7d;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  z-index: 25;
+  display: none;
+}

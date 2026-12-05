@@ -237,6 +237,28 @@ public class DoorSurvey : MonoBehaviour
         CoachCurrentStep(); // [추가] 2D AI 아바타 등장 + Gemini 실시간 맞춤 코칭 + TTS 음성 재생!
     }
 
+    // [추가] 아이패드 '맞춤 운동' 버튼용: 불편 부위(설문 문구)를 바로 받아 추천 코스를 시작한다. null이면 불편 없음.
+    public static bool StartRouteFor(string pain)
+    {
+        if (instance == null) return false;
+        instance.picked.Clear();
+        if (!string.IsNullOrEmpty(pain)) instance.picked.Add(pain);
+        Summary = string.IsNullOrEmpty(pain) ? "없음" : pain;
+        instance.routeSteps.Clear();
+        instance.StartRecommendedRoute();
+        return true;
+    }
+
+    // [추가] 아이패드가 현재 코스 단계를 보여주기 위한 읽기 전용 값
+    public static bool HasRoute => instance != null && instance.routeSteps.Count > 0;
+    public static int StepNumber => instance == null ? 0 : instance.routeStepIndex + 1;
+    public static int StepTotal => instance == null ? 0 : instance.routeSteps.Count;
+    public static string StepName => HasRoute && instance.routeStepIndex < instance.routeSteps.Count ? instance.routeSteps[instance.routeStepIndex] : "";
+    public static void RouteNext() { if (instance != null) instance.NextStep(); }
+    public static void RoutePrev() { if (instance != null) instance.PrevStep(); }
+    public static void RouteGo() { if (instance != null) instance.GoCurrentStep(); }
+    public static void RouteEnd() { if (instance != null) instance.CloseRouteHud(); }
+
     // [추가] '자유 탐색' 버튼 OnClick
     public void StartFreeExplore()
     {
@@ -419,7 +441,7 @@ public class DoorSurvey : MonoBehaviour
 
         int myTicket = ++coachTicket;
         if (coachText != null)
-            coachText.text = $"{step} 맞춤 코칭을 준비하고 있어요...";
+            coachText.text = $"{ExerciseStation.FriendlyMachineName(step)} 코칭을 준비하고 있어요...";
 
         if (geminiClient == null)
         {
@@ -456,30 +478,30 @@ public class DoorSurvey : MonoBehaviour
     {
         string caution = Summary == "없음" ? "무리하지 마시고" : $"{Summary}에 무리가 가지 않도록";
         if (step.Contains("체스트"))
-            return $"여기는 가슴과 팔 힘을 기르는 체스트프레스예요. {caution} 등받이에 등을 편하게 붙이고 천천히 밀어 보세요.";
+            return $"여기는 가슴과 팔 힘을 기르는 앉아서 가슴 밀기 운동이에요. {caution} 등받이에 등을 편하게 붙이고 천천히 밀어 보세요.";
         if (step.Contains("벤치프레스"))
-            return $"여기는 가슴과 상체 힘을 탄탄하게 키우는 플레이트 로디드 벤치프레스예요. {caution} 등을 벤치에 안정적으로 붙이고 천천히 밀어 올려 보세요.";
+            return $"여기는 가슴과 상체 힘을 탄탄하게 키우는 누워서 가슴 밀기 운동이에요. {caution} 등을 벤치에 안정적으로 붙이고 천천히 밀어 올려 보세요.";
         if (step.Contains("익스텐션"))
-            return $"여기는 허벅지 앞쪽을 튼튼하게 하는 레그 익스텐션이에요. {caution} 가벼운 무게로 다리를 천천히 펴 보세요.";
+            return $"여기는 허벅지 앞쪽을 튼튼하게 하는 앉아서 무릎 펴기 운동이에요. {caution} 가벼운 무게로 다리를 천천히 펴 보세요.";
         if (step.Contains("레그컬"))
-            return $"여기는 허벅지 뒤쪽 근육을 길러 무릎을 보호해 주는 라잉 레그컬이에요. {caution} 엎드린 자세에서 발목을 천천히 접어 올려 보세요.";
+            return $"여기는 허벅지 뒤쪽을 길러 무릎을 보호해 주는 엎드려 무릎 굽히기 운동이에요. {caution} 엎드린 자세에서 발목을 천천히 접어 올려 보세요.";
         if (step.Contains("어덕션"))
-            return $"여기는 허벅지 안쪽과 골반을 안정시켜 주는 힙 어덕션이에요. {caution} 의자에 편히 앉아 양 무릎을 부드럽게 모아 보세요.";
+            return $"여기는 허벅지 안쪽과 걸음 균형을 잡아 주는 허벅지 안쪽 모으기 운동이에요. {caution} 의자에 편히 앉아 양 무릎을 부드럽게 모아 보세요.";
         if (step.Contains("레그프레스"))
-            return $"여기는 허벅지와 엉덩이 힘을 함께 기르는 파워 레그프레스예요. {caution} 등받이에 허리를 꼭 붙이고 발판을 천천히 밀어 보세요.";
+            return $"여기는 허벅지와 엉덩이 힘을 함께 기르는 앉아서 다리 밀기 운동이에요. {caution} 등받이에 허리를 꼭 붙이고 발판을 천천히 밀어 보세요.";
         if (step.Contains("스쿼트"))
-            return $"여기는 등받이가 허리를 받쳐 주면서 하체를 강화하는 V-스쿼트예요. {caution} 어깨 패드에 기대어 천천히 앉았다 일어나 보세요.";
+            return $"여기는 등받이가 허리를 받쳐 주면서 하체를 튼튼하게 하는 앉았다 일어나기 기구예요. {caution} 어깨 패드에 기대어 천천히 앉았다 일어나 보세요.";
         if (step.Contains("계단") || step.Contains("스텝밀"))
-            return $"여기는 심폐 지구력과 다리 체력을 함께 키우는 천국의 계단이에요. {caution} 손잡이를 가볍게 잡고 일정한 속도로 한 걸음씩 올라가 보세요.";
+            return $"여기는 걷기 체력과 다리 힘을 함께 키우는 계단 오르기 운동이에요. {caution} 손잡이를 가볍게 잡고 일정한 속도로 한 걸음씩 올라가 보세요.";
         if (step.Contains("랫풀"))
-            return $"여기는 등 근육을 부드럽게 키워 주는 랫풀다운이에요. {caution} 가슴을 펴고 바를 천천히 내려 보세요.";
+            return $"여기는 굽은 등을 펴고 등 힘을 길러 주는 위에서 당기기 운동이에요. {caution} 가슴을 펴고 바를 천천히 내려 보세요.";
         if (step.Contains("암컬"))
-            return $"여기는 팔 앞쪽 힘을 길러 일상 물건 들기를 편하게 해 주는 암컬 머신이에요. {caution} 팔꿈치를 패드에 붙이고 천천히 올려 보세요.";
+            return $"여기는 장바구니나 물건 들기를 편하게 해 주는 팔 굽히기 운동이에요. {caution} 팔꿈치를 패드에 붙이고 천천히 올려 보세요.";
         if (step.Contains("풀업"))
-            return $"여기는 등과 상체 전체 힘을 기르는 풀업바예요. {caution} 손잡이를 단단히 잡고 무리 없는 범위로 천천히 당겨 보세요.";
+            return $"여기는 등과 팔 전체 힘을 기르는 매달려 당기기 운동이에요. {caution} 손잡이를 단단히 잡고 무리 없는 범위로 천천히 당겨 보세요.";
         if (step.Contains("GX"))
-            return $"여기는 스트레칭을 하는 GX룸 안내 단계예요. {caution} 위 이동 버튼을 눌러 편하게 몸을 풀어 보세요.";
-        return $"{step} 기구 앞이에요. {caution} 가볍게 천천히 움직여 보시고 아프면 바로 멈추세요.";
+            return $"여기는 가볍게 몸을 푸는 스트레칭 방이에요. {caution} 위 이동 버튼을 눌러 편하게 따라 해 보세요.";
+        return $"{ExerciseStation.FriendlyMachineName(step)} 기구 앞이에요. {caution} 가볍게 천천히 움직여 보시고 아프면 바로 멈추세요.";
     }
 
     void RefreshRouteHud()
@@ -492,10 +514,10 @@ public class DoorSurvey : MonoBehaviour
         float ratio = (float)current / total;
         int pct = Mathf.RoundToInt(ratio * 100f);
 
-        if (routeStepText != null) routeStepText.text = $"추천 코스 · {current} / {total}";
-        if (routeMachineText != null) routeMachineText.text = step;
+        if (routeStepText != null) routeStepText.text = $"추천 운동 · {current} / {total}";
+        if (routeMachineText != null) routeMachineText.text = ExerciseStation.FriendlyMachineName(step);
         if (routeMoveBtnText != null)
-            routeMoveBtnText.text = step.Contains("GX") ? "GX룸으로 이동 →" : "기구 앞으로 이동 →";
+            routeMoveBtnText.text = step.Contains("GX") ? "스트레칭 방으로 이동 →" : "기구 앞으로 이동 →";
 
         // [추가] 상단 진행도 슬라이더 & 남은 개수 문구 자동 갱신
         if (progressSlider != null) progressSlider.value = ratio;
@@ -636,6 +658,7 @@ public class DoorSurvey : MonoBehaviour
     public static bool IsCoachingActive => instance != null &&
         ((instance.routeHud != null && instance.routeHud.activeSelf) ||
          (instance.coachBar != null && instance.coachBar.activeSelf));
+    public static bool IsRouteHudOn => instance != null && instance.routeHud != null && instance.routeHud.activeInHierarchy;
     static DoorSurvey instance;
     static readonly List<string> lastBuiltSteps = new();
     static int healthyThemeIndex = 0; // [추가] 불편 부위 없을 때 매번 다른 테마 코스를 순환 추천
@@ -771,7 +794,7 @@ public class DoorSurvey : MonoBehaviour
 
         var lines = new List<string>();
         for (int i = 0; i < steps.Count; i++)
-            lines.Add($"{i + 1}단계 · {steps[i]}");
+            lines.Add($"{i + 1}단계 · {ExerciseStation.FriendlyMachineName(steps[i])}");
         route = string.Join("\n", lines);
     }
 

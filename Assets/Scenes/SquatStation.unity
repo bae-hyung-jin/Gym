@@ -1,0 +1,4788 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!29 &1
+OcclusionCullingSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_OcclusionBakeSettings:
+    smallestOccluder: 5
+    smallestHole: 0.25
+    backfaceThreshold: 100
+  m_SceneGUID: 00000000000000000000000000000000
+  m_OcclusionCullingData: {fileID: 0}
+--- !u!104 &2
+RenderSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 10
+  m_Fog: 0
+  m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  m_FogMode: 3
+  m_FogDensity: 0.01
+  m_LinearFogStart: 0
+  m_LinearFogEnd: 300
+  m_AmbientSkyColor: {r: 0.28, g: 0.32, b: 0.38, a: 1}
+  m_AmbientEquatorColor: {r: 0.16, g: 0.18, b: 0.22, a: 1}
+  m_AmbientGroundColor: {r: 0.08, g: 0.08, b: 0.1, a: 1}
+  m_AmbientIntensity: 1
+  m_AmbientMode: 3
+  m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
+  m_SkyboxMaterial: {fileID: 0}
+  m_HaloStrength: 0.5
+  m_FlareStrength: 1
+  m_FlareFadeSpeed: 3
+  m_HaloTexture: {fileID: 0}
+  m_SpotCookie: {fileID: 10001, guid: 0000000000000000e000000000000000, type: 0}
+  m_DefaultReflectionMode: 0
+  m_DefaultReflectionResolution: 128
+  m_ReflectionBounces: 1
+  m_ReflectionIntensity: 1
+  m_CustomReflection: {fileID: 0}
+  m_Sun: {fileID: 0}
+  m_UseRadianceAmbientProbe: 0
+--- !u!157 &3
+LightmapSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 13
+  m_BakeOnSceneLoad: 0
+  m_GISettings:
+    serializedVersion: 2
+    m_BounceScale: 1
+    m_IndirectOutputScale: 1
+    m_AlbedoBoost: 1
+    m_EnvironmentLightingMode: 0
+    m_EnableBakedLightmaps: 0
+    m_EnableRealtimeLightmaps: 0
+  m_LightingDataAsset: {fileID: 20201, guid: 0000000000000000f000000000000000, type: 0}
+  m_LightingSettings: {fileID: 0}
+--- !u!196 &4
+NavMeshSettings:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_BuildSettings:
+    serializedVersion: 3
+    agentTypeID: 0
+    agentRadius: 0.5
+    agentHeight: 2
+    agentSlope: 45
+    agentClimb: 0.4
+    ledgeDropHeight: 0
+    maxJumpAcrossDistance: 0
+    minRegionArea: 2
+    manualCellSize: 0
+    cellSize: 0.16666667
+    manualTileSize: 0
+    tileSize: 256
+    buildHeightMesh: 0
+    maxJobWorkers: 0
+    preserveTilesOutsideBounds: 0
+    debug:
+      m_Flags: 0
+  m_NavMeshData: {fileID: 0}
+--- !u!1 &100001
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 100002}
+  - component: {fileID: 100003}
+  - component: {fileID: 100004}
+  - component: {fileID: 100005}
+  m_Layer: 0
+  m_Name: Main Camera
+  m_TagString: MainCamera
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &100002
+Transform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -4.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!20 &100003
+Camera:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100001}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0.07058824, g: 0.09411765, b: 0.13333334, a: 1}
+  m_projectionMatrixMode: 1
+  m_GateFitMode: 2
+  m_FOVAxisMode: 0
+  m_SensorSize: {x: 36, y: 24}
+  m_LensShift: {x: 0, y: 0}
+  m_NormalizedViewPortRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+  near clip plane: 0.3
+  far clip plane: 100
+  field of view: 45
+  orthographic: 0
+  orthographic size: 5
+  m_Depth: -1
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingPath: -1
+  m_TargetTexture: {fileID: 0}
+  m_TargetDisplay: 0
+  m_TargetEye: 3
+  m_HDR: 1
+  m_AllowMSAA: 1
+  m_AllowDynamicResolution: 0
+  m_ForceIntoRT: 0
+  m_OcclusionCulling: 1
+  m_StereoConvergence: 10
+  m_StereoSeparation: 0.022
+--- !u!81 &100004
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100001}
+  m_Enabled: 1
+--- !u!114 &100005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
+  m_RenderShadows: 1
+  m_RequiresDepthTextureOption: 2
+  m_RequiresOpaqueTextureOption: 2
+  m_CameraType: 0
+  m_Cameras: []
+  m_RendererIndex: -1
+  m_VolumeLayerMask:
+    serializedVersion: 2
+    m_Bits: 1
+  m_VolumeTrigger: {fileID: 0}
+  m_VolumeFrameworkUpdateModeOption: 2
+  m_RenderPostProcessing: 0
+  m_Antialiasing: 0
+  m_AntialiasingQuality: 2
+  m_StopNaN: 0
+  m_Dithering: 0
+  m_ClearDepth: 1
+  m_AllowXRRendering: 1
+  m_AllowHDROutput: 1
+--- !u!1 &100101
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 100102}
+  - component: {fileID: 100103}
+  - component: {fileID: 100104}
+  m_Layer: 0
+  m_Name: Directional Light
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &100102
+Transform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100101}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.40821788, y: -0.23456968, z: 0.10938163, w: 0.8754261}
+  m_LocalPosition: {x: 0, y: 3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
+--- !u!108 &100103
+Light:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100101}
+  m_Enabled: 1
+  serializedVersion: 12
+  m_Type: 1
+  m_Color: {r: 1, g: 0.98, b: 0.94, a: 1}
+  m_Intensity: 1.2
+  m_Range: 10
+  m_SpotAngle: 30
+  m_InnerSpotAngle: 21.80208
+  m_CookieSize2D: {x: 10, y: 10}
+  m_Shadows:
+    m_Type: 0
+    m_Resolution: -1
+    m_CustomResolution: -1
+    m_Strength: 1
+    m_Bias: 0.05
+    m_NormalBias: 0.4
+    m_NearPlane: 0.2
+  m_Cookie: {fileID: 0}
+  m_DrawHalo: 0
+  m_Flare: {fileID: 0}
+  m_RenderMode: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingLayerMask: 1
+  m_Lightmapping: 4
+  m_LightShadowCasterMode: 0
+  m_AreaSize: {x: 1, y: 1}
+  m_BounceIntensity: 1
+  m_ColorTemperature: 6570
+  m_UseColorTemperature: 0
+  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_UseBoundingSphereOverride: 0
+  m_UseViewFrustumForShadowCasterCull: 1
+  m_ShadowRadius: 0
+  m_ShadowAngle: 0
+  m_LightUnit: 1
+  m_LuxAtDistance: 1
+  m_EnableSpotReflector: 1
+--- !u!114 &100104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+--- !u!1 &100201
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 100202}
+  - component: {fileID: 100203}
+  - component: {fileID: 100204}
+  m_Layer: 0
+  m_Name: EventSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &100202
+Transform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100201}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &100203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76c392e42b5098c458856cdf6ecaaaa1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventSystem
+  m_FirstSelected: {fileID: 0}
+  m_sendNavigationEvents: 1
+  m_DragThreshold: 10
+--- !u!114 &100204
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01614664b831546d2ae94a42149d80ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.UI.InputSystemUIInputModule
+  m_SendPointerHoverToParent: 1
+  m_MoveRepeatDelay: 0.5
+  m_MoveRepeatRate: 0.1
+  m_XRTrackingOrigin: {fileID: 0}
+  m_ActionsAsset: {fileID: -944628639613478452, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_PointAction: {fileID: -1654692200621890270, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_MoveAction: {fileID: -8784545083839296357, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_SubmitAction: {fileID: 392368643174621059, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_CancelAction: {fileID: 7727032971491509709, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_LeftClickAction: {fileID: 3001919216989983466, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_MiddleClickAction: {fileID: -2185481485913320682, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_RightClickAction: {fileID: -4090225696740746782, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_ScrollWheelAction: {fileID: 6240969308177333660, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_TrackedDevicePositionAction: {fileID: 6564999863303420839, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_TrackedDeviceOrientationAction: {fileID: 7970375526676320489, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_DeselectOnBackgroundClick: 1
+  m_PointerBehavior: 0
+  m_CursorLockBehavior: 0
+  m_ScrollDeltaPerTick: 6
+--- !u!1 &100301
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 100302}
+  m_Layer: 0
+  m_Name: 3D_ThighPreview
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &100302
+Transform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100301}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.65, y: 0.1, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 100312}
+  - {fileID: 100322}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &100311
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 100312}
+  - component: {fileID: 100313}
+  - component: {fileID: 100314}
+  m_Layer: 0
+  m_Name: LeftThigh_Placeholder
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &100312
+Transform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100311}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.32, y: 0, z: 0}
+  m_LocalScale: {x: 0.42, y: 0.72, z: 0.42}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 100302}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &100313
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100311}
+  m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!23 &100314
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100311}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: f5a100104a2b4c3d8e9f012345678910, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+--- !u!1 &100321
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 100322}
+  - component: {fileID: 100323}
+  - component: {fileID: 100324}
+  m_Layer: 0
+  m_Name: RightThigh_Placeholder
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &100322
+Transform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100321}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.32, y: 0, z: 0}
+  m_LocalScale: {x: 0.42, y: 0.72, z: 0.42}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 100302}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &100323
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100321}
+  m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!23 &100324
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100321}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: f5a100104a2b4c3d8e9f012345678910, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+--- !u!1 &100401
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 100402}
+  - component: {fileID: 100403}
+  - component: {fileID: 100404}
+  - component: {fileID: 100405}
+  - component: {fileID: 100406}
+  - component: {fileID: 100407}
+  - component: {fileID: 100408}
+  - component: {fileID: 100409}
+  - component: {fileID: 100410}
+  - component: {fileID: 100411}
+  - component: {fileID: 100412}
+  - component: {fileID: 100413}
+  - component: {fileID: 100414}
+  - component: {fileID: 100415}
+  - component: {fileID: 100416}
+  m_Layer: 0
+  m_Name: MiriBridge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &100402
+Transform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100401}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &100403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5a100034a2b4c3d8e9f012345678903, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiriSquat.PoseBridge
+  logIncomingFrames: 0
+--- !u!114 &100404
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5a100044a2b4c3d8e9f012345678904, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiriSquat.SquatSimulator
+  forceEnable: 0
+  logStatus: 0
+  standAngle: 170
+  sitAngle: 90
+  transitionSeconds: 0.8
+  emgRest: 260
+  emgPeak: 1850
+--- !u!114 &100405
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5a100064a2b4c3d8e9f012345678906, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiriSquat.SquatCounter
+  emaAlpha: 0.35
+  sitAngle: 115
+  easySitAngle: 125
+  standAngle: 155
+  leanLimitAngle: 50
+  asymmetryLimitAngle: 20
+  asymmetryHoldSeconds: 0.5
+  minRepDurationSeconds: 1.2
+  notVisibleHoldSeconds: 0.5
+  feedbackCooldownSeconds: 4
+--- !u!114 &100406
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5a100084a2b4c3d8e9f012345678908, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiriSquat.MuscleActivation
+  emaAlpha: 0.3
+  minCalibrationSpan: 200
+  disconnectTimeoutSeconds: 1
+  defaultRestValue: 250
+  defaultMaxValue: 1800
+--- !u!114 &100407
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5a1000b4a2b4c3d8e9f01234567890b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiriSquat.CoachClient
+  workerUrl: http://127.0.0.1:8787/coach
+  timeoutSeconds: 6
+--- !u!114 &100408
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5a100094a2b4c3d8e9f012345678909, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiriSquat.ThighMuscleView
+  activation: {fileID: 100406}
+  leftThighRenderer: {fileID: 100314}
+  rightThighRenderer: {fileID: 100324}
+  leftGaugeFill: {fileID: 250403}
+  rightGaugeFill: {fileID: 250503}
+  leftPercentText:
+    tmp: {fileID: 0}
+    legacy: {fileID: 250413}
+  rightPercentText:
+    tmp: {fileID: 0}
+    legacy: {fileID: 250513}
+  sensorStatusText:
+    tmp: {fileID: 0}
+    legacy: {fileID: 250603}
+  disconnectedColor: {r: 0.55, g: 0.58, b: 0.62, a: 1}
+  emissionBoost: 0.45
+--- !u!114 &100409
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5a1000c4a2b4c3d8e9f01234567890c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiriSquat.ResultCard
+  normsAsset: {fileID: 11400000, guid: f5a1000e4a2b4c3d8e9f01234567890e, type: 2}
+  coachClient: {fileID: 100407}
+  card1CountText:
+    tmp: {fileID: 0}
+    legacy: {fileID: 260103}
+  card2NormText:
+    tmp: {fileID: 0}
+    legacy: {fileID: 260203}
+  card3MuscleText:
+    tmp: {fileID: 0}
+    legacy: {fileID: 260303}
+  card4CoachText:
+    tmp: {fileID: 0}
+    legacy: {fileID: 260403}
+  citationText:
+    tmp: {fileID: 0}
+    legacy: {fileID: 260503}
+  disclaimerText:
+    tmp: {fileID: 0}
+    legacy: {fileID: 260603}
+  benefitIllustration: {fileID: 261513}
+  benefitHumorText:
+    tmp: {fileID: 0}
+    legacy: {fileID: 261523}
+  buttonsToHideOnCapture: {fileID: 260701}
+--- !u!114 &100410
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5a1000d4a2b4c3d8e9f01234567890d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiriSquat.ExperienceFlow
+  counter: {fileID: 100405}
+  muscleActivation: {fileID: 100406}
+  resultCard: {fileID: 100409}
+  remoteBridge: {fileID: 100411}
+  recordStore: {fileID: 100412}
+  recordBoardView: {fileID: 100413}
+  stationHud: {fileID: 100414}
+  panelSafety: {fileID: 210001}
+  panelProfile: {fileID: 220001}
+  panelPractice: {fileID: 230001}
+  panelCountdown: {fileID: 240001}
+  panelMeasure: {fileID: 250001}
+  panelResult: {fileID: 260001}
+  profileSummaryText:
+    tmp: {fileID: 0}
+    legacy: {fileID: 220103}
+  discomfortGuideText:
+    tmp: {fileID: 0}
+    legacy: {fileID: 220203}
+  practiceGuideText:
+    tmp: {fileID: 0}
+    legacy: {fileID: 230103}
+  countdownNumberText:
+    tmp: {fileID: 0}
+    legacy: {fileID: 240103}
+  measureTimerText:
+    tmp: {fileID: 0}
+    legacy: {fileID: 250103}
+  measureCountText:
+    tmp: {fileID: 0}
+    legacy: {fileID: 250203}
+  measureFeedbackText:
+    tmp: {fileID: 0}
+    legacy: {fileID: 250303}
+  subtitleText:
+    tmp: {fileID: 0}
+    legacy: {fileID: 270103}
+  pauseOverlay: {fileID: 250701}
+  measureDurationSeconds: 30
+  practiceRestCalibSeconds: 2
+  missingPauseThresholdSeconds: 5
+  resultAutoResetSeconds: 30
+  optionHighlightSeconds: 0.5
+--- !u!114 &100411
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 113fca3e36099848cb538ad9f8f094c9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiriSquat.RemoteBridge
+  logRemoteEvents: 0
+--- !u!114 &100412
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d472f0129f2b2c7aa66d8037d1bb748e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiriSquat.RecordStore
+  teamMode: 0
+--- !u!114 &100413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b9a6ca6a0e7ec929cb08e519ecf1b42, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiriSquat.RecordBoardView
+  recordStore: {fileID: 100412}
+  normsAsset: {fileID: 11400000, guid: f5a1000e4a2b4c3d8e9f01234567890e, type: 2}
+--- !u!114 &100414
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb275cd0d7591452e47cd478c5fb3f8b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiriSquat.StationHud
+  remoteBridge: {fileID: 100411}
+  highlightDuration: 0.5
+--- !u!114 &100415
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9558d36911ee91d9aeca8059ae995ef9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiriSquat.StaffKeys
+  flow: {fileID: 100410}
+  remoteBridge: {fileID: 100411}
+  debugOverlay: {fileID: 100416}
+--- !u!114 &100416
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adbc28480d0e62236407763e7fe29088, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiriSquat.DebugOverlay
+  visibleOnStart: 0
+  flow: {fileID: 100410}
+  counter: {fileID: 100405}
+  muscle: {fileID: 100406}
+  remoteBridge: {fileID: 100411}
+  recordStore: {fileID: 100412}
+--- !u!1 &200001
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200002}
+  - component: {fileID: 200003}
+  - component: {fileID: 200004}
+  - component: {fileID: 200005}
+  m_Layer: 5
+  m_Name: SquatCanvas
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &200002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0, y: 0, z: 0}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 210002}
+  - {fileID: 220002}
+  - {fileID: 230002}
+  - {fileID: 240002}
+  - {fileID: 250002}
+  - {fileID: 260002}
+  - {fileID: 270002}
+  - {fileID: 280002}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0, y: 0}
+--- !u!223 &200003
+Canvas:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200001}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 0
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 0
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 25
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+  m_TargetDisplay: 0
+--- !u!114 &200004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
+  m_UiScaleMode: 1
+  m_ReferencePixelsPerUnit: 100
+  m_ScaleFactor: 1
+  m_ReferenceResolution: {x: 1920, y: 1080}
+  m_ScreenMatchMode: 0
+  m_MatchWidthOrHeight: 0.5
+  m_PhysicalUnit: 3
+  m_FallbackScreenDPI: 96
+  m_DefaultSpriteDPI: 96
+  m_DynamicPixelsPerUnit: 1
+  m_PresetInfoIsWorld: 0
+--- !u!114 &200005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GraphicRaycaster
+  m_IgnoreReversedGraphics: 1
+  m_BlockingObjects: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!1 &210001
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 210002}
+  - component: {fileID: 210003}
+  - component: {fileID: 210004}
+  m_Layer: 5
+  m_Name: Panel_Safety
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!224 &210002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 210001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 210302}
+  - {fileID: 210102}
+  - {fileID: 210202}
+  m_Father: {fileID: 200002}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &210003
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 210001}
+  m_CullTransparentMesh: 1
+--- !u!114 &210004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 210001}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.08, g: 0.11, b: 0.16, a: 0.96}
+  m_RaycastTarget: 1
+--- !u!1 &210101
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 210102}
+  - component: {fileID: 210104}
+  - component: {fileID: 210103}
+  m_Layer: 5
+  m_Name: Txt_SafetyGuide
+  m_IsActive: 1
+--- !u!224 &210102
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 210101}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 210002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 140}
+  m_SizeDelta: {x: 1500, y: 420}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &210103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 210101}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 52
+    m_FontStyle: 1
+    m_Alignment: 4
+    m_RichText: 1
+    m_HorizontalOverflow: 0
+    m_VerticalOverflow: 1
+    m_LineSpacing: 1.35
+  m_Text: "의자 앉았다 일어나기 체험\n\n1. 의자에 깊숙이 앉고, 발은 어깨너비로 바닥에 붙여 주세요.\n2. 어지럽거나 아프면 바로 멈추셔도 괜찮아요.\n3. 옆에 도우미 직원이 함께 도와드려요."
+--- !u!222 &210104
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 210101}
+  m_CullTransparentMesh: 1
+--- !u!1 &210201
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 210202}
+  - component: {fileID: 210205}
+  - component: {fileID: 210203}
+  - component: {fileID: 210204}
+  m_Layer: 5
+  m_Name: Btn_StartSafety
+  m_IsActive: 1
+--- !u!224 &210202
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 210201}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 210212}
+  m_Father: {fileID: 210002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -220}
+  m_SizeDelta: {x: 520, y: 130}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &210203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 210201}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.12, g: 0.62, b: 0.47, a: 1}
+  m_RaycastTarget: 1
+--- !u!114 &210204
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 210201}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 210203}
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 1, b: 0.95, a: 1}
+    m_PressedColor: {r: 0.78, g: 0.9, b: 0.85, a: 1}
+    m_SelectedColor: {r: 0.95, g: 1, b: 0.95, a: 1}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.5}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 100410}
+        m_TargetAssemblyTypeName: MiriSquat.ExperienceFlow, Assembly-CSharp
+        m_MethodName: OnSafetyConfirmed
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!222 &210205
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 210201}
+  m_CullTransparentMesh: 1
+--- !u!1 &210211
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 210212}
+  - component: {fileID: 210214}
+  - component: {fileID: 210213}
+  m_Layer: 5
+  m_Name: Label
+  m_IsActive: 1
+--- !u!224 &210212
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 210211}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 210202}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &210213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 210211}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 54
+    m_FontStyle: 1
+    m_Alignment: 4
+    m_RichText: 1
+    m_HorizontalOverflow: 1
+    m_VerticalOverflow: 1
+    m_LineSpacing: 1
+  m_Text: "시작할게요"
+--- !u!222 &210214
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 210211}
+  m_CullTransparentMesh: 1
+--- !u!1 &220001
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 220002}
+  - component: {fileID: 220003}
+  - component: {fileID: 220004}
+  m_Layer: 5
+  m_Name: Panel_Profile
+  m_IsActive: 0
+--- !u!224 &220002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 220001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 220102}
+  - {fileID: 220302}
+  - {fileID: 220402}
+  - {fileID: 220502}
+  - {fileID: 220202}
+  - {fileID: 221002}
+  - {fileID: 221102}
+  - {fileID: 221202}
+  - {fileID: 221302}
+  - {fileID: 221402}
+  - {fileID: 222002}
+  - {fileID: 222102}
+  - {fileID: 223002}
+  - {fileID: 223102}
+  - {fileID: 223202}
+  - {fileID: 224002}
+  m_Father: {fileID: 200002}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &220003
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 220001}
+  m_CullTransparentMesh: 1
+--- !u!114 &220004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 220001}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.08, g: 0.11, b: 0.16, a: 0.96}
+  m_RaycastTarget: 1
+--- !u!1 &220101
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 220102}
+  - component: {fileID: 220104}
+  - component: {fileID: 220103}
+  m_Layer: 5
+  m_Name: Txt_ProfileSummary
+  m_IsActive: 1
+--- !u!224 &220102
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 220101}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 220002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 400}
+  m_SizeDelta: {x: 1500, y: 90}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &220103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 220101}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 0.88, b: 0.38, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 48
+    m_FontStyle: 1
+    m_Alignment: 4
+    m_RichText: 1
+    m_HorizontalOverflow: 1
+    m_VerticalOverflow: 1
+    m_LineSpacing: 1
+  m_Text: "선택: 70~74세 · 여성 · 불편함 없음"
+--- !u!222 &220104
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 220101}
+  m_CullTransparentMesh: 1
+--- !u!1 &220201
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 220202}
+  - component: {fileID: 220204}
+  - component: {fileID: 220203}
+  m_Layer: 5
+  m_Name: Txt_DiscomfortGuide
+  m_IsActive: 1
+--- !u!224 &220202
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 220201}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 220002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -180}
+  m_SizeDelta: {x: 1500, y: 70}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &220203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 220201}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 0.65, g: 0.92, b: 0.82, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 40
+    m_FontStyle: 1
+    m_Alignment: 4
+    m_RichText: 1
+    m_HorizontalOverflow: 1
+    m_VerticalOverflow: 1
+    m_LineSpacing: 1
+  m_Text: "바른 자세로 편안하게 진행해요"
+--- !u!222 &220204
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 220201}
+  m_CullTransparentMesh: 1
+--- !u!1 &221001
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 221002}
+  - component: {fileID: 221005}
+  - component: {fileID: 221003}
+  - component: {fileID: 221004}
+  m_Layer: 5
+  m_Name: Btn_Age_60
+  m_IsActive: 1
+--- !u!224 &221002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 221012}
+  m_Father: {fileID: 220002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -600, y: 240}
+  m_SizeDelta: {x: 270, y: 110}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &221003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221001}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.18, g: 0.25, b: 0.36, a: 1}
+  m_RaycastTarget: 1
+--- !u!114 &221004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221001}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 221003}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 100410}
+        m_TargetAssemblyTypeName: MiriSquat.ExperienceFlow, Assembly-CSharp
+        m_MethodName: OnAgeSelected
+        m_Mode: 3
+        m_Arguments:
+          m_IntArgument: 60
+        m_CallState: 2
+--- !u!222 &221005
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221001}
+  m_CullTransparentMesh: 1
+--- !u!1 &221011
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 221012}
+  - component: {fileID: 221014}
+  - component: {fileID: 221013}
+  m_Layer: 5
+  m_Name: Label
+  m_IsActive: 1
+--- !u!224 &221012
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221011}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 221002}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &221013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221011}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 42
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "60~64세"
+--- !u!222 &221014
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221011}
+  m_CullTransparentMesh: 1
+--- !u!1 &221101
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 221102}
+  - component: {fileID: 221105}
+  - component: {fileID: 221103}
+  - component: {fileID: 221104}
+  m_Layer: 5
+  m_Name: Btn_Age_65
+  m_IsActive: 1
+--- !u!224 &221102
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221101}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 221112}
+  m_Father: {fileID: 220002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -300, y: 240}
+  m_SizeDelta: {x: 270, y: 110}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &221103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221101}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.18, g: 0.25, b: 0.36, a: 1}
+  m_RaycastTarget: 1
+--- !u!114 &221104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221101}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 221103}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 100410}
+        m_TargetAssemblyTypeName: MiriSquat.ExperienceFlow, Assembly-CSharp
+        m_MethodName: OnAgeSelected
+        m_Mode: 3
+        m_Arguments:
+          m_IntArgument: 65
+        m_CallState: 2
+--- !u!222 &221105
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221101}
+  m_CullTransparentMesh: 1
+--- !u!1 &221111
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 221112}
+  - component: {fileID: 221114}
+  - component: {fileID: 221113}
+  m_Layer: 5
+  m_Name: Label
+  m_IsActive: 1
+--- !u!224 &221112
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221111}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 221102}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &221113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221111}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 42
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "65~69세"
+--- !u!222 &221114
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221111}
+  m_CullTransparentMesh: 1
+--- !u!1 &221201
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 221202}
+  - component: {fileID: 221205}
+  - component: {fileID: 221203}
+  - component: {fileID: 221204}
+  m_Layer: 5
+  m_Name: Btn_Age_70
+  m_IsActive: 1
+--- !u!224 &221202
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221201}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 221212}
+  m_Father: {fileID: 220002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 240}
+  m_SizeDelta: {x: 270, y: 110}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &221203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221201}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.18, g: 0.25, b: 0.36, a: 1}
+  m_RaycastTarget: 1
+--- !u!114 &221204
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221201}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 221203}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 100410}
+        m_TargetAssemblyTypeName: MiriSquat.ExperienceFlow, Assembly-CSharp
+        m_MethodName: OnAgeSelected
+        m_Mode: 3
+        m_Arguments:
+          m_IntArgument: 70
+        m_CallState: 2
+--- !u!222 &221205
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221201}
+  m_CullTransparentMesh: 1
+--- !u!1 &221211
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 221212}
+  - component: {fileID: 221214}
+  - component: {fileID: 221213}
+  m_Layer: 5
+  m_Name: Label
+  m_IsActive: 1
+--- !u!224 &221212
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221211}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 221202}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &221213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221211}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 42
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "70~74세"
+--- !u!222 &221214
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221211}
+  m_CullTransparentMesh: 1
+--- !u!1 &221301
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 221302}
+  - component: {fileID: 221305}
+  - component: {fileID: 221303}
+  - component: {fileID: 221304}
+  m_Layer: 5
+  m_Name: Btn_Age_75
+  m_IsActive: 1
+--- !u!224 &221302
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221301}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 221312}
+  m_Father: {fileID: 220002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 300, y: 240}
+  m_SizeDelta: {x: 270, y: 110}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &221303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221301}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.18, g: 0.25, b: 0.36, a: 1}
+  m_RaycastTarget: 1
+--- !u!114 &221304
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221301}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 221303}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 100410}
+        m_TargetAssemblyTypeName: MiriSquat.ExperienceFlow, Assembly-CSharp
+        m_MethodName: OnAgeSelected
+        m_Mode: 3
+        m_Arguments:
+          m_IntArgument: 75
+        m_CallState: 2
+--- !u!222 &221305
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221301}
+  m_CullTransparentMesh: 1
+--- !u!1 &221311
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 221312}
+  - component: {fileID: 221314}
+  - component: {fileID: 221313}
+  m_Layer: 5
+  m_Name: Label
+  m_IsActive: 1
+--- !u!224 &221312
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221311}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 221302}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &221313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221311}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 42
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "75~79세"
+--- !u!222 &221314
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221311}
+  m_CullTransparentMesh: 1
+--- !u!1 &221401
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 221402}
+  - component: {fileID: 221405}
+  - component: {fileID: 221403}
+  - component: {fileID: 221404}
+  m_Layer: 5
+  m_Name: Btn_Age_80
+  m_IsActive: 1
+--- !u!224 &221402
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221401}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 221412}
+  m_Father: {fileID: 220002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 600, y: 240}
+  m_SizeDelta: {x: 270, y: 110}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &221403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221401}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.18, g: 0.25, b: 0.36, a: 1}
+  m_RaycastTarget: 1
+--- !u!114 &221404
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221401}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 221403}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 100410}
+        m_TargetAssemblyTypeName: MiriSquat.ExperienceFlow, Assembly-CSharp
+        m_MethodName: OnAgeSelected
+        m_Mode: 3
+        m_Arguments:
+          m_IntArgument: 80
+        m_CallState: 2
+--- !u!222 &221405
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221401}
+  m_CullTransparentMesh: 1
+--- !u!1 &221411
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 221412}
+  - component: {fileID: 221414}
+  - component: {fileID: 221413}
+  m_Layer: 5
+  m_Name: Label
+  m_IsActive: 1
+--- !u!224 &221412
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221411}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 221402}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &221413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221411}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 42
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "80세 이상"
+--- !u!222 &221414
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 221411}
+  m_CullTransparentMesh: 1
+--- !u!1 &222001
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 222002}
+  - component: {fileID: 222005}
+  - component: {fileID: 222003}
+  - component: {fileID: 222004}
+  m_Layer: 5
+  m_Name: Btn_Sex_Female
+  m_IsActive: 1
+--- !u!224 &222002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 222001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 222012}
+  m_Father: {fileID: 220002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -220, y: 90}
+  m_SizeDelta: {x: 360, y: 110}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &222003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 222001}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.22, g: 0.30, b: 0.44, a: 1}
+  m_RaycastTarget: 1
+--- !u!114 &222004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 222001}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 222003}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 100410}
+        m_TargetAssemblyTypeName: MiriSquat.ExperienceFlow, Assembly-CSharp
+        m_MethodName: OnSexSelected
+        m_Mode: 6
+        m_Arguments:
+          m_BoolArgument: 1
+        m_CallState: 2
+--- !u!222 &222005
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 222001}
+  m_CullTransparentMesh: 1
+--- !u!1 &222011
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 222012}
+  - component: {fileID: 222014}
+  - component: {fileID: 222013}
+  m_Layer: 5
+  m_Name: Label
+  m_IsActive: 1
+--- !u!224 &222012
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 222011}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 222002}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &222013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 222011}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 44
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "여성"
+--- !u!222 &222014
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 222011}
+  m_CullTransparentMesh: 1
+--- !u!1 &222101
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 222102}
+  - component: {fileID: 222105}
+  - component: {fileID: 222103}
+  - component: {fileID: 222104}
+  m_Layer: 5
+  m_Name: Btn_Sex_Male
+  m_IsActive: 1
+--- !u!224 &222102
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 222101}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 222112}
+  m_Father: {fileID: 220002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 220, y: 90}
+  m_SizeDelta: {x: 360, y: 110}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &222103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 222101}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.22, g: 0.30, b: 0.44, a: 1}
+  m_RaycastTarget: 1
+--- !u!114 &222104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 222101}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 222103}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 100410}
+        m_TargetAssemblyTypeName: MiriSquat.ExperienceFlow, Assembly-CSharp
+        m_MethodName: OnSexSelected
+        m_Mode: 6
+        m_Arguments:
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!222 &222105
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 222101}
+  m_CullTransparentMesh: 1
+--- !u!1 &222111
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 222112}
+  - component: {fileID: 222114}
+  - component: {fileID: 222113}
+  m_Layer: 5
+  m_Name: Label
+  m_IsActive: 1
+--- !u!224 &222112
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 222111}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 222102}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &222113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 222111}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 44
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "남성"
+--- !u!222 &222114
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 222111}
+  m_CullTransparentMesh: 1
+--- !u!1 &223001
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 223002}
+  - component: {fileID: 223005}
+  - component: {fileID: 223003}
+  - component: {fileID: 223004}
+  m_Layer: 5
+  m_Name: Btn_Discomfort_None
+  m_IsActive: 1
+--- !u!224 &223002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 223001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 223012}
+  m_Father: {fileID: 220002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -480, y: -60}
+  m_SizeDelta: {x: 420, y: 110}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &223003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 223001}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.24, g: 0.28, b: 0.36, a: 1}
+  m_RaycastTarget: 1
+--- !u!114 &223004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 223001}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 223003}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 100410}
+        m_TargetAssemblyTypeName: MiriSquat.ExperienceFlow, Assembly-CSharp
+        m_MethodName: OnDiscomfortSelected
+        m_Mode: 3
+        m_Arguments:
+          m_IntArgument: 0
+        m_CallState: 2
+--- !u!222 &223005
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 223001}
+  m_CullTransparentMesh: 1
+--- !u!1 &223011
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 223012}
+  - component: {fileID: 223014}
+  - component: {fileID: 223013}
+  m_Layer: 5
+  m_Name: Label
+  m_IsActive: 1
+--- !u!224 &223012
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 223011}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 223002}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &223013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 223011}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 40
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "불편한 곳 없음"
+--- !u!222 &223014
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 223011}
+  m_CullTransparentMesh: 1
+--- !u!1 &223101
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 223102}
+  - component: {fileID: 223105}
+  - component: {fileID: 223103}
+  - component: {fileID: 223104}
+  m_Layer: 5
+  m_Name: Btn_Discomfort_Knee
+  m_IsActive: 1
+--- !u!224 &223102
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 223101}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 223112}
+  m_Father: {fileID: 220002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -60}
+  m_SizeDelta: {x: 420, y: 110}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &223103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 223101}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.24, g: 0.28, b: 0.36, a: 1}
+  m_RaycastTarget: 1
+--- !u!114 &223104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 223101}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 223103}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 100410}
+        m_TargetAssemblyTypeName: MiriSquat.ExperienceFlow, Assembly-CSharp
+        m_MethodName: OnDiscomfortSelected
+        m_Mode: 3
+        m_Arguments:
+          m_IntArgument: 1
+        m_CallState: 2
+--- !u!222 &223105
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 223101}
+  m_CullTransparentMesh: 1
+--- !u!1 &223111
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 223112}
+  - component: {fileID: 223114}
+  - component: {fileID: 223113}
+  m_Layer: 5
+  m_Name: Label
+  m_IsActive: 1
+--- !u!224 &223112
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 223111}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 223102}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &223113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 223111}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 40
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "무릎이 불편해요"
+--- !u!222 &223114
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 223111}
+  m_CullTransparentMesh: 1
+--- !u!1 &223201
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 223202}
+  - component: {fileID: 223205}
+  - component: {fileID: 223203}
+  - component: {fileID: 223204}
+  m_Layer: 5
+  m_Name: Btn_Discomfort_Back
+  m_IsActive: 1
+--- !u!224 &223202
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 223201}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 223212}
+  m_Father: {fileID: 220002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 480, y: -60}
+  m_SizeDelta: {x: 420, y: 110}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &223203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 223201}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.24, g: 0.28, b: 0.36, a: 1}
+  m_RaycastTarget: 1
+--- !u!114 &223204
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 223201}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 223203}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 100410}
+        m_TargetAssemblyTypeName: MiriSquat.ExperienceFlow, Assembly-CSharp
+        m_MethodName: OnDiscomfortSelected
+        m_Mode: 3
+        m_Arguments:
+          m_IntArgument: 2
+        m_CallState: 2
+--- !u!222 &223205
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 223201}
+  m_CullTransparentMesh: 1
+--- !u!1 &223211
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 223212}
+  - component: {fileID: 223214}
+  - component: {fileID: 223213}
+  m_Layer: 5
+  m_Name: Label
+  m_IsActive: 1
+--- !u!224 &223212
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 223211}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 223202}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &223213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 223211}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 40
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "허리가 불편해요"
+--- !u!222 &223214
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 223211}
+  m_CullTransparentMesh: 1
+--- !u!1 &224001
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 224002}
+  - component: {fileID: 224005}
+  - component: {fileID: 224003}
+  - component: {fileID: 224004}
+  m_Layer: 5
+  m_Name: Btn_NextPractice
+  m_IsActive: 1
+--- !u!224 &224002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 224001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 224012}
+  m_Father: {fileID: 220002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -320}
+  m_SizeDelta: {x: 520, y: 120}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &224003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 224001}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.12, g: 0.62, b: 0.47, a: 1}
+  m_RaycastTarget: 1
+--- !u!114 &224004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 224001}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 224003}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 100410}
+        m_TargetAssemblyTypeName: MiriSquat.ExperienceFlow, Assembly-CSharp
+        m_MethodName: OnProfileConfirmed
+        m_Mode: 1
+        m_CallState: 2
+--- !u!222 &224005
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 224001}
+  m_CullTransparentMesh: 1
+--- !u!1 &224011
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 224012}
+  - component: {fileID: 224014}
+  - component: {fileID: 224013}
+  m_Layer: 5
+  m_Name: Label
+  m_IsActive: 1
+--- !u!224 &224012
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 224011}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 224002}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &224013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 224011}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 48
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "다음으로 (연습 시작)"
+--- !u!222 &224014
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 224011}
+  m_CullTransparentMesh: 1
+--- !u!1 &230001
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 230002}
+  - component: {fileID: 230003}
+  - component: {fileID: 230004}
+  m_Layer: 5
+  m_Name: Panel_Practice
+  m_IsActive: 0
+--- !u!224 &230002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 230001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 230102}
+  - {fileID: 230202}
+  m_Father: {fileID: 200002}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &230003
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 230001}
+  m_CullTransparentMesh: 1
+--- !u!114 &230004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 230001}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.08, g: 0.11, b: 0.16, a: 0.88}
+  m_RaycastTarget: 1
+--- !u!1 &230101
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 230102}
+  - component: {fileID: 230104}
+  - component: {fileID: 230103}
+  m_Layer: 5
+  m_Name: Txt_PracticeGuide
+  m_IsActive: 1
+--- !u!224 &230102
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 230101}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 230002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -220, y: 60}
+  m_SizeDelta: {x: 1200, y: 300}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &230103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 230101}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 56
+    m_FontStyle: 1
+    m_Alignment: 4
+    m_LineSpacing: 1.35
+  m_Text: "허벅지 센서를 맞추고 있어요.\n한 번 앉았다 일어나 보세요!"
+--- !u!222 &230104
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 230101}
+  m_CullTransparentMesh: 1
+--- !u!1 &230201
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 230202}
+  - component: {fileID: 230205}
+  - component: {fileID: 230203}
+  - component: {fileID: 230204}
+  m_Layer: 5
+  m_Name: Btn_SkipPractice
+  m_IsActive: 1
+--- !u!224 &230202
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 230201}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 230212}
+  m_Father: {fileID: 230002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -220, y: -240}
+  m_SizeDelta: {x: 420, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &230203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 230201}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.25, g: 0.33, b: 0.45, a: 1}
+  m_RaycastTarget: 1
+--- !u!114 &230204
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 230201}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 230203}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 100410}
+        m_TargetAssemblyTypeName: MiriSquat.ExperienceFlow, Assembly-CSharp
+        m_MethodName: OnSkipPractice
+        m_Mode: 1
+        m_CallState: 2
+--- !u!222 &230205
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 230201}
+  m_CullTransparentMesh: 1
+--- !u!1 &230211
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 230212}
+  - component: {fileID: 230214}
+  - component: {fileID: 230213}
+  m_Layer: 5
+  m_Name: Label
+  m_IsActive: 1
+--- !u!224 &230212
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 230211}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 230202}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &230213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 230211}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 40
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "바로 측정 시작"
+--- !u!222 &230214
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 230211}
+  m_CullTransparentMesh: 1
+--- !u!1 &240001
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 240002}
+  - component: {fileID: 240003}
+  - component: {fileID: 240004}
+  m_Layer: 5
+  m_Name: Panel_Countdown
+  m_IsActive: 0
+--- !u!224 &240002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 240001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 240102}
+  m_Father: {fileID: 200002}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &240003
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 240001}
+  m_CullTransparentMesh: 1
+--- !u!114 &240004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 240001}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.06, g: 0.09, b: 0.14, a: 0.85}
+  m_RaycastTarget: 0
+--- !u!1 &240101
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 240102}
+  - component: {fileID: 240104}
+  - component: {fileID: 240103}
+  m_Layer: 5
+  m_Name: Txt_Countdown
+  m_IsActive: 1
+--- !u!224 &240102
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 240101}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 240002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 40}
+  m_SizeDelta: {x: 600, y: 300}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &240103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 240101}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 0.85, b: 0.25, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 180
+    m_FontStyle: 1
+    m_Alignment: 4
+    m_HorizontalOverflow: 1
+    m_VerticalOverflow: 1
+  m_Text: "3"
+--- !u!222 &240104
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 240101}
+  m_CullTransparentMesh: 1
+--- !u!1 &250001
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 250002}
+  m_Layer: 5
+  m_Name: Panel_Measure
+  m_IsActive: 0
+--- !u!224 &250002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 250802}
+  - {fileID: 250812}
+  - {fileID: 250822}
+  - {fileID: 250832}
+  - {fileID: 250102}
+  - {fileID: 250202}
+  - {fileID: 250302}
+  - {fileID: 250402}
+  - {fileID: 250412}
+  - {fileID: 250502}
+  - {fileID: 250512}
+  - {fileID: 250602}
+  - {fileID: 250702}
+  m_Father: {fileID: 200002}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &250101
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 250102}
+  - component: {fileID: 250104}
+  - component: {fileID: 250103}
+  m_Layer: 5
+  m_Name: Txt_Timer
+  m_IsActive: 1
+--- !u!224 &250102
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250101}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 250002}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 260, y: -120}
+  m_SizeDelta: {x: 400, y: 120}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &250103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250101}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 0.88, b: 0.35, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 88
+    m_FontStyle: 1
+    m_Alignment: 3
+    m_HorizontalOverflow: 1
+    m_VerticalOverflow: 1
+  m_Text: "30초"
+--- !u!222 &250104
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250101}
+  m_CullTransparentMesh: 1
+--- !u!1 &250201
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 250202}
+  - component: {fileID: 250204}
+  - component: {fileID: 250203}
+  m_Layer: 5
+  m_Name: Txt_Count
+  m_IsActive: 1
+--- !u!224 &250202
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250201}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 250002}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 340, y: -290}
+  m_SizeDelta: {x: 560, y: 180}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &250203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250201}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 0.22, g: 0.94, b: 0.52, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 130
+    m_FontStyle: 1
+    m_Alignment: 3
+    m_HorizontalOverflow: 1
+    m_VerticalOverflow: 1
+  m_Text: "0회"
+--- !u!222 &250204
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250201}
+  m_CullTransparentMesh: 1
+--- !u!1 &250301
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 250302}
+  - component: {fileID: 250304}
+  - component: {fileID: 250303}
+  m_Layer: 5
+  m_Name: Txt_Feedback
+  m_IsActive: 1
+--- !u!224 &250302
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250301}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 250002}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 560, y: -460}
+  m_SizeDelta: {x: 1000, y: 120}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &250303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250301}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 52
+    m_FontStyle: 1
+    m_Alignment: 3
+    m_HorizontalOverflow: 0
+    m_VerticalOverflow: 1
+  m_Text: "편안하게 앉았다 일어나세요"
+--- !u!222 &250304
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250301}
+  m_CullTransparentMesh: 1
+--- !u!1 &250401
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 250402}
+  - component: {fileID: 250404}
+  - component: {fileID: 250403}
+  m_Layer: 5
+  m_Name: Img_LeftGaugeFill
+  m_IsActive: 1
+--- !u!224 &250402
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250401}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 250002}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 340, y: 310}
+  m_SizeDelta: {x: 560, y: 44}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &250403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250401}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 1, g: 0.72, b: 0.14, a: 1}
+  m_RaycastTarget: 0
+  m_Type: 3
+  m_FillMethod: 0
+  m_FillAmount: 0.2
+  m_FillOrigin: 0
+--- !u!222 &250404
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250401}
+  m_CullTransparentMesh: 1
+--- !u!1 &250411
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 250412}
+  - component: {fileID: 250414}
+  - component: {fileID: 250413}
+  m_Layer: 5
+  m_Name: Txt_LeftPercent
+  m_IsActive: 1
+--- !u!224 &250412
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250411}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 250002}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 340, y: 365}
+  m_SizeDelta: {x: 560, y: 54}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &250413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250411}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 40
+    m_FontStyle: 1
+    m_Alignment: 3
+  m_Text: "왼쪽 근육 사용 0%"
+--- !u!222 &250414
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250411}
+  m_CullTransparentMesh: 1
+--- !u!1 &250501
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 250502}
+  - component: {fileID: 250504}
+  - component: {fileID: 250503}
+  m_Layer: 5
+  m_Name: Img_RightGaugeFill
+  m_IsActive: 1
+--- !u!224 &250502
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250501}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 250002}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 340, y: 195}
+  m_SizeDelta: {x: 560, y: 44}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &250503
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250501}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 1, g: 0.72, b: 0.14, a: 1}
+  m_RaycastTarget: 0
+  m_Type: 3
+  m_FillMethod: 0
+  m_FillAmount: 0.2
+  m_FillOrigin: 0
+--- !u!222 &250504
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250501}
+  m_CullTransparentMesh: 1
+--- !u!1 &250511
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 250512}
+  - component: {fileID: 250514}
+  - component: {fileID: 250513}
+  m_Layer: 5
+  m_Name: Txt_RightPercent
+  m_IsActive: 1
+--- !u!224 &250512
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250511}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 250002}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 340, y: 250}
+  m_SizeDelta: {x: 560, y: 54}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &250513
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250511}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 40
+    m_FontStyle: 1
+    m_Alignment: 3
+  m_Text: "오른쪽 근육 사용 0%"
+--- !u!222 &250514
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250511}
+  m_CullTransparentMesh: 1
+--- !u!1 &250601
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 250602}
+  - component: {fileID: 250604}
+  - component: {fileID: 250603}
+  m_Layer: 5
+  m_Name: Txt_SensorStatus
+  m_IsActive: 1
+--- !u!224 &250602
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250601}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 250002}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 340, y: 135}
+  m_SizeDelta: {x: 560, y: 44}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &250603
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250601}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 0.72, g: 0.80, b: 0.90, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 32
+    m_FontStyle: 0
+    m_Alignment: 3
+  m_Text: "센서 연결 확인 중"
+--- !u!222 &250604
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250601}
+  m_CullTransparentMesh: 1
+--- !u!1 &250701
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 250702}
+  - component: {fileID: 250704}
+  - component: {fileID: 250703}
+  m_Layer: 5
+  m_Name: PauseOverlay
+  m_IsActive: 0
+--- !u!224 &250702
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250701}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 250712}
+  m_Father: {fileID: 250002}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &250703
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250701}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0, g: 0, b: 0, a: 0.72}
+  m_RaycastTarget: 0
+--- !u!222 &250704
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250701}
+  m_CullTransparentMesh: 1
+--- !u!1 &250711
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 250712}
+  - component: {fileID: 250714}
+  - component: {fileID: 250713}
+  m_Layer: 5
+  m_Name: Txt_Pause
+  m_IsActive: 1
+--- !u!224 &250712
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250711}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 250702}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_SizeDelta: {x: 1400, y: 200}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &250713
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250711}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 0.85, b: 0.3, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 58
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "잠시 멈췄어요\n몸 전체가 화면에 보이게 서 주세요"
+--- !u!222 &250714
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250711}
+  m_CullTransparentMesh: 1
+--- !u!1 &260001
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 260002}
+  - component: {fileID: 260003}
+  - component: {fileID: 260004}
+  m_Layer: 5
+  m_Name: Panel_Result
+  m_IsActive: 0
+--- !u!224 &260002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 261002}
+  - {fileID: 261102}
+  - {fileID: 261202}
+  - {fileID: 261302}
+  - {fileID: 261502}
+  - {fileID: 260102}
+  - {fileID: 260202}
+  - {fileID: 260302}
+  - {fileID: 260402}
+  - {fileID: 260502}
+  - {fileID: 260602}
+  - {fileID: 260702}
+  m_Father: {fileID: 200002}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &260003
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260001}
+  m_CullTransparentMesh: 1
+--- !u!114 &260004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260001}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.08, g: 0.11, b: 0.16, a: 0.97}
+  m_RaycastTarget: 1
+--- !u!1 &260101
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 260102}
+  - component: {fileID: 260104}
+  - component: {fileID: 260103}
+  m_Layer: 5
+  m_Name: Card1_CountText
+  m_IsActive: 1
+--- !u!224 &260102
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260101}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 260002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -440, y: 218}
+  m_SizeDelta: {x: 760, y: 185}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &260103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260101}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 0.22, g: 0.94, b: 0.52, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 110
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "0회"
+--- !u!222 &260104
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260101}
+  m_CullTransparentMesh: 1
+--- !u!1 &260201
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 260202}
+  - component: {fileID: 260204}
+  - component: {fileID: 260203}
+  m_Layer: 5
+  m_Name: Card2_NormText
+  m_IsActive: 1
+--- !u!224 &260202
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260201}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 260002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 440, y: 218}
+  m_SizeDelta: {x: 760, y: 185}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &260203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260201}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 40
+    m_FontStyle: 1
+    m_Alignment: 4
+    m_LineSpacing: 1.25
+  m_Text: "연령대 기준 비교"
+--- !u!222 &260204
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260201}
+  m_CullTransparentMesh: 1
+--- !u!1 &260301
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 260302}
+  - component: {fileID: 260304}
+  - component: {fileID: 260303}
+  m_Layer: 5
+  m_Name: Card3_MuscleText
+  m_IsActive: 1
+--- !u!224 &260302
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260301}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 260002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -440, y: -52}
+  m_SizeDelta: {x: 760, y: 185}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &260303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260301}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 0.88, b: 0.55, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 40
+    m_FontStyle: 1
+    m_Alignment: 4
+    m_LineSpacing: 1.25
+  m_Text: "허벅지 근육 사용"
+--- !u!222 &260304
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260301}
+  m_CullTransparentMesh: 1
+--- !u!1 &260401
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 260402}
+  - component: {fileID: 260404}
+  - component: {fileID: 260403}
+  m_Layer: 5
+  m_Name: Card4_CoachText
+  m_IsActive: 1
+--- !u!224 &260402
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260401}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 260002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 440, y: -52}
+  m_SizeDelta: {x: 760, y: 185}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &260403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260401}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 0.72, g: 0.96, b: 0.86, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 40
+    m_FontStyle: 1
+    m_Alignment: 4
+    m_LineSpacing: 1.25
+  m_Text: "AI 코칭 한마디"
+--- !u!222 &260404
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260401}
+  m_CullTransparentMesh: 1
+--- !u!1 &260501
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 260502}
+  - component: {fileID: 260504}
+  - component: {fileID: 260503}
+  m_Layer: 5
+  m_Name: Txt_Citation
+  m_IsActive: 1
+--- !u!224 &260502
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260501}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 260002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -210}
+  m_SizeDelta: {x: 1600, y: 44}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &260503
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260501}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 0.72, g: 0.78, b: 0.86, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 26
+    m_FontStyle: 0
+    m_Alignment: 4
+  m_Text: "출처: Rikli & Jones, Senior Fitness Test (참고용)"
+--- !u!222 &260504
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260501}
+  m_CullTransparentMesh: 1
+--- !u!1 &260601
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 260602}
+  - component: {fileID: 260604}
+  - component: {fileID: 260603}
+  m_Layer: 5
+  m_Name: Txt_Disclaimer
+  m_IsActive: 1
+--- !u!224 &260602
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260601}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 260002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -255}
+  m_SizeDelta: {x: 1650, y: 48}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &260603
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260601}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 0.82, g: 0.86, b: 0.92, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 28
+    m_FontStyle: 0
+    m_Alignment: 4
+  m_Text: "이 결과는 건강 진단이 아닌 참고용입니다. 운동 전 몸 상태는 의료진과 상의하세요."
+--- !u!222 &260604
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260601}
+  m_CullTransparentMesh: 1
+--- !u!1 &260701
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 260702}
+  m_Layer: 5
+  m_Name: ResultButtons
+  m_IsActive: 1
+--- !u!224 &260702
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260701}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 260802}
+  - {fileID: 261402}
+  - {fileID: 260902}
+  m_Father: {fileID: 260002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -355}
+  m_SizeDelta: {x: 1500, y: 110}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &260801
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 260802}
+  - component: {fileID: 260805}
+  - component: {fileID: 260803}
+  - component: {fileID: 260804}
+  m_Layer: 5
+  m_Name: Btn_SaveImage
+  m_IsActive: 1
+--- !u!224 &260802
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260801}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 260812}
+  m_Father: {fileID: 260702}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -440, y: 0}
+  m_SizeDelta: {x: 390, y: 105}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &260803
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260801}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.22, g: 0.34, b: 0.52, a: 1}
+  m_RaycastTarget: 1
+--- !u!114 &260804
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260801}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 260803}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 100409}
+        m_TargetAssemblyTypeName: MiriSquat.ResultCard, Assembly-CSharp
+        m_MethodName: SaveResultImage
+        m_Mode: 1
+        m_CallState: 2
+--- !u!222 &260805
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260801}
+  m_CullTransparentMesh: 1
+--- !u!1 &260811
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 260812}
+  - component: {fileID: 260814}
+  - component: {fileID: 260813}
+  m_Layer: 5
+  m_Name: Label
+  m_IsActive: 1
+--- !u!224 &260812
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260811}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 260802}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &260813
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260811}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 42
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "결과 카드 저장"
+--- !u!222 &260814
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260811}
+  m_CullTransparentMesh: 1
+--- !u!1 &260901
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 260902}
+  - component: {fileID: 260905}
+  - component: {fileID: 260903}
+  - component: {fileID: 260904}
+  m_Layer: 5
+  m_Name: Btn_Restart
+  m_IsActive: 1
+--- !u!224 &260902
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260901}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 260912}
+  m_Father: {fileID: 260702}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 440, y: 0}
+  m_SizeDelta: {x: 390, y: 105}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &260903
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260901}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.12, g: 0.62, b: 0.47, a: 1}
+  m_RaycastTarget: 1
+--- !u!114 &260904
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260901}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 260903}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 100410}
+        m_TargetAssemblyTypeName: MiriSquat.ExperienceFlow, Assembly-CSharp
+        m_MethodName: OnRestart
+        m_Mode: 1
+        m_CallState: 2
+--- !u!222 &260905
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260901}
+  m_CullTransparentMesh: 1
+--- !u!1 &260911
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 260912}
+  - component: {fileID: 260914}
+  - component: {fileID: 260913}
+  m_Layer: 5
+  m_Name: Label
+  m_IsActive: 1
+--- !u!224 &260912
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260911}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 260902}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &260913
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260911}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 44
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "처음으로"
+--- !u!222 &260914
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 260911}
+  m_CullTransparentMesh: 1
+--- !u!1 &270001
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 270002}
+  - component: {fileID: 270004}
+  - component: {fileID: 270003}
+  m_Layer: 5
+  m_Name: SubtitleBar
+  m_IsActive: 1
+--- !u!224 &270002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 270001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 270102}
+  m_Father: {fileID: 200002}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 0}
+  m_AnchoredPosition: {x: 0, y: 42}
+  m_SizeDelta: {x: 0, y: 84}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &270003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 270001}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.04, g: 0.06, b: 0.09, a: 0.88}
+  m_RaycastTarget: 0
+--- !u!222 &270004
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 270001}
+  m_CullTransparentMesh: 1
+--- !u!1 &270101
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 270102}
+  - component: {fileID: 270104}
+  - component: {fileID: 270103}
+  m_Layer: 5
+  m_Name: Txt_Subtitle
+  m_IsActive: 1
+--- !u!224 &270102
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 270101}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 270002}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_SizeDelta: {x: -60, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &270103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 270101}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 38
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: ""
+--- !u!222 &270104
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 270101}
+  m_CullTransparentMesh: 1
+
+--- !u!1 &280001
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 280002}
+  - component: {fileID: 280005}
+  - component: {fileID: 280003}
+  - component: {fileID: 280004}
+  m_Layer: 5
+  m_Name: Btn_GoMain
+  m_IsActive: 1
+--- !u!224 &280002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 280001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 280012}
+  m_Father: {fileID: 200002}
+  m_AnchorMin: {x: 1, y: 1}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -140, y: -58}
+  m_SizeDelta: {x: 230, y: 70}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &280003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 280001}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.20, g: 0.27, b: 0.38, a: 0.92}
+  m_RaycastTarget: 1
+--- !u!114 &280004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 280001}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 280003}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 100410}
+        m_TargetAssemblyTypeName: MiriSquat.ExperienceFlow, Assembly-CSharp
+        m_MethodName: OnGoMain
+        m_Mode: 1
+        m_CallState: 2
+--- !u!222 &280005
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 280001}
+  m_CullTransparentMesh: 1
+--- !u!1 &280011
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 280012}
+  - component: {fileID: 280014}
+  - component: {fileID: 280013}
+  m_Layer: 5
+  m_Name: Label
+  m_IsActive: 1
+--- !u!224 &280012
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 280011}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 280002}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &280013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 280011}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 32
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "메인으로"
+--- !u!222 &280014
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 280011}
+  m_CullTransparentMesh: 1
+
+--- !u!1 &210301
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 210302}
+  - component: {fileID: 210304}
+  - component: {fileID: 210303}
+  m_Layer: 5
+  m_Name: Card_SafetyBg
+  m_IsActive: 1
+--- !u!224 &210302
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 210301}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 210002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 140}
+  m_SizeDelta: {x: 1580, y: 470}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &210303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 210301}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.13, g: 0.18, b: 0.27, a: 0.96}
+  m_RaycastTarget: 0
+--- !u!222 &210304
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 210301}
+  m_CullTransparentMesh: 1
+--- !u!1 &220301
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 220302}
+  - component: {fileID: 220304}
+  - component: {fileID: 220303}
+  m_Layer: 5
+  m_Name: Txt_AskAge
+  m_IsActive: 1
+--- !u!224 &220302
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 220301}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 220002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 325}
+  m_SizeDelta: {x: 1200, y: 50}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &220303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 220301}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 0.85, g: 0.90, b: 0.98, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 34
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "1. 연세를 눌러 주세요"
+--- !u!222 &220304
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 220301}
+  m_CullTransparentMesh: 1
+--- !u!1 &220401
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 220402}
+  - component: {fileID: 220404}
+  - component: {fileID: 220403}
+  m_Layer: 5
+  m_Name: Txt_AskSex
+  m_IsActive: 1
+--- !u!224 &220402
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 220401}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 220002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 168}
+  m_SizeDelta: {x: 1200, y: 50}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &220403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 220401}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 0.85, g: 0.90, b: 0.98, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 34
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "2. 성별을 눌러 주세요"
+--- !u!222 &220404
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 220401}
+  m_CullTransparentMesh: 1
+--- !u!1 &220501
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 220502}
+  - component: {fileID: 220504}
+  - component: {fileID: 220503}
+  m_Layer: 5
+  m_Name: Txt_AskDiscomfort
+  m_IsActive: 1
+--- !u!224 &220502
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 220501}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 220002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 18}
+  m_SizeDelta: {x: 1200, y: 50}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &220503
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 220501}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 0.85, g: 0.90, b: 0.98, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 34
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "3. 불편한 곳이 있으신가요?"
+--- !u!222 &220504
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 220501}
+  m_CullTransparentMesh: 1
+--- !u!1 &250801
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 250802}
+  - component: {fileID: 250804}
+  - component: {fileID: 250803}
+  m_Layer: 5
+  m_Name: Card_MeasureTopBg
+  m_IsActive: 1
+--- !u!224 &250802
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250801}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 250002}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 540, y: -285}
+  m_SizeDelta: {x: 1020, y: 470}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &250803
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250801}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.11, g: 0.16, b: 0.24, a: 0.90}
+  m_RaycastTarget: 0
+--- !u!222 &250804
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250801}
+  m_CullTransparentMesh: 1
+--- !u!1 &250811
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 250812}
+  - component: {fileID: 250814}
+  - component: {fileID: 250813}
+  m_Layer: 5
+  m_Name: Img_LeftGaugeBg
+  m_IsActive: 1
+--- !u!224 &250812
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250811}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 250002}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 340, y: 310}
+  m_SizeDelta: {x: 560, y: 44}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &250813
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250811}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.18, g: 0.23, b: 0.31, a: 0.95}
+  m_RaycastTarget: 0
+--- !u!222 &250814
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250811}
+  m_CullTransparentMesh: 1
+--- !u!1 &250821
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 250822}
+  - component: {fileID: 250824}
+  - component: {fileID: 250823}
+  m_Layer: 5
+  m_Name: Img_RightGaugeBg
+  m_IsActive: 1
+--- !u!224 &250822
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250821}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 250002}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 340, y: 195}
+  m_SizeDelta: {x: 560, y: 44}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &250823
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250821}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.18, g: 0.23, b: 0.31, a: 0.95}
+  m_RaycastTarget: 0
+--- !u!222 &250824
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250821}
+  m_CullTransparentMesh: 1
+--- !u!1 &250831
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 250832}
+  - component: {fileID: 250834}
+  - component: {fileID: 250833}
+  m_Layer: 5
+  m_Name: Txt_3DThighHint
+  m_IsActive: 1
+--- !u!224 &250832
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250831}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 250002}
+  m_AnchorMin: {x: 1, y: 1}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -420, y: -150}
+  m_SizeDelta: {x: 680, y: 60}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &250833
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250831}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 0.86, b: 0.45, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 34
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "힘을 주면 허벅지가 빨갛게 빛나요"
+--- !u!222 &250834
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 250831}
+  m_CullTransparentMesh: 1
+--- !u!1 &261001
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 261002}
+  - component: {fileID: 261004}
+  - component: {fileID: 261003}
+  m_Layer: 5
+  m_Name: Card1_Bg
+  m_IsActive: 1
+--- !u!224 &261002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 261012}
+  m_Father: {fileID: 260002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -440, y: 240}
+  m_SizeDelta: {x: 820, y: 250}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &261003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261001}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.13, g: 0.18, b: 0.27, a: 0.96}
+  m_RaycastTarget: 0
+--- !u!222 &261004
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261001}
+  m_CullTransparentMesh: 1
+--- !u!1 &261011
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 261012}
+  - component: {fileID: 261014}
+  - component: {fileID: 261013}
+  m_Layer: 5
+  m_Name: Header
+  m_IsActive: 1
+--- !u!224 &261012
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261011}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 261002}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: -32}
+  m_SizeDelta: {x: 760, y: 44}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &261013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261011}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 0.65, g: 0.85, b: 0.98, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 30
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "① 오늘 30초 기록"
+--- !u!222 &261014
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261011}
+  m_CullTransparentMesh: 1
+--- !u!1 &261101
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 261102}
+  - component: {fileID: 261104}
+  - component: {fileID: 261103}
+  m_Layer: 5
+  m_Name: Card2_Bg
+  m_IsActive: 1
+--- !u!224 &261102
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261101}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 261112}
+  m_Father: {fileID: 260002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 440, y: 240}
+  m_SizeDelta: {x: 820, y: 250}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &261103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261101}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.13, g: 0.18, b: 0.27, a: 0.96}
+  m_RaycastTarget: 0
+--- !u!222 &261104
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261101}
+  m_CullTransparentMesh: 1
+--- !u!1 &261111
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 261112}
+  - component: {fileID: 261114}
+  - component: {fileID: 261113}
+  m_Layer: 5
+  m_Name: Header
+  m_IsActive: 1
+--- !u!224 &261112
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261111}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 261102}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: -32}
+  m_SizeDelta: {x: 760, y: 44}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &261113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261111}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 0.88, b: 0.45, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 30
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "② 또래 평균과 비교"
+--- !u!222 &261114
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261111}
+  m_CullTransparentMesh: 1
+--- !u!1 &261201
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 261202}
+  - component: {fileID: 261204}
+  - component: {fileID: 261203}
+  m_Layer: 5
+  m_Name: Card3_Bg
+  m_IsActive: 1
+--- !u!224 &261202
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261201}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 261212}
+  m_Father: {fileID: 260002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -440, y: -30}
+  m_SizeDelta: {x: 820, y: 250}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &261203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261201}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.13, g: 0.18, b: 0.27, a: 0.96}
+  m_RaycastTarget: 0
+--- !u!222 &261204
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261201}
+  m_CullTransparentMesh: 1
+--- !u!1 &261211
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 261212}
+  - component: {fileID: 261214}
+  - component: {fileID: 261213}
+  m_Layer: 5
+  m_Name: Header
+  m_IsActive: 1
+--- !u!224 &261212
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261211}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 261202}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: -32}
+  m_SizeDelta: {x: 760, y: 44}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &261213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261211}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 0.78, b: 0.42, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 30
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "③ 허벅지 힘쓰기"
+--- !u!222 &261214
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261211}
+  m_CullTransparentMesh: 1
+--- !u!1 &261301
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 261302}
+  - component: {fileID: 261304}
+  - component: {fileID: 261303}
+  m_Layer: 5
+  m_Name: Card4_Bg
+  m_IsActive: 1
+--- !u!224 &261302
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261301}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 261312}
+  m_Father: {fileID: 260002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 440, y: -30}
+  m_SizeDelta: {x: 820, y: 250}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &261303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261301}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.11, g: 0.22, b: 0.25, a: 0.96}
+  m_RaycastTarget: 0
+--- !u!222 &261304
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261301}
+  m_CullTransparentMesh: 1
+--- !u!1 &261311
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 261312}
+  - component: {fileID: 261314}
+  - component: {fileID: 261313}
+  m_Layer: 5
+  m_Name: Header
+  m_IsActive: 1
+--- !u!224 &261312
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261311}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 261302}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: -32}
+  m_SizeDelta: {x: 760, y: 44}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &261313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261311}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 0.45, g: 0.96, b: 0.78, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 30
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "④ AI 코칭 한마디"
+--- !u!222 &261314
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261311}
+  m_CullTransparentMesh: 1
+
+--- !u!1 &261401
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 261402}
+  - component: {fileID: 261405}
+  - component: {fileID: 261403}
+  - component: {fileID: 261404}
+  m_Layer: 5
+  m_Name: Btn_RetryMeasure
+  m_IsActive: 1
+--- !u!224 &261402
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261401}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 261412}
+  m_Father: {fileID: 260702}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 390, y: 105}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &261403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261401}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.94, g: 0.62, b: 0.14, a: 1}
+  m_RaycastTarget: 1
+--- !u!114 &261404
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261401}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 261403}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 100410}
+        m_TargetAssemblyTypeName: MiriSquat.ExperienceFlow, Assembly-CSharp
+        m_MethodName: OnRetryMeasure
+        m_Mode: 1
+        m_CallState: 2
+--- !u!222 &261405
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261401}
+  m_CullTransparentMesh: 1
+--- !u!1 &261411
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 261412}
+  - component: {fileID: 261414}
+  - component: {fileID: 261413}
+  m_Layer: 5
+  m_Name: Label
+  m_IsActive: 1
+--- !u!224 &261412
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261411}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 261402}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &261413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261411}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 0.10, g: 0.12, b: 0.16, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 42
+    m_FontStyle: 1
+    m_Alignment: 4
+  m_Text: "한 번 더 하기"
+--- !u!222 &261414
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261411}
+  m_CullTransparentMesh: 1
+
+--- !u!1 &261501
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 261502}
+  - component: {fileID: 261504}
+  - component: {fileID: 261503}
+  m_Layer: 5
+  m_Name: Banner_LifeBenefit
+  m_IsActive: 1
+--- !u!224 &261502
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261501}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 261512}
+  - {fileID: 261522}
+  m_Father: {fileID: 260002}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 440}
+  m_SizeDelta: {x: 1700, y: 120}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &261503
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261501}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.14, g: 0.22, b: 0.30, a: 0.96}
+  m_RaycastTarget: 0
+--- !u!222 &261504
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261501}
+  m_CullTransparentMesh: 1
+--- !u!1 &261511
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 261512}
+  - component: {fileID: 261514}
+  - component: {fileID: 261513}
+  m_Layer: 5
+  m_Name: Img_SquatBenefit
+  m_IsActive: 1
+--- !u!224 &261512
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261511}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 261502}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 0, y: 0.5}
+  m_AnchoredPosition: {x: 80, y: 0}
+  m_SizeDelta: {x: 108, y: 108}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &261513
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261511}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_Sprite: {fileID: 21300000, guid: f5a100244a2b4c3d8e9f012345678924, type: 3}
+  m_PreserveAspect: 1
+--- !u!222 &261514
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261511}
+  m_CullTransparentMesh: 1
+--- !u!1 &261521
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 261522}
+  - component: {fileID: 261524}
+  - component: {fileID: 261523}
+  m_Layer: 5
+  m_Name: Txt_SquatHumor
+  m_IsActive: 1
+--- !u!224 &261522
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261521}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 261502}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: 65, y: 0}
+  m_SizeDelta: {x: -180, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &261523
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261521}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Color: {r: 1, g: 0.88, b: 0.36, a: 1}
+  m_RaycastTarget: 0
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 36
+    m_FontStyle: 1
+    m_Alignment: 3
+  m_Text: "의자에서 로켓 발사! 시장 장바구니 양손 가득 들고 계단도 거뜬해요!"
+--- !u!222 &261524
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 261521}
+  m_CullTransparentMesh: 1

@@ -9,58 +9,118 @@ using UnityEngine.Networking;
 public class GeminiClient : MonoBehaviour
 {
     // GeminiClient.cs 상단 모델 선언부
-    // 최신 Gemini 4 빠르고 정확한 기본 모델(gemini-4-hydrogen)을 메인으로, 초고속 gemini-3.5-flash-lite를 폴백으로 쓴다.
-    [SerializeField] string model = "gemini-4-hydrogen";
-    [SerializeField] string fallbackModel = "gemini-3.5-flash-lite"; // 대체: 503/429 발생 시 넘어갈 폴백 모델
+    // 무료 등급 한도: gemini-4-hydrogen은 분당 5회·하루 20회라 금방 막힌다.
+    // 그래서 분당 15회·하루 500회인 gemini-3.5-flash-lite를 메인으로, 같은 한도의 gemini-3.1-flash-lite를 폴백으로 쓴다.
+    [SerializeField] string model = "gemini-3.5-flash-lite";
+    [SerializeField] string fallbackModel = "gemini-3.1-flash-lite"; // 대체: 503/429 발생 시 넘어갈 폴백 모델
+
+    // 429(한도 초과)를 낸 모델은 잠시 건너뛴다. 연속으로 막히면 1분 → 5분 → 30분으로 늘린다.
+    static readonly System.Collections.Generic.Dictionary<string, float> blockedUntil = new();
+    static readonly System.Collections.Generic.Dictionary<string, int> strikeCount = new();
+    static readonly float[] CooldownSteps = { 60f, 300f, 1800f };
+
+    static bool IsBlocked(string m) =>
+        blockedUntil.TryGetValue(m, out var t) && Time.realtimeSinceStartup < t;
+
+    static void MarkResult(string m, long code)
+    {
+        if (code == 429)
+        {
+            strikeCount.TryGetValue(m, out var n);
+            float wait = CooldownSteps[Mathf.Min(n, CooldownSteps.Length - 1)];
+            strikeCount[m] = n + 1;
+            blockedUntil[m] = Time.realtimeSinceStartup + wait;
+            Debug.LogWarning($"[Gemini] {m} 한도 초과(429) - {wait:0}초 동안 건너뜁니다.");
+        }
+        else if (code == 200)
+        {
+            strikeCount.Remove(m);
+            blockedUntil.Remove(m);
+        }
+    }
     [TextArea, SerializeField] string systemPrompt =
         "너는 어르신을 돕는 헬스장 AI 트레이너다. 두세 문장으로 쉽고 다정하게 한국어로 답한다. " +
         "현재 헬스장에는 체스트프레스, 플레이트 로디드 벤치프레스, 랫풀다운, 풀업바, 암컬 머신, 파워 레그프레스, 레그 익스텐션, 라잉 레그컬, 힙 어덕션, V-스쿼트, 천국의 계단(스텝밀) 총 11종 기구와 GX룸이 있으니 질문과 불편 부위에 맞춰 다양한 기구를 골고루 추천해 줘. " +
         "'광배근' 같은 어려운 말 대신 '등 근육'처럼 쉬운 말을 쓴다. 아프다는 말이 나오면 운동을 멈추고 쉬게 하며, 병이나 치료는 단정하지 않는다. " +
         "횟수를 권할 때는 10회 안팎으로 가볍게, 쉬었다 해도 된다고 말한다.";
 
-    [SerializeField] string fallbackApiKey; // Resources/gemini_key 또는 StreamingAssets 읽기 실패 시 쓸 보조 키
-    string apiKey;
+    // ---- API 키와 중계 서버 ----
+    // 빌드(웹·PC)에는 키를 넣지 않는다. 빌드는 우리 서버의 nginx 중계(relayUrl)로 보내고, 서버가 키를 붙여 Google에 전달한다.
+    // 에디터에서만 프로젝트 폴더의 UserSettings/gemini_key.txt(Git 제외)를 읽어 Google에 바로 보낸다.
+    public const string EditorKeyPath = "UserSettings/gemini_key.txt";
+    const string GoogleBase = "https://generativelanguage.googleapis.com/v1beta/";
 
-    IEnumerator EnsureApiKey()
+    [Tooltip("빌드에서 쓸 Gemini 중계 주소. 끝은 /로 끝난다. Tools/server/nginx-gemini-relay.conf 참고")]
+    [SerializeField] string relayUrl = DefaultRelayUrl;
+    const string DefaultRelayUrl = "https://seowon2003.duckdns.org/gemini/";
+    [Tooltip("켜면 에디터에서도 키 파일 대신 중계 서버를 쓴다 (중계 서버 테스트용)")]
+    [SerializeField] bool useRelayInEditor = false;
+    [Tooltip("비워 둔다. 씬에 저장되어 Git에 올라가고 빌드에도 들어간다. 키는 UserSettings/gemini_key.txt에 둔다")]
+    [SerializeField] string fallbackApiKey;
+
+    string apiKey;   // 에디터에서 Google에 바로 보낼 때만 채워진다
+    bool useRelay;   // true면 키 없이 relayUrl로 보낸다
+    bool keyResolved;
+
+    void ResolveKey()
     {
-        if (!string.IsNullOrEmpty(apiKey)) yield break;
+        if (keyResolved) return;
+        keyResolved = true;
 
-        // 1. Resources에서 즉시 로드 (네트워크 요청 없음, WebGL CORS/HTTP 차단 0%)
-        var textAsset = Resources.Load<TextAsset>("gemini_key");
-        if (textAsset != null && !string.IsNullOrEmpty(textAsset.text))
-        {
-            apiKey = textAsset.text.Trim();
-            yield break;
-        }
+        // 씬에 예전 중계 주소(hyungjin.duckdns.org, 지금은 응답 없음)가 저장돼 있으면 현재 서버로 바꾼다
+        if (string.IsNullOrEmpty(relayUrl) || relayUrl.Contains("hyungjin.duckdns.org"))
+            relayUrl = DefaultRelayUrl;
 
-        // 2. 인스펙터 보조 키 확인
-        if (!string.IsNullOrEmpty(fallbackApiKey))
+#if UNITY_EDITOR
+        if (!useRelayInEditor)
         {
-            apiKey = fallbackApiKey.Trim();
-            yield break;
-        }
-
-        // 3. StreamingAssets에서 다운로드
-        string path = Application.streamingAssetsPath + "/gemini_key.txt";
-        using (var keyReq = UnityWebRequest.Get(path))
-        {
-            yield return keyReq.SendWebRequest();
-            if (keyReq.result == UnityWebRequest.Result.Success && !string.IsNullOrEmpty(keyReq.downloadHandler.text))
+            try
             {
-                apiKey = keyReq.downloadHandler.text.Trim();
+                if (System.IO.File.Exists(EditorKeyPath))
+                    apiKey = System.IO.File.ReadAllText(EditorKeyPath).Trim();
             }
+            catch (Exception e) { Debug.LogWarning($"[GeminiClient] 키 파일을 읽지 못했습니다: {e.Message}"); }
+
+            if (string.IsNullOrEmpty(apiKey) && !string.IsNullOrEmpty(fallbackApiKey))
+                apiKey = fallbackApiKey.Trim();
+
+            if (!string.IsNullOrEmpty(apiKey)) return;
+            Debug.LogWarning($"[GeminiClient] {EditorKeyPath}가 없어 중계 서버({relayUrl})를 씁니다.");
         }
+#else
+        // 빌드: 실수로 Inspector에 키를 넣은 경우에만 직접 호출한다(권장하지 않음).
+        if (!string.IsNullOrEmpty(fallbackApiKey)) { apiKey = fallbackApiKey.Trim(); return; }
+#endif
+        useRelay = !string.IsNullOrEmpty(relayUrl);
+    }
+
+    // 키를 쓸 수 있거나 중계 서버가 있으면 true
+    bool CanCall { get { ResolveKey(); return useRelay || !string.IsNullOrEmpty(apiKey); } }
+
+    string Endpoint(string path) => (useRelay ? (relayUrl.EndsWith("/") ? relayUrl : relayUrl + "/") : GoogleBase) + path;
+
+    UnityWebRequest NewPost(string path, byte[] body, int timeout)
+    {
+        var req = new UnityWebRequest(Endpoint(path), "POST");
+        req.uploadHandler = new UploadHandlerRaw(body);
+        req.downloadHandler = new DownloadHandlerBuffer();
+        req.SetRequestHeader("Content-Type", "application/json");
+        if (!useRelay) req.SetRequestHeader("x-goog-api-key", apiKey);
+        // 중계 서버를 거치면 첫 요청이 8초 가까이 걸릴 때가 있어 최소 15초를 준다
+        req.timeout = useRelay ? Mathf.Max(timeout, 15) : timeout;
+        return req;
     }
 
     void Awake()
     {
-        // 씬에 예전 모델명이 저장돼 있으면 최신 Gemini 4 기본 모델로 자동 업그레이드한다
-        if (string.IsNullOrEmpty(model) || model == "gemini-3.8-flash" || model == "gemini-3.6-flash" || model == "gemini-3.5-flash" || model == "gemini-3.5-flash-lite" || model == "gemini-3.1-flash-lite" || model.StartsWith("gemini-2.") || model.StartsWith("gemini-1."))
-            model = "gemini-4-hydrogen";
-        if (string.IsNullOrEmpty(fallbackModel) || fallbackModel == "gemini-3.5-flash" || fallbackModel == "gemini-3.1-flash-lite" || fallbackModel == "gemini-3.1-pro" || fallbackModel.StartsWith("gemini-2.") || fallbackModel.StartsWith("gemini-1."))
-            fallbackModel = "gemini-3.5-flash-lite";
+        // 씬에 한도가 낮은 모델(하루 20회 이하)이나 예전 모델명이 저장돼 있으면 무료 한도가 넉넉한 모델로 바꾼다.
+        // 결제를 설정해 gemini-4-hydrogen을 다시 쓰려면 아래 목록에서 빼고 Inspector에서 지정한다.
+        if (string.IsNullOrEmpty(model) || model == "gemini-4-hydrogen" || model == "gemini-3.8-flash" || model == "gemini-3.6-flash" || model == "gemini-3.5-flash" || model.StartsWith("gemini-2.") || model.StartsWith("gemini-1."))
+            model = "gemini-3.5-flash-lite";
+        if (string.IsNullOrEmpty(fallbackModel) || fallbackModel == model || fallbackModel == "gemini-4-hydrogen" || fallbackModel == "gemini-3.5-flash" || fallbackModel == "gemini-3.1-pro" || fallbackModel.StartsWith("gemini-2.") || fallbackModel.StartsWith("gemini-1."))
+            fallbackModel = model == "gemini-3.1-flash-lite" ? "gemini-3.5-flash-lite" : "gemini-3.1-flash-lite";
 
-        StartCoroutine(EnsureApiKey());
+        ResolveKey();
     }
 
     [Serializable] class Part { public string text; public bool thought; } // [수정] 생각(thought) 파트 구분용 필드 추가
@@ -78,11 +138,9 @@ public class GeminiClient : MonoBehaviour
 
     IEnumerator AskRoutine(string question, Action<string> onDone)
     {
-        yield return StartCoroutine(EnsureApiKey());
-
-        if (string.IsNullOrEmpty(apiKey))
+        if (!CanCall)
         {
-            Debug.LogWarning("[GeminiClient] API 키를 찾을 수 없어 기구별 폴백 코칭으로 전환합니다.");
+            Debug.LogWarning("[GeminiClient] API 키와 중계 서버가 없어 기구별 폴백 코칭으로 전환합니다.");
             onDone("[오류] API 키 없음");
             yield break;
         }
@@ -99,21 +157,18 @@ public class GeminiClient : MonoBehaviour
 
         foreach (var m in models)
         {
+            if (IsBlocked(m)) { lastCode = 429; continue; }
+
             // [수정] Gemini 4 모델에는 thinkingLevel=LOW를 함께 보내 응답 속도를 높이고 문장 잘림을 방지
             string jsonStr = m.StartsWith("gemini-4")
                 ? JsonUtility.ToJson(new Request4 { system_instruction = sysInstr, contents = usrCont })
                 : JsonUtility.ToJson(new Request  { system_instruction = sysInstr, contents = usrCont });
             var json = Encoding.UTF8.GetBytes(jsonStr);
 
-            var url = $"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={apiKey}";
-            using var req = new UnityWebRequest(url, "POST");
-            req.uploadHandler = new UploadHandlerRaw(json);
-            req.downloadHandler = new DownloadHandlerBuffer();
-            req.SetRequestHeader("Content-Type", "application/json");
-            req.SetRequestHeader("x-goog-api-key", apiKey);
-            req.timeout = 7;
-            Debug.Log($"[Gemini] 질문 전송: {m}");
+            using var req = NewPost($"models/{m}:generateContent", json, 7);
+            Debug.Log($"[Gemini] 질문 전송: {m}{(useRelay ? " (중계 서버)" : "")}");
             yield return req.SendWebRequest();
+            MarkResult(m, req.responseCode);
 
             if (req.result == UnityWebRequest.Result.Success)
             {
@@ -168,10 +223,9 @@ public class GeminiClient : MonoBehaviour
 
     IEnumerator SearchYouTubeRoutine(string discomfortSummary, string recommendedRoute, Action<string, string> onDone)
     {
-        yield return StartCoroutine(EnsureApiKey());
-        if (string.IsNullOrEmpty(apiKey))
+        if (!CanCall)
         {
-            Debug.LogWarning("[Gemini Search] API 키가 없어 검수된 기본 영상으로 전환합니다.");
+            Debug.LogWarning("[Gemini Search] API 키와 중계 서버가 없어 검수된 기본 영상으로 전환합니다.");
             onDone("", "");
             yield break;
         }
@@ -189,12 +243,7 @@ public class GeminiClient : MonoBehaviour
         };
         var json = Encoding.UTF8.GetBytes(JsonUtility.ToJson(reqObj));
 
-        using var req = new UnityWebRequest("https://generativelanguage.googleapis.com/v1beta/interactions", "POST");
-        req.uploadHandler = new UploadHandlerRaw(json);
-        req.downloadHandler = new DownloadHandlerBuffer();
-        req.SetRequestHeader("Content-Type", "application/json");
-        req.SetRequestHeader("x-goog-api-key", apiKey);
-        req.timeout = 10;
+        using var req = NewPost("interactions", json, 10);
 
         Debug.Log($"[Gemini Search] 실시간 유튜브 영상 검색 시작 ({model})...");
         yield return req.SendWebRequest();
@@ -309,14 +358,12 @@ public class GeminiClient : MonoBehaviour
             yield break;
         }
 
-        yield return StartCoroutine(EnsureApiKey());
-
-        if (!string.IsNullOrEmpty(apiKey))
+        if (CanCall)
         {
             // 1. Interactions API 시도 (gemini-3.8-flash-tts / gemini-3.8-flash-lite-tts 공식 REST 규격)
             foreach (var tm in new[] { ttsModel, ttsFallbackModel })
             {
-                if (string.IsNullOrEmpty(tm)) continue;
+                if (string.IsNullOrEmpty(tm) || IsBlocked(tm)) continue;
                 var interBody = new TtsInterReq
                 {
                     model = tm,
@@ -325,14 +372,10 @@ public class GeminiClient : MonoBehaviour
                     generation_config = new TtsInterGenCfg { speech_config = new[] { new TtsInterVoice { voice = voiceName } } }
                 };
                 var interJson = Encoding.UTF8.GetBytes(JsonUtility.ToJson(interBody));
-                using (var req = new UnityWebRequest("https://generativelanguage.googleapis.com/v1beta/interactions", "POST"))
+                using (var req = NewPost("interactions", interJson, 6))
                 {
-                    req.uploadHandler = new UploadHandlerRaw(interJson);
-                    req.downloadHandler = new DownloadHandlerBuffer();
-                    req.SetRequestHeader("Content-Type", "application/json");
-                    req.SetRequestHeader("x-goog-api-key", apiKey);
-                    req.timeout = 6;
                     yield return req.SendWebRequest();
+                    MarkResult(tm, req.responseCode);
                     if (req.result == UnityWebRequest.Result.Success)
                     {
                         var res = JsonUtility.FromJson<TtsInterRes>(req.downloadHandler.text);
@@ -381,13 +424,10 @@ public class GeminiClient : MonoBehaviour
             var json = Encoding.UTF8.GetBytes(JsonUtility.ToJson(body));
             foreach (var m in new[] { ttsModel, ttsFallbackModel })
             {
-                using var req = new UnityWebRequest($"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent", "POST");
-                req.uploadHandler = new UploadHandlerRaw(json);
-                req.downloadHandler = new DownloadHandlerBuffer();
-                req.SetRequestHeader("Content-Type", "application/json");
-                req.SetRequestHeader("x-goog-api-key", apiKey);
-                req.timeout = 5;
+                if (string.IsNullOrEmpty(m) || IsBlocked(m)) continue;
+                using var req = NewPost($"models/{m}:generateContent", json, 5);
                 yield return req.SendWebRequest();
+                MarkResult(m, req.responseCode);
                 if (req.result == UnityWebRequest.Result.Success)
                 {
                     var res = JsonUtility.FromJson<AudioResponse>(req.downloadHandler.text);

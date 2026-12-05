@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <link rel="stylesheet" href="miri/style.css" />
+</head>
+<body>
+  <div id="unity-container">
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="unity-loading-bar">
+      <div class="loading-title">미리와봄을 준비하고 있어요...</div>
+      <div id="unity-progress-bar-empty">
+        <div id="unity-progress-bar-full"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="miri-preview-wrap">
+    <video id="miri-video" autoplay playsinline muted></video>
+    <canvas id="miri-overlay"></canvas>
+  </div>
+  <div id="miri-perf"></div>
+
+  <script src="miri/pose_core.js"></script>
+  <script src="miri/speech.js"></script>
+  <script type="module" src="miri/config.js"></script>
+  <script type="module" src="miri/pose_runner.js"></script>
+  <script type="module" src="miri/firebase_link.js"></script>
+
+  <script>
+    const buildUrl = "Build";
+    const loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
+    const config = {
+      arguments: [],
+      dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+      frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_THREADS
+      workerUrl: buildUrl + "/{{{ WORKER_FILENAME }}}",
+#endif
+      codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+#if MEMORY_FILENAME
+      memoryUrl: buildUrl + "/{{{ MEMORY_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+      symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
+#endif
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "{{{ COMPANY_NAME }}}",
+      productName: "{{{ PRODUCT_NAME }}}",
+      productVersion: "{{{ PRODUCT_VERSION }}}",
+    };
+
+    const canvas = document.querySelector("#unity-canvas");
+    const loadingBar = document.querySelector("#unity-loading-bar");
+    const progressBarFull = document.querySelector("#unity-progress-bar-full");
+
+    const script = document.createElement("script");
+    script.src = loaderUrl;
+    script.onload = () => {
+      createUnityInstance(canvas, config, (progress) => {
+        progressBarFull.style.width = (100 * progress) + "%";
+      }).then((unityInstance) => {
+        window.unityInstance = unityInstance;
+        loadingBar.style.display = "none";
+
+        // MediaPipe와 Firebase는 따로 시작한다. 한쪽(예: MediaPipe CDN·카메라)이 실패해도 아이패드 리모컨은 동작해야 한다.
+        let fbStarted = false, poseStarted = false, tries = 0;
+        const bootModules = () => {
+          if (!fbStarted && window.MiriFirebaseLink) { window.MiriFirebaseLink.start(unityInstance); fbStarted = true; }
+          if (!poseStarted && window.MiriPoseRunner) { window.MiriPoseRunner.start(unityInstance); poseStarted = true; }
+          if (fbStarted && poseStarted) return;
+          if (++tries < 300) setTimeout(bootModules, 100); // 30초까지 기다림
+          else console.warn(`[Miri] 모듈 로드 실패 - firebase:${fbStarted} pose:${poseStarted}`);
+        };
+        bootModules();
+      }).catch((message) => {
+        alert(message);
+      });
+    };
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>

@@ -42,6 +42,7 @@ public class SummaryCard : MonoBehaviour
     [Header("SummaryCanvas UI 직접 연결 (디자인·버튼 클릭은 Unity에서 관리)")]
     [SerializeField] GameObject root;             // [추가] SummaryPopup (카드 전체)
     [SerializeField] GameObject openBtn;          // [추가] 오른쪽 위 '체험 끝내기 · 요약' 버튼
+    [SerializeField] GameObject squatBtn;         // [추가] 오른쪽 위 'AI 의자 스쿼트 체험' 버튼 (비워두면 자동 탐색)
     [SerializeField] GameObject buttons;          // [추가] 이미지 저장 시 숨길 하단 버튼 묶음
     [SerializeField] Text sub;                    // [추가] 날짜 · 체험 기구 부제 텍스트
     [SerializeField] Text[] body = new Text[4];   // [추가] 4칸 본문 텍스트 (잘 맞아요 / 질문 / 다음 / 확인)
@@ -70,15 +71,35 @@ public class SummaryCard : MonoBehaviour
     {
         // [수정] 옛날 UiKit 코드 생성 30줄 삭제! Unity에서 만든 SummaryCanvas를 그대로 사용
         if (root != null) root.SetActive(false);
+        if (squatBtn == null && openBtn != null && openBtn.transform.parent != null)
+        {
+            var t = openBtn.transform.parent.Find("Btn_SquatStation");
+            if (t != null) squatBtn = t.gameObject;
+        }
+    }
+
+    RectTransform gymTabletBtn;
+
+    static void SetLeftTop(RectTransform rt, float y)
+    {
+        if (rt == null || Mathf.Approximately(rt.anchoredPosition.y, y)) return;
+        rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, y);
     }
 
     void Update()
     {
         if (root == null) return;
 
-        // [추가] 팝업·운동 중에는 오른쪽 위 '체험 끝내기' 버튼을 깔끔하게 숨김
+        // [추가] 팝업·운동 중에는 오른쪽 위 버튼들을 깔끔하게 숨김
         bool showOpen = !open && !ExerciseStation.InUse && !PlayerFreeze.Frozen;
         if (openBtn != null && openBtn.activeSelf != showOpen) openBtn.SetActive(showOpen);
+        if (squatBtn != null && squatBtn.activeSelf != showOpen) squatBtn.SetActive(showOpen);
+
+        // [추가] 맞춤 코스 카드가 켜지면 그 아래로, 꺼지면 '맞춤 코스 선택' 버튼 바로 아래로 왼쪽 버튼들을 붙인다
+        float top = DoorSurvey.IsRouteHudOn ? -315f : -115f;
+        if (gymTabletBtn == null) gymTabletBtn = GameObject.Find("Btn_GymTablet")?.transform as RectTransform;
+        SetLeftTop(squatBtn != null ? squatBtn.transform as RectTransform : null, top);
+        SetLeftTop(gymTabletBtn, top - 76f);
 
         if (autoOpenOnExit)
         {
@@ -118,6 +139,15 @@ public class SummaryCard : MonoBehaviour
     {
         Close();
         SceneManager.LoadScene(0); // Build Settings 0번(Intro 씬)으로 안전하게 이동
+    }
+
+    // [추가] Unity 버튼(Btn_SquatStation) On Click()에 연결 — AI 의자 스쿼트 체험 씬으로 이동
+    public void OpenSquatStation()
+    {
+        Close();
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        SceneManager.LoadScene("SquatStation");
     }
 
     // 헬스장을 나올 때 호출한다. Gemini 답이 올 때까지 "정리하는 중"을 보여 준다.
@@ -218,23 +248,23 @@ public class SummaryCard : MonoBehaviour
         }
     }
 
-    // [추가] 신규 5종 포함 11종 기구별 타겟 부위 쉬운 한국어 설명 반환
+    // [수정] 신규 5종 포함 11종 기구별 어르신 눈높이 쉬운 우리말 부위 설명 반환
     static string DescribeMachinePart(string step)
     {
-        if (string.IsNullOrEmpty(step)) return "전신 균형 운동";
-        if (step.Contains("어덕션")) return "허벅지 안쪽 · 골반 안정";
-        if (step.Contains("레그컬")) return "허벅지 뒤쪽 (햄스트링 · 무릎 보호)";
-        if (step.Contains("벤치프레스")) return "가슴 · 팔 뒤쪽 (삼두근)";
-        if (step.Contains("계단") || step.Contains("스텝밀")) return "심폐 지구력 · 하체 체력";
-        if (step.Contains("스쿼트")) return "허벅지 전반 · 엉덩이 (허리 지지)";
-        if (step.Contains("레그프레스")) return "허벅지 · 엉덩이 근력";
-        if (step.Contains("익스텐션")) return "허벅지 앞쪽 (대퇴사두)";
-        if (step.Contains("체스트")) return "가슴 · 어깨 앞쪽";
-        if (step.Contains("랫풀")) return "등 근육 · 상체 자세";
-        if (step.Contains("암컬")) return "팔 앞쪽 (이두근)";
-        if (step.Contains("풀업")) return "등 상부 · 팔 근력";
-        if (step.Contains("GX")) return "전신 관절 이완 · 스트레칭";
-        return "전신 균형 · 근력 강화";
+        if (string.IsNullOrEmpty(step)) return "온몸 균형 운동";
+        if (step.Contains("어덕션")) return "허벅지 안쪽 · 걸음 균형";
+        if (step.Contains("레그컬")) return "허벅지 뒤쪽 · 무릎 보호";
+        if (step.Contains("벤치프레스")) return "가슴 · 팔 뒤쪽 힘";
+        if (step.Contains("계단") || step.Contains("스텝밀")) return "숨 차는 체력 · 다리 전체";
+        if (step.Contains("스쿼트")) return "허벅지 · 엉덩이 (허리 안전)";
+        if (step.Contains("레그프레스")) return "허벅지 · 엉덩이 하체 힘";
+        if (step.Contains("익스텐션")) return "허벅지 앞쪽 · 무릎 받쳐 주기";
+        if (step.Contains("체스트")) return "가슴 · 어깨 앞 · 팔 힘";
+        if (step.Contains("랫풀")) return "등 전체 · 굽은 어깨 펴기";
+        if (step.Contains("암컬")) return "팔 앞쪽 · 물건 드는 힘";
+        if (step.Contains("풀업")) return "등 위쪽 · 팔·손아귀 힘";
+        if (step.Contains("GX")) return "온몸 관절 풀기 · 스트레칭";
+        return "온몸 균형 · 근력 운동";
     }
 
     void Fill(Data d)
