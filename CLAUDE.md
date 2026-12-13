@@ -1,6 +1,6 @@
 # MiriWaBom (AI GYM)
 
-Unity 6000.6.7f1 / URP / Input System 기반 1인칭 헬스장 프로젝트. 구조와 할 일은 `Assets/README.md`를 본다.
+Unity 6000.6.7f1 / URP / Input System 기반 1인칭 헬스장 프로젝트. 구조와 할 일은 `Assets/README.md`를 본다. 작업 기록·계획 문서와 브랜치 정리는 `docs/`(목차: `docs/README.md`)에 있다.
 
 ## 맥과 Windows를 같이 쓸 때
 
