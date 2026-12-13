@@ -109,6 +109,7 @@ public class DoorSurvey : MonoBehaviour
     void OnEnable()
     {
         if (door != null) return; // 예전 문 앞 트리거 모드에서는 실행하지 않음
+        VoiceGuide.StopAll(); // [추가] 설문 화면이 다시 열리면 앞 화면에서 읽던 음성을 끊는다
         frozeOnEnable = true;
         PlayerFreeze.Push();                    // 플레이어 이동·카메라 회전 정지
         Cursor.lockState = CursorLockMode.None; // 마우스 잠금 해제 (버튼 클릭 가능)
@@ -281,6 +282,7 @@ public class DoorSurvey : MonoBehaviour
 
         if (step.Contains("GX"))
         {
+            VoiceGuide.StopAll(); // [추가] 씬을 옮겨도 브라우저 음성은 계속 나오므로 먼저 끊는다
             SceneManager.LoadScene("GXStudio");
             return;
         }
