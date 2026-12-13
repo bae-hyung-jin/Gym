@@ -17,6 +17,7 @@ public class DoorSurvey : MonoBehaviour
     [Header("결과 카드 & 패널 연결")]
     [SerializeField] GameObject onboardCanvas;  // [추가] 전체 온보딩 캔버스 (탐험 시작 시 닫기)
     [SerializeField] GameObject surveyPopup;    // [추가] 2/2 몸 상태 선택 팝업
+    [SerializeField] Text surveyHintText;       // [추가] 설문 제목 아래 안내 줄 (아무것도 안 고르고 '분석받기'를 누르면 선택 안내로 바뀜)
     [SerializeField] GameObject resultPopup;    // [추가] 분석 결과 추천 코스 팝업
     [SerializeField] Text resultTitleText;      // [추가] 결과 제목 텍스트
     [SerializeField] Text resultRouteText;      // [추가] 추천 기구 코스 텍스트
@@ -69,20 +70,20 @@ public class DoorSurvey : MonoBehaviour
         new VideoItem { title = "시니어 의자 스트레칭 (허리·전신 마무리)", tags = "허리, 전신, 스트레칭, GX룸, 시니어", url = "https://www.youtube.com/watch?v=Vm8-ix8r09U" }
     };
 
-    // [추가] 기구별 시범 영상 (Assets/StreamingAssets/RoutineVideos/*.mp4). 키는 ExerciseStation.MachineLabel과 같다. 기구당 1개. _a = 스튜디오, _b = 헬스장
+    // [추가] 기구별 시범 영상 (Assets/StreamingAssets/RoutineVideos/*.mp4). 키는 ExerciseStation.MachineLabel과 같다. 기구당 1개. _a = 스튜디오, _b = 헬스장, _c = 2026-12-14에 새로 받은 영상
     static readonly Dictionary<string, string> MachineClips = new()
     {
         { "레그 익스텐션", "leg_extension_b" },
-        { "암컬 머신", "arm_curl_b" },
+        { "암컬 머신", "arm_curl_c" },
         { "체스트프레스", "chest_press_a" },
         { "힙 어덕션", "hip_adduction_a" },
         { "랫풀다운", "lat_pulldown_a" },
         { "라잉 레그컬", "lying_leg_curl_a" },
         { "파워 레그프레스", "leg_press_a" },
         { "V-스쿼트", "v_squat_a" },
-        { "벤치프레스", "bench_press_b" },
-        { "천국의 계단", "stair_climber_b" },
-        { "풀업바", "pullup_b" },
+        { "벤치프레스", "bench_press_c" },
+        { "천국의 계단", "stair_climber_c" },
+        { "풀업바", "pullup_c" },
     };
 
     // [추가] 인스펙터에서 검수된 유튜브 영상 여러 개를 관리하기 위한 구조체
@@ -197,6 +198,7 @@ public class DoorSurvey : MonoBehaviour
             }
 
             picked.Add(raw);
+            ShowPickWarning(false);
             // [추가] 새로 켠 버튼을 activeButtons에 기억해 두기 (나중에 끌 때 사용)
             activeButtons.Add(btn);
             isOn = true;
@@ -216,7 +218,9 @@ public class DoorSurvey : MonoBehaviour
     // [추가] '분석받기' 버튼 OnClick에 연결 — 5번(자유)이면 바로 시작, 1~4번이면 0초 맞춤 코스 카드 표시
     public void OnClickAnalyze()
     {
-        bool onlyFree = picked.Count == 0 || (picked.Count == 1 && (picked[0].Contains("없음") || picked[0].Contains("자유")));
+        if (activeButtons.Count == 0) { ShowPickWarning(true); return; } // 하나는 꼭 골라야 넘어간다 ('불편한 곳 없음'도 선택)
+
+        bool onlyFree = picked.Count == 1 && (picked[0].Contains("없음") || picked[0].Contains("자유"));
         IsFreeMode = onlyFree;
         Summary = onlyFree ? "없음" : string.Join(", ", picked);
 
@@ -235,6 +239,17 @@ public class DoorSurvey : MonoBehaviour
 
         if (surveyPopup != null) surveyPopup.SetActive(false);
         resultPopup.SetActive(true);
+    }
+
+    string hintDefault; Color hintColor; int hintSize; // 씬에서 정한 안내 줄 모양 (되돌리기용)
+
+    void ShowPickWarning(bool on)
+    {
+        if (surveyHintText == null) return;
+        if (hintDefault == null) { hintDefault = surveyHintText.text; hintColor = surveyHintText.color; hintSize = surveyHintText.fontSize; }
+        surveyHintText.text = on ? "불편한 곳을 하나 골라 주세요" : hintDefault;
+        surveyHintText.color = on ? new Color(0.725f, 0.11f, 0.11f) : hintColor;
+        surveyHintText.fontSize = on ? 34 : hintSize;
     }
 
     // [추가] '추천 코스로 시작하기' 버튼 OnClick

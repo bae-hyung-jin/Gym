@@ -64738,6 +64738,7 @@ MonoBehaviour:
   - "\uC624\uB798 \uC11C \uC788\uAE30 \uD798\uB4E4\uC5B4\uC694"
   onboardCanvas: {fileID: 2028071970}
   surveyPopup: {fileID: 1214372663}
+  surveyHintText: {fileID: 646289367}
   resultPopup: {fileID: 162683277}
   resultTitleText: {fileID: 502183892}
   resultRouteText: {fileID: 2089142792}
