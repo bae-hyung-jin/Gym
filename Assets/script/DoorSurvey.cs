@@ -7,7 +7,7 @@ using System.Runtime.InteropServices; // [추가] WebGL 브라우저 팝업(YouT
 #endif
 
 // 문 앞 트리거 또는 에디터 UI 팝업에서 불편한 자세를 선택받아 AI 트레이너(DoorSurvey.Summary)에 전달한다.
-public class DoorSurvey : MonoBehaviour
+public partial class DoorSurvey : MonoBehaviour // [수정] 두 갈래 흐름은 DoorSurvey.TwoPath.cs
 {
     [SerializeField] Font font;
     [SerializeField] DoorTrigger door;
@@ -198,7 +198,20 @@ public class DoorSurvey : MonoBehaviour
         IsFreeMode = onlyFree;
         Summary = onlyFree ? "없음" : string.Join(", ", picked);
 
-        if (onlyFree || resultPopup == null)
+        if (onlyFree)
+        {
+            StartFreeExplore();
+            return;
+        }
+
+        // [추가] 두 갈래 흐름: 불편 강도 → 기구(시뮬레이터 미리보기) / 맨몸(카메라 코칭) — DoorSurvey.TwoPath.cs
+        if (twoPathFlow)
+        {
+            BeginTwoPath();
+            return;
+        }
+
+        if (resultPopup == null)
         {
             StartFreeExplore();
             return;
@@ -219,8 +232,11 @@ public class DoorSurvey : MonoBehaviour
     public void StartRecommendedRoute()
     {
         IsFreeMode = false;
+        ChosenPath = PainPathPlanner.Path.Equipment; // [추가] 추천 코스 = 기구 갈래
         Debug.Log("[온보딩] 추천 코스 모드로 시작! 불편 부위: " + Summary);
         CloseOnboarding();
+        FlowVersion++;         // [추가] 아이패드 리모컨이 코스 화면으로 따라오게
+        ShowEquipmentNotice(); // [추가] "기구는 시뮬레이터 미리보기예요" 안내 띠 (twoPathFlow가 켜져 있을 때만)
 
         // [추가] 추천 코스 HUD 켜기 + 1단계 기구 앞으로 바로 안내!
         if (routeSteps.Count == 0) BuildRoute(out _, out _, out _);
@@ -263,6 +279,9 @@ public class DoorSurvey : MonoBehaviour
     public void StartFreeExplore()
     {
         IsFreeMode = true;
+        ClosePopup(); // [추가] 두 갈래 흐름 팝업(강도·방법 선택·병원 안내)이 떠 있으면 닫기
+        if (homeRoot != null && homeRoot.activeSelf) EndHomeSession(); // [추가] 맨몸 동작 카드도 닫기
+        if (FlowStage != "") SetStage("");
         if (routeHud != null) routeHud.SetActive(false); // [추가] 자유 탐색 시 추천 코스 카드 숨김
         if (progressPanel != null) progressPanel.SetActive(false); // [추가] 자유 탐색 시 진행도 바 숨김
         if (coachBar != null) coachBar.SetActive(false); // [추가] 자유 탐색 시 코칭 바 숨김
@@ -531,6 +550,7 @@ public class DoorSurvey : MonoBehaviour
     public void OpenRoutineVideo()
     {
         if (searchingVideo) return; // 검색 중 중복 클릭 방지
+        if (TryOpenHomeDemoForRoute()) return; // [추가] useHomeDemoVideos를 켜면 유튜브 대신 집 시범 영상
 
         // 씬에 있는 GeminiClient 자동 연결 (인스펙터에 안 넣었어도 작동!)
         if (geminiClient == null)
@@ -657,7 +677,8 @@ public class DoorSurvey : MonoBehaviour
     // [추가] 맞춤 코칭(추천 코스 HUD 또는 AI 트레이너 말풍선)이 켜져 있는지 여부 -> ExerciseStation 기구 설명 카드 자동 숨김용
     public static bool IsCoachingActive => instance != null &&
         ((instance.routeHud != null && instance.routeHud.activeSelf) ||
-         (instance.coachBar != null && instance.coachBar.activeSelf));
+         (instance.coachBar != null && instance.coachBar.activeSelf) ||
+         (instance.homeRoot != null && instance.homeRoot.activeSelf)); // [추가] 맨몸 동작 카드
     public static bool IsRouteHudOn => instance != null && instance.routeHud != null && instance.routeHud.activeInHierarchy;
     static DoorSurvey instance;
     static readonly List<string> lastBuiltSteps = new();

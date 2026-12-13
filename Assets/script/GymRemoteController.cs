@@ -56,6 +56,10 @@ public class GymRemoteController : MonoBehaviour
         GymAtMachine,
         GymExercising,
         GymBenefit,
+        GymSeverity, // [추가] 두 갈래 흐름: 불편 강도
+        GymPath,     // [추가] 기구 / 맨몸 선택
+        GymDoctor,   // [추가] 많이 아파요 → 병원 상담 먼저
+        GymHome,     // [추가] 맨몸 동작 진행
     }
 
     RemoteBridge bridge;
@@ -68,6 +72,7 @@ public class GymRemoteController : MonoBehaviour
     bool wasInUse;
     bool wasGuideOpen;
     bool routeActive; // 맞춤 운동 코스를 따라가는 중이면 true
+    int lastFlowVersion = -1; // [추가] 큰 화면에서 두 갈래 단계를 바꾸면 리모컨도 따라가기 위한 기억값
     static readonly string[] RouteKeywords = { "어덕션", "레그컬", "벤치프레스", "계단", "스텝밀", "스쿼트", "암컬", "풀업", "레그프레스", "체스트", "익스텐션", "랫풀" };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -130,6 +135,14 @@ public class GymRemoteController : MonoBehaviour
     {
         if (bridge == null) return;
         if (view == RemoteView.Intro || view == RemoteView.GxStudio || view == RemoteView.None) return;
+
+        // [추가] 큰 화면에서 강도·방법·맨몸 동작을 눌러도 아이패드가 같은 단계를 보이게 맞춘다
+        if (DoorSurvey.FlowVersion != lastFlowVersion)
+        {
+            lastFlowVersion = DoorSurvey.FlowVersion;
+            if (DoorSurvey.FlowStage != "" || IsTwoPathView(view) || (DoorSurvey.IsRouteHudOn && !routeActive)) SyncTwoPathView();
+            return;
+        }
 
         // 1) 운동 종료 후 유머 생활 도움 팝업이 뜨면 아이패드도 즉시 확인 버튼 화면으로 전환
         bool benefitOpen = WorkoutBenefitPopup.AnyOpen;
@@ -500,10 +513,26 @@ public class GymRemoteController : MonoBehaviour
                 DismissOnboardingIfNeeded();
                 ShowGymSurvey();
                 return;
-            case "pain_back":  StartRoute("허리를 숙이기 불편해요"); return;
-            case "pain_knee":  StartRoute("무릎을 굽히기 불편해요"); return;
-            case "pain_arm":   StartRoute("팔을 들어올리기 불편해요"); return;
-            case "pain_stand": StartRoute("오래 서 있기 힘들어요"); return;
+            // [수정] 불편 부위 → (강도) → 기구/맨몸 두 갈래. 두 갈래가 꺼져 있으면 예전처럼 바로 코스 시작
+            case "pain_back":  BeginPain("허리를 숙이기 불편해요"); return;
+            case "pain_knee":  BeginPain("무릎을 굽히기 불편해요"); return;
+            case "pain_arm":   BeginPain("팔을 들어올리기 불편해요"); return;
+            case "pain_stand": BeginPain("오래 서 있기 힘들어요"); return;
+            case "sev_mild":   DoorSurvey.RemoteSeverity(false); SyncTwoPathView(); return;
+            case "sev_severe": DoorSurvey.RemoteSeverity(true);  SyncTwoPathView(); return;
+            case "path_machine":
+                DoorSurvey.RemoteEquipment();
+                routeActive = DoorSurvey.HasRoute;
+                if (routeActive) ShowGymRoute(); else ShowGymParts();
+                lastFlowVersion = DoorSurvey.FlowVersion;
+                return;
+            case "path_body":  DoorSurvey.RemoteBodyweight(); SyncTwoPathView(); return;
+            case "flow_back":  DoorSurvey.RemoteBack(); lastFlowVersion = DoorSurvey.FlowVersion; ShowGymSurvey(); return;
+            case "doc_browse": DoorSurvey.RemoteDoctorBrowse(); lastFlowVersion = DoorSurvey.FlowVersion; ShowGymParts(); return;
+            case "home_coach": DoorSurvey.RemoteHomeCoach(); SyncTwoPathView(); return;
+            case "home_stop":  DoorSurvey.RemoteHomeStop();  SyncTwoPathView(); return;
+            case "home_next":  DoorSurvey.RemoteHomeNext();  SyncTwoPathView(); return;
+            case "home_end":   DoorSurvey.RemoteHomeEnd(); lastFlowVersion = DoorSurvey.FlowVersion; ShowGymParts(); return;
             case "pain_none":  ShowGymParts(); return; // 큰 화면과 같이 코스 없이 자유 탐색
             case "route_show":
                 CloseTabletIfOpen();
@@ -560,6 +589,83 @@ public class GymRemoteController : MonoBehaviour
         }
 
         ShowGymAtMachine();
+    }
+
+    // [추가] 두 갈래 흐름 시작 (DoorSurvey.TwoPath.cs). DoorSurvey가 없거나 두 갈래가 꺼져 있으면 예전 동작
+    void BeginPain(string pain)
+    {
+        if (!DoorSurvey.BeginTwoPathFor(pain)) { StartRoute(pain); return; }
+        SyncTwoPathView();
+    }
+
+    static bool IsTwoPathView(RemoteView v) =>
+        v == RemoteView.GymSeverity || v == RemoteView.GymPath || v == RemoteView.GymDoctor || v == RemoteView.GymHome;
+
+    // DoorSurvey.FlowStage에 맞는 화면을 아이패드에 띄운다
+    void SyncTwoPathView()
+    {
+        lastFlowVersion = DoorSurvey.FlowVersion;
+        switch (DoorSurvey.FlowStage)
+        {
+            case "severity":
+                view = RemoteView.GymSeverity;
+                bridge.PublishUi("gym_severity", "얼마나 불편하세요?", "지금 느낌에 가까운 쪽을 골라 주세요",
+                    new List<RemoteOption>
+                    {
+                        new RemoteOption("sev_mild",   "조금 불편해요"),
+                        new RemoteOption("sev_severe", "많이 아파요"),
+                        new RemoteOption("flow_back",  "← 다시 고르기"),
+                    });
+                return;
+            case "path":
+                view = RemoteView.GymPath;
+                bridge.PublishUi("gym_path", "방법이 두 가지 있어요", "기구는 화면 미리보기, 맨몸은 카메라가 같이 봐 드려요",
+                    new List<RemoteOption>
+                    {
+                        new RemoteOption("path_machine", "기구로 해 보기 (미리보기)"),
+                        new RemoteOption("path_body",    "맨몸으로 해 보기 (카메라)"),
+                        new RemoteOption("flow_back",    "← 다시 고르기"),
+                    });
+                return;
+            case "doctor":
+                view = RemoteView.GymDoctor;
+                bridge.PublishUi("gym_doctor", "병원 상담이 먼저예요", "많이 아프실 때는 의사 선생님께 먼저 여쭤 보세요",
+                    new List<RemoteOption>
+                    {
+                        new RemoteOption("doc_browse", "기구 구경만 하기"),
+                        new RemoteOption("flow_back",  "← 다시 고르기"),
+                    });
+                return;
+            case "home":
+            {
+                view = RemoteView.GymHome;
+                var opts = new List<RemoteOption>();
+                if (!DoorSurvey.HomeResting) // 쉬운 동작이 없어 쉬는 중이면 '다음 동작 / 그만하기'만
+                {
+                    opts.Add(new RemoteOption("home_coach", DoorSurvey.CurrentHomeHasCamera ? "카메라로 따라 하기" : "카메라 코칭 (준비 중)"));
+                    opts.Add(new RemoteOption("home_stop", "불편하면 멈추기"));
+                }
+                opts.Add(new RemoteOption("home_next", DoorSurvey.HomeNumber < DoorSurvey.HomeTotal ? "다음 동작 >" : "마치기"));
+                opts.Add(new RemoteOption("home_end", "그만하기"));
+                bridge.PublishUi("gym_home", DoorSurvey.CurrentHomeName,
+                    $"맨몸 운동 · {DoorSurvey.HomeNumber} / {DoorSurvey.HomeTotal} · {DoorSurvey.CurrentHomeCaution}", opts);
+                return;
+            }
+            case "home_done":
+                view = RemoteView.GymHome;
+                bridge.PublishUi("gym_home", "맨몸 운동 완료!", "오늘 동작을 모두 따라 하셨어요",
+                    new List<RemoteOption> { new RemoteOption("home_end", "처음으로") });
+                return;
+            default:
+                // 두 갈래가 끝났다: 기구 코스를 시작했으면 코스 화면, 아니면 부위 선택
+                if (DoorSurvey.HasRoute && DoorSurvey.ChosenPath == PainPathPlanner.Path.Equipment && DoorSurvey.IsRouteHudOn)
+                {
+                    routeActive = true;
+                    ShowGymRoute();
+                }
+                else if (IsTwoPathView(view)) ShowGymParts();
+                return;
+        }
     }
 
     void StartRoute(string pain)
