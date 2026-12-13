@@ -40,6 +40,7 @@ public class DoorSurvey : MonoBehaviour
 
     [Header("2D AI 아바타 코칭 & TTS 연결 (Unity 캔버스에서 디자인 수정 가능)")]
     [SerializeField] GameObject coachBar;         // [추가] 하단 2D 아바타 + 말풍선 묶음 (CoachBar)
+    [SerializeField] GameObject openCoachBtn;     // [추가] 말풍선을 닫았을 때 나오는 '대화창 보기' 버튼 (Btn_OpenCoach)
     [SerializeField] Text coachText;              // [추가] 아바타 말풍선 코칭 텍스트 (Txt_CoachSpeech)
     [SerializeField] TrainerVoice trainerVoice;   // [추가] Gemini TTS 음성 재생기 (GymUI의 TrainerVoice)
 
@@ -68,6 +69,22 @@ public class DoorSurvey : MonoBehaviour
         new VideoItem { title = "시니어 의자 스트레칭 (허리·전신 마무리)", tags = "허리, 전신, 스트레칭, GX룸, 시니어", url = "https://www.youtube.com/watch?v=Vm8-ix8r09U" }
     };
 
+    // [추가] 기구별 시범 영상 (Assets/StreamingAssets/RoutineVideos/*.mp4). 키는 ExerciseStation.MachineLabel과 같다. 기구당 1개. _a = 스튜디오, _b = 헬스장
+    static readonly Dictionary<string, string> MachineClips = new()
+    {
+        { "레그 익스텐션", "leg_extension_b" },
+        { "암컬 머신", "arm_curl_b" },
+        { "체스트프레스", "chest_press_a" },
+        { "힙 어덕션", "hip_adduction_a" },
+        { "랫풀다운", "lat_pulldown_a" },
+        { "라잉 레그컬", "lying_leg_curl_a" },
+        { "파워 레그프레스", "leg_press_a" },
+        { "V-스쿼트", "v_squat_a" },
+        { "벤치프레스", "bench_press_b" },
+        { "천국의 계단", "stair_climber_b" },
+        { "풀업바", "pullup_b" },
+    };
+
     // [추가] 인스펙터에서 검수된 유튜브 영상 여러 개를 관리하기 위한 구조체
     [System.Serializable]
     public class VideoItem
@@ -82,6 +99,7 @@ public class DoorSurvey : MonoBehaviour
     readonly List<string> routeSteps = new(); // [추가] 확정된 추천 코스 단계 목록
     int routeStepIndex; // [추가] 현재 진행 중인 추천 코스 단계 번호 (0부터)
     int coachTicket;    // [추가] 빠르게 단계를 넘길 때 이전 기구 AI 답변 무시용 티켓
+    bool coachPending;  // 코칭 답변을 기다리는 중인지 (기다리다 닫으면 다시 열 때 새로 요청)
     string lastCoachSpeech = ""; // [추가] '다시 듣기' 버튼용 마지막 코칭 대사
 
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -270,6 +288,7 @@ public class DoorSurvey : MonoBehaviour
         if (routeHud != null) routeHud.SetActive(false); // [추가] 자유 탐색 시 추천 코스 카드 숨김
         if (progressPanel != null) progressPanel.SetActive(false); // [추가] 자유 탐색 시 진행도 바 숨김
         if (coachBar != null) coachBar.SetActive(false); // [추가] 자유 탐색 시 코칭 바 숨김
+        if (openCoachBtn != null) openCoachBtn.SetActive(false);
         if (reopenSurveyBtn != null) reopenSurveyBtn.SetActive(true); // [추가] 5번(자유 운동)으로 바로 진입해도 왼쪽 위 '맞춤 코스 선택' 버튼 표시
         trainerVoice?.Stop();
         Debug.Log("[온보딩] 자유 탐색 모드로 시작!");
@@ -282,6 +301,8 @@ public class DoorSurvey : MonoBehaviour
     {
         if (routeSteps.Count == 0 || routeStepIndex >= routeSteps.Count) return;
         string step = routeSteps[routeStepIndex];
+
+        if (ExerciseStation.InUse) ExerciseStation.ActiveStation.StopFromRemote(); // 운동 중에 '이동'을 누르면 운동을 끝내고 옮긴다
 
         if (step.Contains("GX"))
         {
@@ -324,7 +345,7 @@ public class DoorSurvey : MonoBehaviour
         if (cc != null) cc.enabled = true;
     }
 
-    // [추가] 추천 단계 이름으로 씬 안의 해당 ExerciseStation을 찾아 기구 앞쪽(2.2m) 좌표와 바라볼 각도를 계산
+    // [추가] 추천 단계 이름으로 씬 안의 해당 ExerciseStation을 찾아 기구가 잘 보이는 좌표와 바라볼 각도를 계산
     bool TryFindMachineFront(string step, out Vector3 pos, out float yaw)
     {
         pos = Vector3.zero;
@@ -352,16 +373,7 @@ public class DoorSurvey : MonoBehaviour
                 || (matchedKey == "레그프레스" && goName.Contains("PowerLegPress"));
             if (!hit) continue;
 
-            Transform t = st.transform;
-            Vector3 fwd = new Vector3(t.forward.x, 0f, t.forward.z).normalized;
-            if (fwd.sqrMagnitude < 0.01f) fwd = Vector3.forward;
-            Vector3 right = Vector3.Cross(Vector3.up, fwd).normalized;
-
-            // [수정] 기구 등받이 뒤쪽이 아니라 정면·측면 3/4 시야에서 기구와 시범 동작이 잘 보이도록 위치 계산
-            bool flipFront = goName.Contains("HipAdduction") || goName.Contains("StairClimber") || goName.Contains("BenchPress");
-            Vector3 viewDir = flipFront ? (-fwd * 1.6f + right * 1.6f) : (fwd * 1.8f + right * 1.2f);
-            pos = t.position + viewDir;
-            yaw = Quaternion.LookRotation((t.position - pos).normalized, Vector3.up).eulerAngles.y;
+            st.GetViewpoint(out pos, out yaw);
             return true;
         }
         return false;
@@ -375,7 +387,7 @@ public class DoorSurvey : MonoBehaviour
         {
             routeStepIndex++;
             RefreshRouteHud();
-            if (!routeSteps[routeStepIndex].Contains("GX"))
+            if (!routeSteps[routeStepIndex].Contains("GX") && !ExerciseStation.InUse) // 운동 중에는 자리를 옮기지 않고 안내만 바꾼다
                 GoCurrentStep();
             CoachCurrentStep(); // [추가] 다음 기구 맞춤 AI 코칭 + TTS 재생
         }
@@ -396,7 +408,7 @@ public class DoorSurvey : MonoBehaviour
         if (routeSteps.Count == 0 || routeStepIndex <= 0) return; // 1단계일 땐 더 뒤로 안 감
         routeStepIndex--;
         RefreshRouteHud();
-        if (!routeSteps[routeStepIndex].Contains("GX"))
+        if (!routeSteps[routeStepIndex].Contains("GX") && !ExerciseStation.InUse)
             GoCurrentStep();
         CoachCurrentStep(); // [추가] 이전 기구 맞춤 AI 코칭 + TTS 재생
     }
@@ -408,6 +420,7 @@ public class DoorSurvey : MonoBehaviour
         if (progressPanel != null) progressPanel.SetActive(false); // [추가] 상단 진행도 바도 함께 닫기
         if (reopenSurveyBtn != null) reopenSurveyBtn.SetActive(true); // [추가] 코칭 종료 시 '맞춤 코스 선택' 버튼 복구
         CloseCoachBar();
+        if (openCoachBtn != null) openCoachBtn.SetActive(false);
     }
 
     // [추가] 2D 아바타 말풍선 '🔊 다시 듣기' 버튼 On Click()
@@ -424,6 +437,15 @@ public class DoorSurvey : MonoBehaviour
         coachTicket++;
         trainerVoice?.Stop();
         if (coachBar != null) coachBar.SetActive(false);
+        if (openCoachBtn != null) openCoachBtn.SetActive(true);
+    }
+
+    // [추가] '대화창 보기' 버튼 On Click() — 닫았던 말풍선을 마지막 코칭 그대로 다시 연다
+    public void OpenCoachBar()
+    {
+        if (coachPending) { CoachCurrentStep(); return; }
+        if (coachBar != null) coachBar.SetActive(true);
+        if (openCoachBtn != null) openCoachBtn.SetActive(false);
     }
 
     // [추가] 현재 기구 + 어르신 불편 부위에 맞춰 Gemini AI가 실시간 코칭 문장을 만들고 TTS로 읽어줌
@@ -443,7 +465,10 @@ public class DoorSurvey : MonoBehaviour
             coachBar.SetActive(true);
         }
 
+        if (openCoachBtn != null) openCoachBtn.SetActive(false);
+
         int myTicket = ++coachTicket;
+        coachPending = true;
         if (coachText != null)
             coachText.text = $"{ExerciseStation.FriendlyMachineName(step)} 코칭을 준비하고 있어요...";
 
@@ -472,6 +497,8 @@ public class DoorSurvey : MonoBehaviour
     void PlayCoachMessage(string speech)
     {
         lastCoachSpeech = speech;
+        coachPending = false;
+        if (openCoachBtn != null) openCoachBtn.SetActive(false);
         if (coachBar != null && !coachBar.activeSelf) coachBar.SetActive(true);
         if (coachText != null) coachText.text = speech;
         if (trainerVoice == null) trainerVoice = FindAnyObjectByType<TrainerVoice>();
@@ -531,10 +558,27 @@ public class DoorSurvey : MonoBehaviour
                 : $"{current} / {total} 단계 (100%) · 마지막 단계예요!";
     }
 
-    // [추가] '루틴 영상보기' 버튼 OnClick — 하이브리드 (방식 2 검수 풀 + 방식 1 Gemini 실시간 검색)
+    // [추가] 추천 코스 순서대로 기구 시범 영상을 "단계 문구<탭>주소" 줄로 만든다. GX룸처럼 영상이 없는 단계는 건너뛴다.
+    string BuildCoursePlaylist()
+    {
+        var lines = new List<string>();
+        for (int i = 0; i < routeSteps.Count; i++)
+            if (MachineClips.TryGetValue(ExerciseStation.MachineLabel(routeSteps[i]), out var clip))
+                lines.Add($"{i + 1}단계 · {ExerciseStation.StepLabelWithMachine(routeSteps[i])}\t{Application.streamingAssetsPath}/RoutineVideos/{clip}.mp4");
+        return string.Join("\n", lines);
+    }
+
+    // [수정] '루틴 영상보기' 버튼 OnClick — 추천 코스의 기구 시범 영상을 이어서 재생, 없으면 유튜브 하이브리드 (방식 2 검수 풀 + 방식 1 Gemini 실시간 검색)
     public void OpenRoutineVideo()
     {
         if (searchingVideo) return; // 검색 중 중복 클릭 방지
+
+        string playlist = BuildCoursePlaylist();
+        if (playlist.Length > 0)
+        {
+            LaunchVideoPopup(playlist, "맞춤 코스 시범 영상");
+            return;
+        }
 
         // 씬에 있는 GeminiClient 자동 연결 (인스펙터에 안 넣었어도 작동!)
         if (geminiClient == null)
@@ -646,7 +690,9 @@ public class DoorSurvey : MonoBehaviour
 #if UNITY_WEBGL && !UNITY_EDITOR
         OpenYouTubeModal(url, modalTitle);
 #else
-        Application.OpenURL(url);
+        // 에디터에는 팝업이 없어서 이어 재생 목록이면 첫 영상만 기본 플레이어로 연다
+        int tab = url.IndexOf('\t');
+        Application.OpenURL(tab < 0 ? url : new System.Uri(url.Substring(tab + 1).Split('\n')[0]).AbsoluteUri);
 #endif
     }
 

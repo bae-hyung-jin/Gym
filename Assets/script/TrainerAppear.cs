@@ -124,7 +124,12 @@ public class TrainerAppear : MonoBehaviour
         if (panel != null) panel.SetActive(true);
         // [수정] 씬 자막 토스트 사용 시 뱃지가 따로 있으므로 중복 접두어 제거 + 3초 뒤 자동 숨김
         if (label != null) label.text = subtitlePanel != null ? text : ("AI 트레이너: " + text);
-        if (subtitlePanel != null) autoHideTimer = toastDuration;
+        if (subtitlePanel != null)
+        {
+            autoHideTimer = toastDuration;
+            // 긴 문장은 카드가 아래로만 늘어나게 해서 위쪽 운동 제목 카드를 덮지 않는다 (카드 기준점이 위쪽)
+            ((RectTransform)subtitlePanel.transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Max(56f, label.preferredHeight + 24f));
+        }
         voice?.Say(text);
     }
 

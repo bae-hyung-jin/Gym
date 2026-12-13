@@ -2535,7 +2535,7 @@ MonoBehaviour:
   facing: {fileID: 211588951}
   trainer: {fileID: 2051067938}
   machineName: "\uC554\uCEEC \uBA38\uC2E0"
-  useRange: 2.6
+  useRange: 3.5
   exitDistance: 1.8
   pullSpeed: 1.4
   pose: {fileID: 920393829}
@@ -8158,7 +8158,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\uB2EB\uAE30 \u2715"
+  m_Text: "\uB2EB\uAE30 \xD7"
 --- !u!222 &515604486
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -9388,7 +9388,7 @@ MonoBehaviour:
   facing: {fileID: 559079724}
   trainer: {fileID: 2051067938}
   machineName: "\uB77C\uC789 \uB808\uADF8\uCEEC"
-  useRange: 2.8
+  useRange: 3.5
   exitDistance: 2
   pullSpeed: 1.4
   pose: {fileID: 920393829}
@@ -45287,7 +45287,7 @@ Transform:
   m_GameObject: {fileID: 1990006007}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
-  m_LocalPosition: {x: -7.2, y: 0.05, z: 0.4}
+  m_LocalPosition: {x: -7.2, y: 0.05, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -45371,6 +45371,7 @@ RectTransform:
   - {fileID: 1990009002}
   - {fileID: 1990006015}
   - {fileID: 1990007001}
+  - {fileID: 1990009102}
   - {fileID: 1990008001}
   m_Father: {fileID: 1990010010}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -47376,7 +47377,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
-    m_FontSize: 20
+    m_FontSize: 32
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -47387,7 +47388,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u2715"
+  m_Text: "\xD7"
 --- !u!1 &1990007034
 GameObject:
   m_ObjectHideFlags: 0
@@ -47540,6 +47541,218 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!1 &1990009101
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1990009102}
+  - component: {fileID: 1990009103}
+  - component: {fileID: 1990009104}
+  - component: {fileID: 1990009105}
+  m_Layer: 5
+  m_Name: Btn_OpenCoach
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &1990009102
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1990009101}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1990009107}
+  m_Father: {fileID: 1990006011}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 170, y: 70}
+  m_SizeDelta: {x: 260, y: 72}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &1990009103
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1990009101}
+  m_CullTransparentMesh: 1
+--- !u!114 &1990009104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1990009101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 0.78, b: 0.12, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 0340e014899d35c479f5819fcb4b7b82, type: 3}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 2.5
+--- !u!114 &1990009105
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1990009101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.94, g: 0.94, b: 0.94, a: 1}
+    m_PressedColor: {r: 0.8, g: 0.8, b: 0.8, a: 1}
+    m_SelectedColor: {r: 0.94, g: 0.94, b: 0.94, a: 1}
+    m_DisabledColor: {r: 0.78, g: 0.78, b: 0.78, a: 0.5}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 1990009104}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 2028071975}
+        m_TargetAssemblyTypeName: DoorSurvey, Assembly-CSharp
+        m_MethodName: OpenCoachBar
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!1 &1990009106
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1990009107}
+  - component: {fileID: 1990009108}
+  - component: {fileID: 1990009109}
+  m_Layer: 5
+  m_Name: Text (Legacy)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1990009107
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1990009106}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1990009102}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &1990009108
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1990009106}
+  m_CullTransparentMesh: 1
+--- !u!114 &1990009109
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1990009106}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.118, g: 0.161, b: 0.231, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8835d391fc6f18144b277cf3b43fbb85, type: 3}
+    m_FontSize: 28
+    m_FontStyle: 0
+    m_BestFit: 0
+    m_MinSize: 10
+    m_MaxSize: 50
+    m_Alignment: 4
+    m_AlignByGeometry: 0
+    m_RichText: 1
+    m_HorizontalOverflow: 0
+    m_VerticalOverflow: 0
+    m_LineSpacing: 1
+  m_Text: "\uB300\uD654\uCC3D \uBCF4\uAE30"
 --- !u!1 &1990007042
 GameObject:
   m_ObjectHideFlags: 0
@@ -48647,7 +48860,7 @@ MonoBehaviour:
   facing: {fileID: 1991001001}
   trainer: {fileID: 2051067938}
   machineName: "\uCCB4\uC2A4\uD2B8\uD504\uB808\uC2A4"
-  useRange: 2.6
+  useRange: 3.5
   exitDistance: 1.8
   pullSpeed: 1.4
   pose: {fileID: 920393829}
@@ -48700,7 +48913,7 @@ MonoBehaviour:
   facing: {fileID: 1991001002}
   trainer: {fileID: 2051067938}
   machineName: "\uCCB4\uC2A4\uD2B8\uD504\uB808\uC2A4"
-  useRange: 2.6
+  useRange: 3.5
   exitDistance: 1.8
   pullSpeed: 1.4
   pose: {fileID: 920393829}
@@ -48753,7 +48966,7 @@ MonoBehaviour:
   facing: {fileID: 1991001003}
   trainer: {fileID: 2051067938}
   machineName: "\uB7AB\uD480\uB2E4\uC6B4"
-  useRange: 2.8
+  useRange: 3.5
   exitDistance: 2
   pullSpeed: 1.4
   pose: {fileID: 920393829}
@@ -48806,7 +49019,7 @@ MonoBehaviour:
   facing: {fileID: 1991001004}
   trainer: {fileID: 2051067938}
   machineName: "\uB7AB\uD480\uB2E4\uC6B4"
-  useRange: 2.8
+  useRange: 3.5
   exitDistance: 2
   pullSpeed: 1.4
   pose: {fileID: 920393829}
@@ -48859,7 +49072,7 @@ MonoBehaviour:
   facing: {fileID: 1991001005}
   trainer: {fileID: 2051067938}
   machineName: "\uB808\uADF8\uC775\uC2A4\uD150\uC158"
-  useRange: 2.6
+  useRange: 3.5
   exitDistance: 1.8
   pullSpeed: 1.4
   pose: {fileID: 920393829}
@@ -48912,7 +49125,7 @@ MonoBehaviour:
   facing: {fileID: 1991001006}
   trainer: {fileID: 2051067938}
   machineName: "\uB808\uADF8\uC775\uC2A4\uD150\uC158"
-  useRange: 2.6
+  useRange: 3.5
   exitDistance: 1.8
   pullSpeed: 1.4
   pose: {fileID: 920393829}
@@ -55164,7 +55377,7 @@ MonoBehaviour:
   facing: {fileID: 1994001003}
   trainer: {fileID: 2051067938}
   machineName: "\uC554\uCEEC \uBA38\uC2E0"
-  useRange: 2.6
+  useRange: 3.5
   exitDistance: 1.8
   pullSpeed: 1.4
   pose: {fileID: 920393829}
@@ -55327,7 +55540,7 @@ MonoBehaviour:
   facing: {fileID: 1994002003}
   trainer: {fileID: 2051067938}
   machineName: "\uD480\uC5C5\uBC14"
-  useRange: 2.8
+  useRange: 3.5
   exitDistance: 2
   pullSpeed: 1.4
   pose: {fileID: 920393829}
@@ -55490,7 +55703,7 @@ MonoBehaviour:
   facing: {fileID: 1994003003}
   trainer: {fileID: 2051067938}
   machineName: "\uD30C\uC6CC \uB808\uADF8\uD504\uB808\uC2A4"
-  useRange: 3.3
+  useRange: 3.5
   exitDistance: 2.5
   pullSpeed: 1.4
   pose: {fileID: 920393829}
@@ -55653,7 +55866,7 @@ MonoBehaviour:
   facing: {fileID: 1994004003}
   trainer: {fileID: 2051067938}
   machineName: "\uD799 \uC5B4\uB355\uC158"
-  useRange: 2.8
+  useRange: 3.5
   exitDistance: 2
   pullSpeed: 1.4
   pose: {fileID: 920393829}
@@ -55816,7 +56029,7 @@ MonoBehaviour:
   facing: {fileID: 1994005003}
   trainer: {fileID: 2051067938}
   machineName: "\uB77C\uC789 \uB808\uADF8\uCEEC"
-  useRange: 2.8
+  useRange: 3.5
   exitDistance: 2
   pullSpeed: 1.4
   pose: {fileID: 920393829}
@@ -55979,7 +56192,7 @@ MonoBehaviour:
   facing: {fileID: 1994006003}
   trainer: {fileID: 2051067938}
   machineName: "\uD50C\uB808\uC774\uD2B8 \uB85C\uB514\uB4DC \uBCA4\uCE58\uD504\uB808\uC2A4"
-  useRange: 2.8
+  useRange: 3.5
   exitDistance: 2
   pullSpeed: 1.4
   pose: {fileID: 920393829}
@@ -56142,7 +56355,7 @@ MonoBehaviour:
   facing: {fileID: 1994007003}
   trainer: {fileID: 2051067938}
   machineName: "\uCC9C\uAD6D\uC758 \uACC4\uB2E8 (\uC2A4\uD15D\uBC00)"
-  useRange: 2.8
+  useRange: 3.5
   exitDistance: 2
   pullSpeed: 1.4
   pose: {fileID: 920393829}
@@ -56305,7 +56518,7 @@ MonoBehaviour:
   facing: {fileID: 1994008003}
   trainer: {fileID: 2051067938}
   machineName: "V-\uC2A4\uCFFC\uD2B8"
-  useRange: 2.8
+  useRange: 3.5
   exitDistance: 2
   pullSpeed: 1.4
   pose: {fileID: 920393829}
@@ -56364,7 +56577,7 @@ Transform:
   m_GameObject: {fileID: 1994009001}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -5.4, y: 0.05, z: 13.5}
+  m_LocalPosition: {x: -5.2, y: 0.05, z: 16.26}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -63904,7 +64117,7 @@ MonoBehaviour:
   facing: {fileID: 2001288988}
   trainer: {fileID: 2051067938}
   machineName: "\uD30C\uC6CC \uB808\uADF8\uD504\uB808\uC2A4"
-  useRange: 3.3
+  useRange: 3.5
   exitDistance: 2.5
   pullSpeed: 1.4
   pose: {fileID: 920393829}
@@ -64540,6 +64753,7 @@ MonoBehaviour:
   pointLatPulldown: {fileID: 1990006006}
   pointLegPress: {fileID: 1994009002}
   coachBar: {fileID: 1990007042}
+  openCoachBtn: {fileID: 1990009101}
   coachText: {fileID: 1990007038}
   trainerVoice: {fileID: 2051067941}
   progressPanel: {fileID: 1990008029}

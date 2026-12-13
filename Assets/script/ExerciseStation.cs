@@ -93,6 +93,12 @@ public class ExerciseStation : MonoBehaviour
     Camera cam, fpCam;
     Renderer[] headParts;
 
+    static readonly System.Collections.Generic.List<ExerciseStation> all = new(); // 씬에서 켜져 있는 기구들 (가장 가까운 기구 고르기용)
+    static int endedFrame = -1; // 운동을 끝낸 E 입력이 같은 프레임에 옆 기구를 바로 시작하지 않게 한다
+
+    void OnEnable() => all.Add(this);
+    void OnDisable() => all.Remove(this);
+
     static bool uiEventsWired; // [추가] 공유 Canvas 버튼 이벤트 중복 등록 방지
 
     struct MachineGuide
@@ -419,7 +425,8 @@ public class ExerciseStation : MonoBehaviour
 
         if (!active)
         {
-            var near = !PlayerFreeze.Frozen && !InUse && Flat(player.transform.position - seatPoint.position).magnitude < useRange;
+            var pos = player.transform.position;
+            var near = !PlayerFreeze.Frozen && !InUse && Time.frameCount != endedFrame && DistanceTo(pos) < useRange && IsClosestTo(pos);
             if (near)
             {
                 // [수정] 가까이 온 기구만 공용 PromptBanner + 기구 설명 카드를 함께 표시
@@ -638,6 +645,39 @@ public class ExerciseStation : MonoBehaviour
 
     static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
 
+    float DistanceTo(Vector3 p) => Flat(p - seatPoint.position).magnitude;
+
+    // 범위가 겹치는 기구가 여러 개여도 가장 가까운 하나만 안내한다
+    bool IsClosestTo(Vector3 p)
+    {
+        float d = DistanceTo(p);
+        foreach (var s in all)
+            if (s != this && s.seatPoint != null && s.DistanceTo(p) < d) return false;
+        return true;
+    }
+
+    // 코스·태블릿·리모컨이 플레이어를 세우는 자리. 기구와 시범 동작이 잘 보이고, 옆 기구보다 이 기구에 더 가까운 곳이다.
+    public void GetViewpoint(out Vector3 pos, out float viewYaw)
+    {
+        string n = gameObject.name;
+        Vector3 fwd = Flat(transform.forward).normalized;
+        if (fwd.sqrMagnitude < 0.01f) fwd = Vector3.forward;
+        Vector3 right = Vector3.Cross(Vector3.up, fwd).normalized;
+
+        Vector3 dir;
+        if (n.Contains("HipAdduction") || n.Contains("StairClimber") || n.Contains("BenchPress")) dir = -fwd * 1.6f + right * 1.6f; // 등받이 반대쪽
+        else if (n.Contains("LyingLegCurl")) dir = right * 2.1f; // 앞뒤가 다른 기구로 막혀 있어 옆에 선다
+        else if (n.Contains("LatPulldown")) dir = fwd * 1.5f - right * 1.6f; // 태블릿 거치대 반대쪽
+        else if (n.Contains("PullUp")) dir = fwd * 2.2f; // 옆은 태블릿 거치대라 정면에 선다
+        else dir = fwd * 1.8f + right * 1.2f;
+
+        pos = transform.position + dir;
+        viewYaw = Quaternion.LookRotation(Flat(-dir), Vector3.up).eulerAngles.y;
+    }
+
+    // "누워서 가슴 운동 운동"처럼 겹치지 않게, 이름이 '운동'으로 끝나지 않을 때만 붙인다
+    static string WithExercise(string name) => name.EndsWith("운동") ? name : name + " 운동";
+
     void Begin()
     {
         active = true; InUse = true; activeStation = this;
@@ -663,7 +703,9 @@ public class ExerciseStation : MonoBehaviour
 
         var faceT = facing != null ? facing : seatPoint;
         var f = Flat(faceT.forward).normalized;
-        exitPos = seatPoint.position + f * exitDistance; exitPos.y = player.transform.position.y; // [수정] 기구 콜라이더 밖 안전 거리로 하차
+        exitPos = seatPoint.position + f * exitDistance;
+        if (!IsClosestTo(exitPos)) GetViewpoint(out exitPos, out _); // 앞이 옆 기구 자리면(라잉 레그컬 등) 관찰 자리에 내린다
+        exitPos.y = player.transform.position.y; // [수정] 기구 콜라이더 밖 안전 거리로 하차
         player.enabled = false; cc.enabled = false;
         origPlayerScale = player.transform.localScale;
         baseRot = Quaternion.LookRotation(f, Vector3.up); yaw = -42f; pitch = 12f;
@@ -705,13 +747,13 @@ public class ExerciseStation : MonoBehaviour
         {
             var g = GetEffectiveGuide();
             trainer.StartCoaching(seatPoint, faceT, an);
-            trainer.SayCoaching($"{FriendlyMachineName(machineName)} 운동을 시작할게요! {g.part}에 좋아요. {g.howTo}");
+            trainer.SayCoaching($"{WithExercise(FriendlyMachineName(machineName))}을 시작할게요! {g.part}에 좋아요. {g.howTo}");
         }
     }
 
     void End()
     {
-        active = false; InUse = false; AutoDemoMode = false;
+        active = false; InUse = false; AutoDemoMode = false; endedFrame = Time.frameCount;
         if (activeStation == this) activeStation = null;
         holdBtn = false;
         if (exerciseHudRoot != null) exerciseHudRoot.SetActive(false);

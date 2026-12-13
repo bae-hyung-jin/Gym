@@ -127,3 +127,4 @@ Tools/coach-worker/.wrangler/
 # Large local Blender archives / backups (prevent GitHub 100MB push rejection)
 /_blender/Archive/
 *.blend1
+/build_web/
