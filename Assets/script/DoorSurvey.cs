@@ -329,7 +329,7 @@ public class DoorSurvey : MonoBehaviour
     {
         pos = Vector3.zero;
         yaw = 0f;
-        var stations = FindObjectsByType<ExerciseStation>(FindObjectsSortMode.None);
+        var stations = FindObjectsByType<ExerciseStation>();
         string[] keywords = { "어덕션", "레그컬", "벤치프레스", "계단", "스텝밀", "스쿼트", "암컬", "풀업", "레그프레스", "체스트", "익스텐션", "랫풀" };
         string matchedKey = null;
         foreach (var k in keywords)
@@ -413,7 +413,7 @@ public class DoorSurvey : MonoBehaviour
     // [추가] 2D 아바타 말풍선 '🔊 다시 듣기' 버튼 On Click()
     public void ReplayCoachVoice()
     {
-        if (trainerVoice == null) trainerVoice = FindFirstObjectByType<TrainerVoice>();
+        if (trainerVoice == null) trainerVoice = FindAnyObjectByType<TrainerVoice>();
         if (!string.IsNullOrEmpty(lastCoachSpeech))
             trainerVoice?.Say(lastCoachSpeech);
     }
@@ -432,8 +432,8 @@ public class DoorSurvey : MonoBehaviour
         if (routeSteps.Count == 0 || routeStepIndex >= routeSteps.Count) return;
         string step = routeSteps[routeStepIndex];
 
-        if (geminiClient == null) geminiClient = FindFirstObjectByType<GeminiClient>();
-        if (trainerVoice == null) trainerVoice = FindFirstObjectByType<TrainerVoice>();
+        if (geminiClient == null) geminiClient = FindAnyObjectByType<GeminiClient>();
+        if (trainerVoice == null) trainerVoice = FindAnyObjectByType<TrainerVoice>();
 
         trainerVoice?.Stop();
         if (coachBar != null)
@@ -474,7 +474,7 @@ public class DoorSurvey : MonoBehaviour
         lastCoachSpeech = speech;
         if (coachBar != null && !coachBar.activeSelf) coachBar.SetActive(true);
         if (coachText != null) coachText.text = speech;
-        if (trainerVoice == null) trainerVoice = FindFirstObjectByType<TrainerVoice>();
+        if (trainerVoice == null) trainerVoice = FindAnyObjectByType<TrainerVoice>();
         trainerVoice?.Say(speech);
     }
 
@@ -538,7 +538,7 @@ public class DoorSurvey : MonoBehaviour
 
         // 씬에 있는 GeminiClient 자동 연결 (인스펙터에 안 넣었어도 작동!)
         if (geminiClient == null)
-            geminiClient = FindFirstObjectByType<GeminiClient>();
+            geminiClient = FindAnyObjectByType<GeminiClient>();
 
         // 1) 실시간 구글 검색 옵션이 켜져 있으면 먼저 시도 (유료 API 키용), 실패 시 자동으로 2번 검수 풀로 폴백
         if (useLiveGoogleSearch && geminiClient != null)
