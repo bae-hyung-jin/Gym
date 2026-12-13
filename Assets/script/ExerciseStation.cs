@@ -209,6 +209,34 @@ public class ExerciseStation : MonoBehaviour
         return n;
     }
 
+    // [추가] 맞춤 코스 안내에서 쉬운 이름 옆에 함께 보여 줄 실제 기구 이름 (헬스장 기구 이름표와 같은 이름)
+    // 쉬운 이름만으로는 어떤 기구인지 몰라서, 기구 앞에서 이름표를 보고 찾을 수 있게 한다.
+    public static string MachineLabel(string raw)
+    {
+        string n = raw ?? "";
+        if (n.Contains("어덕션")) return "힙 어덕션";
+        if (n.Contains("레그컬")) return "라잉 레그컬";
+        if (n.Contains("벤치프레스")) return "벤치프레스";
+        if (n.Contains("계단") || n.Contains("스텝밀")) return "천국의 계단";
+        if (n.Contains("스쿼트")) return "V-스쿼트";
+        if (n.Contains("체스트")) return "체스트프레스";
+        if (n.Contains("랫풀")) return "랫풀다운";
+        if (n.Contains("익스텐션")) return "레그 익스텐션";
+        if (n.Contains("레그프레스")) return "파워 레그프레스";
+        if (n.Contains("암컬")) return "암컬 머신";
+        if (n.Contains("풀업") || n.Contains("턱걸이")) return "풀업바";
+        if (n.Contains("GX")) return "GX룸";
+        return "";
+    }
+
+    // [추가] 예: "허벅지 안쪽 운동 (힙 어덕션)" — 쉬운 이름 + 괄호 안 실제 기구 이름
+    public static string StepLabelWithMachine(string raw)
+    {
+        string easy = FriendlyMachineName(raw);
+        string machine = MachineLabel(raw);
+        return string.IsNullOrEmpty(machine) || machine == easy ? easy : $"{easy} ({machine})";
+    }
+
     // [수정] 인스펙터에 직접 적은 버튼 문구가 있으면 우선 사용, 비어 있으면 기구 이름으로 자동 선택
     string GetActionVerb()
     {

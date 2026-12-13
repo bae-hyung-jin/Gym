@@ -21,6 +21,10 @@ public class DoorSurvey : MonoBehaviour
     [SerializeField] Text resultTitleText;      // [추가] 결과 제목 텍스트
     [SerializeField] Text resultRouteText;      // [추가] 추천 기구 코스 텍스트
     [SerializeField] Text resultTipText;        // [추가] 안전 안내 한 줄 텍스트
+    [SerializeField] Vector2 routeBoxMinSize = new Vector2(760, 250); // [추가] 단계 상자(RouteBox) 최소 크기 (0,0이면 씬에서 정한 크기 그대로)
+    [SerializeField] int routeTextMinFontSize = 26; // [추가] 단계 글자가 넘칠 때 줄어드는 최소 크기 (어르신 가독성 하한)
+    int routeBaseFontSize = -1;     // [추가] 씬에서 정한 단계 글자 크기 (처음 한 번 기억)
+    float routeBaseLineSpacing = 1f; // [추가] 씬에서 정한 줄 간격 (처음 한 번 기억)
 
     [Header("추천 코스 안내 HUD & 이동 포인트 (Unity에서 위치·디자인 수정 가능)")]
     [SerializeField] GameObject routeHud;       // [추가] 왼쪽 위 추천 코스 미니 카드 (RouteCard)
@@ -794,8 +798,37 @@ public class DoorSurvey : MonoBehaviour
 
         var lines = new List<string>();
         for (int i = 0; i < steps.Count; i++)
-            lines.Add($"{i + 1}단계 · {ExerciseStation.FriendlyMachineName(steps[i])}");
+            lines.Add($"{i + 1}단계 · {ExerciseStation.StepLabelWithMachine(steps[i])}"); // [수정] 쉬운 이름 + (실제 기구 이름)
         route = string.Join("\n", lines);
+        FitRouteText(steps.Count); // [추가] 4단계 코스도 잘리지 않게 상자·글자 크기 맞춤
+    }
+
+    // [추가] 결과 카드의 단계 상자(RouteBox)와 글자(ResultRouteText)를 단계 수에 맞춘다.
+    // 기존 상자(500x180)는 3줄까지만 보여서 4단계 코스의 마지막 줄이 잘렸고, 기구 이름까지 붙이면 폭도 모자란다.
+    // 상자는 routeBoxMinSize보다 작을 때만 키우고(0,0이면 건드리지 않음), 글자는 상자 안에 들어가도록 자동으로 줄인다.
+    void FitRouteText(int lineCount)
+    {
+        if (resultRouteText == null) return;
+        var t = resultRouteText;
+        if (routeBaseFontSize < 0) { routeBaseFontSize = t.fontSize; routeBaseLineSpacing = t.lineSpacing; }
+
+        var box = t.rectTransform.parent as RectTransform;
+        if (box != null && routeBoxMinSize != Vector2.zero && box.anchorMin == box.anchorMax)
+        {
+            var s = box.sizeDelta;
+            box.sizeDelta = new Vector2(Mathf.Max(s.x, routeBoxMinSize.x), Mathf.Max(s.y, routeBoxMinSize.y));
+            // 글자 영역을 상자 안쪽(좌우 20, 위아래 10 여백)에 맞춘다 — 글자가 베이지 상자 밖으로 나가지 않게
+            var rt = t.rectTransform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = new Vector2(-40f, -20f);
+        }
+
+        t.lineSpacing = lineCount > 3 ? Mathf.Min(routeBaseLineSpacing, 1.15f) : routeBaseLineSpacing;
+        t.resizeTextForBestFit = true; // 넘칠 때만 줄어들고, 넉넉하면 원래 크기 그대로
+        t.resizeTextMaxSize = routeBaseFontSize;
+        t.resizeTextMinSize = Mathf.Min(routeTextMinFontSize, routeBaseFontSize);
     }
 
     void TurnOffButton(Button b)
