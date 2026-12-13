@@ -14,6 +14,12 @@
 
 `claude/survey-two-paths` 브랜치(PR #4)가 합쳐지면 불편 부위 설문 흐름 문서 `survey-two-paths.md`도 이 폴더에 들어와요.
 
+## 기능 설명
+
+| 문서 | 내용 |
+|---|---|
+| [remote-pairing.md](remote-pairing.md) | 리모컨 짝짓기: 화면마다 4자리 연결 번호, 서버 반영 순서와 확인할 것 |
+
 ## 저장소 관리
 
 | 문서 | 내용 |
