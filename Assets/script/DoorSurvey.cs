@@ -204,7 +204,7 @@ public partial class DoorSurvey : MonoBehaviour // [수정] 두 갈래 흐름은
             return;
         }
 
-        // [추가] 두 갈래 흐름: 불편 강도 → 기구(시뮬레이터 미리보기) / 맨몸(카메라 코칭) — DoorSurvey.TwoPath.cs
+        // [추가] 두 갈래 흐름: 병원 신호 → 통증 점수 → 기구(시뮬레이터 미리보기) / 맨몸(카메라 코칭) — DoorSurvey.TwoPath.cs
         if (twoPathFlow)
         {
             BeginTwoPath();
@@ -279,7 +279,7 @@ public partial class DoorSurvey : MonoBehaviour // [수정] 두 갈래 흐름은
     public void StartFreeExplore()
     {
         IsFreeMode = true;
-        ClosePopup(); // [추가] 두 갈래 흐름 팝업(강도·방법 선택·병원 안내)이 떠 있으면 닫기
+        ClosePopup(); // [추가] 두 갈래 흐름 팝업(병원 신호·통증 점수·방법 선택·병원 안내)이 떠 있으면 닫기
         if (homeRoot != null && homeRoot.activeSelf) EndHomeSession(); // [추가] 맨몸 동작 카드도 닫기
         if (FlowStage != "") SetStage("");
         if (routeHud != null) routeHud.SetActive(false); // [추가] 자유 탐색 시 추천 코스 카드 숨김
