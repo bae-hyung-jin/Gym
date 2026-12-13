@@ -35,6 +35,29 @@
 
     <section id="waiting" class="waiting" hidden>
       <p id="waiting-text" class="waiting-text">큰 화면을 보고 잠시만 기다려 주세요.</p>
+      <button id="rekey-btn" type="button" class="opt-btn small-btn" hidden>번호 다시 넣기</button>
+    </section>
+
+    <!-- 큰 화면 왼쪽 아래의 4자리 연결 번호를 넣는 화면 -->
+    <section id="pair" class="pair" hidden>
+      <div id="pair-digits" class="pair-digits" aria-label="넣은 번호">
+        <span class="pair-digit"></span><span class="pair-digit"></span><span class="pair-digit"></span><span class="pair-digit"></span>
+      </div>
+      <p id="pair-error" class="pair-error" hidden></p>
+      <div id="keypad" class="keypad" role="group" aria-label="숫자 버튼">
+        <button type="button" class="key" data-k="1">1</button>
+        <button type="button" class="key" data-k="2">2</button>
+        <button type="button" class="key" data-k="3">3</button>
+        <button type="button" class="key" data-k="4">4</button>
+        <button type="button" class="key" data-k="5">5</button>
+        <button type="button" class="key" data-k="6">6</button>
+        <button type="button" class="key" data-k="7">7</button>
+        <button type="button" class="key" data-k="8">8</button>
+        <button type="button" class="key" data-k="9">9</button>
+        <button type="button" class="key key-del" data-k="del">지우기</button>
+        <button type="button" class="key" data-k="0">0</button>
+        <button type="button" class="key key-ok" data-k="ok">연결</button>
+      </div>
     </section>
   </main>
 

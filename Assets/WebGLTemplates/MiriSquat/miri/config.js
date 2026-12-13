@@ -9,7 +9,8 @@ export const firebaseConfig = {
   appId: "1:176450002400:web:af42af766f24927dd95f85",
 };
 
-export const stationId = "station1";
+export const stationId = "station1"; // 근전도(ESP32)가 쓰는 고정 경로 이름. 리모컨은 화면마다 새로 만드는 4자리 번호를 쓴다
+export const remoteUrl = "https://seowon2003.duckdns.org/s202210674/remote/"; // 리모컨 페이지 주소. 큰 화면 QR이 이 주소?code=번호 로 연결된다
 export const coachUrl = "";        // Cloudflare Worker /coach 주소 (예: https://miri-coach-worker.xxx.workers.dev/coach)
 export const showPreview = true;   // 오른쪽 아래 웹캠 + 관절 점 미리보기
 
@@ -27,6 +28,7 @@ export const handFps = 15;         // 손 커서용 추론 속도. 라즈베리�
 window.MIRI_CONFIG = {
   firebaseConfig,
   stationId,
+  remoteUrl,
   coachUrl,
   showPreview,
   poseDelegate,
