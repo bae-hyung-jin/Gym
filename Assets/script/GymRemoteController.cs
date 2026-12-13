@@ -107,6 +107,7 @@ public class GymRemoteController : MonoBehaviour
         bridge = GetComponent<RemoteBridge>();
         if (bridge == null) yield break;
 
+        bridge.OptionChosen += StopVoiceOnScreenChange; // [추가] 화면을 바꾸기 전에 앞 화면 음성부터 끊는다 (먼저 등록해야 먼저 실행됨)
         bridge.OptionChosen += OnRemoteOption;
 
         // 씬 내 다른 컴포넌트(DoorSurvey, ExerciseStation 등) Start 완료 후 1프레임 뒤에 첫 UI 발행
@@ -123,7 +124,9 @@ public class GymRemoteController : MonoBehaviour
 
     void OnDestroy()
     {
-        if (bridge != null) bridge.OptionChosen -= OnRemoteOption;
+        if (bridge == null) return;
+        bridge.OptionChosen -= StopVoiceOnScreenChange;
+        bridge.OptionChosen -= OnRemoteOption;
     }
 
     void Update()
@@ -195,6 +198,15 @@ public class GymRemoteController : MonoBehaviour
                 ShowGymAtMachine();
             }
         }
+    }
+
+    // [추가] 아이패드 버튼으로 화면이 바뀌면 앞 화면에서 읽던 음성을 바로 끊는다.
+    // 새 화면의 안내 음성은 이 다음에 OnRemoteOption에서 다시 나온다.
+    // 운동 중 자동 시범 켜기/끄기와 카메라 돌리기는 같은 화면 안의 조작이라 음성을 끊지 않는다.
+    void StopVoiceOnScreenChange(string id)
+    {
+        if (id == "toggle_auto" || id == "rotate_cam") return;
+        VoiceGuide.StopAll();
     }
 
     // ───────── 아이패드 화면 발행 ─────────

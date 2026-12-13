@@ -15,12 +15,14 @@ public class SceneLoader : MonoBehaviour
 
     public void LoadScene(string sceneName)
     {
+        VoiceGuide.StopAll(); // [추가] 씬을 옮기기 전에 안내 음성을 끊는다
         SceneManager.LoadScene(sceneName);
     }
 
     public void LoadSceneAsync(string sceneName)
     {
         if (isLoading) return;
+        VoiceGuide.StopAll(); // [추가] 로딩 바가 도는 동안 앞 화면 음성이 이어지지 않게 끊는다
         StartCoroutine(LoadRoutine(sceneName));
     }
 

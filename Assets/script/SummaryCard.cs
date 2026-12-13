@@ -138,6 +138,7 @@ public class SummaryCard : MonoBehaviour
     public void GoToMain()
     {
         Close();
+        VoiceGuide.StopAll(); // [추가] 씬을 옮기기 전에 안내 음성을 끊는다
         SceneManager.LoadScene(0); // Build Settings 0번(Intro 씬)으로 안전하게 이동
     }
 
@@ -147,6 +148,7 @@ public class SummaryCard : MonoBehaviour
         Close();
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+        VoiceGuide.StopAll(); // [추가] 씬을 옮기기 전에 안내 음성을 끊는다
         SceneManager.LoadScene("SquatStation");
     }
 
