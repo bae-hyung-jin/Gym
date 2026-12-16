@@ -75,7 +75,7 @@ public class TrainerChat : MonoBehaviour
         panel.SetActive(show);
         openBtn.SetActive(!show); // 창이 열려 있는 동안은 열기 버튼을 숨긴다
         if (show) { PlayerFreeze.Push(); if (answer != null) answer.text = "질문을 누르거나 아래에 직접 써 보세요."; }
-        else { ticket++; waiting = false; PlayerFreeze.Pop(); } // 닫으면 기다리던 답은 버린다
+        else { ticket++; waiting = false; VoiceGuide.StopAll(); PlayerFreeze.Pop(); } // 닫으면(X) 읽던 답을 바로 끊고 기다리던 답은 버린다
     }
 
     // [수정] public 추가 → 질문 버튼 OnClick()에서 답변 문구를 인스펙터에 직접 입력 가능
@@ -98,11 +98,13 @@ public class TrainerChat : MonoBehaviour
         answer.text = "생각하는 중...";
         input.text = "";
         StartCoroutine(Watchdog(my));
+        int stopMark = MiriSquat.Speech.StopCount; // 답이 오기 전에 화면을 나가면 읽지 않는다
         // 설문은 참고만 한다. 손님이 지금 쓴 질문이 우선이고, 질문과 상관없으면 설문 내용은 말하지 않게 한다.
         client.Ask($"[참고: 입장할 때 손님이 불편하다고 고른 자세는 '{DoorSurvey.Summary}'. 아래 질문에서 말한 내용이 항상 우선이며, 질문과 직접 관련이 없으면 이 참고는 언급하지 말 것]\n질문: {text}", reply =>
         {
             if (my != ticket) return; // 이미 시간이 지나 포기했거나 닫은 질문의 답이다
             ticket++; waiting = false;
+            if (stopMark != MiriSquat.Speech.StopCount) return;
             if (reply.StartsWith("[오류]")) { answer.text = "지금은 답을 가져오지 못했어요. 위의 질문 버튼을 눌러 보세요."; return; }
             answer.text = reply + Disclaimer;
             voice?.Say(reply + " 현장 선생님이나 의사와 먼저 확인하세요.");

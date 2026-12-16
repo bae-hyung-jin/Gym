@@ -55,13 +55,8 @@ public class TrainerVoice : MonoBehaviour
     {
         if (string.IsNullOrEmpty(replyText)) return;
 
-        // 불필요한 라벨 및 오류 문구 필터링
-        replyText = replyText.Replace("AI 트레이너:", "").Trim();
-        if (replyText.Length == 0 || replyText.StartsWith("[오류]") || replyText.StartsWith("지금 AI")) return;
-
-        // () 또는 （） 괄호와 괄호 안의 단어 제거 (예: 바(Bar) -> 바, 덤벨(Dumbbell) -> 덤벨)
-        replyText = System.Text.RegularExpressions.Regex.Replace(replyText, @"[\(（][^)）]*[\)）]", "");
-        replyText = System.Text.RegularExpressions.Regex.Replace(replyText, @"\s+", " ").Trim();
+        if (replyText.StartsWith("[오류]") || replyText.StartsWith("지금 AI")) return;
+        replyText = Clean(replyText);
         if (replyText.Length == 0) return;
 
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -134,6 +129,15 @@ public class TrainerVoice : MonoBehaviour
                 Debug.Log($"[TrainerVoice] 직접 음성 재생 완료 (티켓 #{ticket})");
             }
         }
+    }
+
+    // 읽기 전에 다듬는 규칙. 화면 글자도 이걸 거치면 화면과 음성이 같은 문장이 된다.
+    public static string Clean(string text)
+    {
+        text = text.Replace("AI 트레이너:", "").Trim();
+        // () 또는 （） 괄호와 괄호 안의 단어 제거 (예: 바(Bar) -> 바, 덤벨(Dumbbell) -> 덤벨)
+        text = System.Text.RegularExpressions.Regex.Replace(text, @"[\(（][^)）]*[\)）]", "");
+        return System.Text.RegularExpressions.Regex.Replace(text, @"\s+", " ").Trim();
     }
 
     // 재생 중인 음성 정지 (외부에서 호출 시)

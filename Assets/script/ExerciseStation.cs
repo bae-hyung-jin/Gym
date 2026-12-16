@@ -708,13 +708,13 @@ public class ExerciseStation : MonoBehaviour
         machine.speed = 1f; machine.enabled = true;
         machine.Play(machineAnimState, 0, 0f);
 
+        VoiceGuide.StopAll(); // 운동을 끝내거나 중간에 나가면 읽던 코칭을 바로 끊고, 늦게 온 Gemini 답도 버린다
         if (trainer != null)
         {
             trainer.StopCoaching();
-            if (reps > 0)
-                trainer.SayCoaching(reps >= targetReps
-                    ? $"{reps}회 모두 하셨어요! 정말 잘하셨습니다. 이제 편하게 쉬세요. 불편한 곳이 있으면 현장 선생님과 먼저 이야기하세요."
-                    : $"{reps}회 하셨어요. 수고하셨습니다! 불편한 곳이 있으면 현장 선생님과 먼저 이야기하세요.");
+            // 끝까지 한 경우만 마무리 인사를 한다. 중간에 나가면 말없이 끝낸다.
+            if (reps >= targetReps)
+                trainer.SayCoaching($"{reps}회 모두 하셨어요! 정말 잘하셨습니다. 이제 편하게 쉬세요. 불편한 곳이 있으면 현장 선생님과 먼저 이야기하세요.");
         }
 
         if (reps > 0)

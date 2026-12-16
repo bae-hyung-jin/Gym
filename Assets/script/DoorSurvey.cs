@@ -455,14 +455,16 @@ public class DoorSurvey : MonoBehaviour
             $"[어르신 불편 부위: {Summary}]\n" +
             $"어르신이 추천 코스 중 '{step}' 앞으로 이동했다. " +
             "이 운동이 어디에 좋은지, 불편한 부위에 무리가 가지 않도록 어떤 자세로 천천히 하면 좋은지 " +
-            "따뜻하고 쉬운 한국어 두 문장으로 코칭해 줘. 영어·괄호·특수기호는 절대 쓰지 마.";
+            "따뜻하고 쉬운 한국어 두 문장으로 코칭해 줘. 한국어로만 쓰고, 영어나 다른 언어 단어·괄호·특수기호는 절대 쓰지 마.";
 
-        geminiClient.Ask(prompt, reply =>
+        int stopMark = MiriSquat.Speech.StopCount; // 답이 오기 전에 화면을 나가면(VoiceGuide.StopAll) 읽지 않는다
+        geminiClient.AskKorean(prompt, reply =>
         {
-            if (myTicket != coachTicket) return; // 이미 다른 단계로 넘어갔으면 무시
+            if (myTicket != coachTicket || stopMark != MiriSquat.Speech.StopCount) return; // 이미 다른 단계·화면으로 넘어갔으면 무시
             string speech = (string.IsNullOrEmpty(reply) || reply.StartsWith("[오류]"))
                 ? GetFallbackCoaching(step)
-                : reply.Trim();
+                : TrainerVoice.Clean(reply);
+            if (speech.Length == 0) speech = GetFallbackCoaching(step);
             PlayCoachMessage(speech);
         });
     }
