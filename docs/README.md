@@ -32,7 +32,7 @@
 | 12-17 | [merge-log-2026-12-17.md](merge-log-2026-12-17.md) | 머지 기록 | routine-videos-new·gym-parts-grip-button·태블릿 백업을 `main`으로 병합, 충돌 해결, 나머지 브랜치 삭제 |
 | 12-17 | [git-branch-guide.md](git-branch-guide.md) | 저장소 관리 | 브랜치(분기)를 왜 쓰는지, 만들기·합치기·지우기 명령과 Unity 주의할 점 |
 | 12-17 | [remote2.md](remote2.md) | 기능 설명 | 새 리모컨 remote2: 버튼 화면(휴대폰 1줄·아이패드 2줄), 맨 위 '메인으로'와 그 동작 흐름, 시험법 |
-| 12-17 | `server-remote2.md` | 작업 기록 | `server-remote2` 브랜치에만 있음. 서버 게임(974c250)에 짝짓기·remote2·'메인으로'를 붙인 브랜치와 바뀐 곳·이유 |
+| 12-17 | [server-remote2.md](server-remote2.md) | 작업 기록 | `server-remote2` 브랜치 설명: 서버 게임(974c250)에 짝짓기·remote2·'메인으로'를 붙인 브랜치와 바뀐 곳·이유, 빌드 결과 |
 
 그 밖에 `firebase/`에는 2026-12-16 이전 Firebase 규칙 백업이 있고, `images/`에는 문서에 쓰는 그림이 있어요.
 
