@@ -141,6 +141,7 @@ namespace MiriSquat
             StopRoutine();
             if (activation != null) activation.SetRecording(false);
             CurrentPhase = Phase.Off;
+            Speech.Stop(); // 나갈 때 하던 안내가 다음 화면까지 이어지지 않게
             if (panelGrip != null) panelGrip.SetActive(false);
         }
 
@@ -209,7 +210,7 @@ namespace MiriSquat
             titleText.SetText("주먹 꽉 쥐기");
             guideText.SetText("직원이 아래팔 안쪽(손목과 팔꿈치 사이)에\n근력센서를 붙여 드려요.");
             PublishAttach();
-            Speech.Say("주먹 꽉 쥐기를 해 볼게요. 직원이 아래팔에 센서를 붙여 드려요. 다 붙이면 다 붙였어요 버튼을 눌러 주세요.");
+            Say("주먹 꽉 쥐기를 해 볼게요. 직원이 아래팔에 센서를 붙여 드려요. 다 붙이면 다 붙였어요 버튼을 눌러 주세요.");
         }
 
         void EnterCalibrate()
@@ -234,7 +235,7 @@ namespace MiriSquat
             // 1) 손을 편히 편 상태의 기준값
             phaseText.SetText("손을 편하게 펴세요");
             guideText.SetText("손에 힘을 빼고 2초만 가만히 계세요.");
-            Speech.Say("손에 힘을 빼고 잠시 가만히 계세요.");
+            Say("손에 힘을 빼세요.");
             if (activation != null) activation.BeginRestCalibration();
             yield return new WaitForSeconds(restCalibSeconds);
             if (activation != null)
@@ -246,7 +247,7 @@ namespace MiriSquat
             // 2) 한 번 꽉 쥐어 내 최대 힘을 잡는다 (이 값이 100%)
             phaseText.SetText("한 번 꽉 쥐어 보세요!");
             guideText.SetText("편한 만큼 꽉 쥐어 보세요. 숨은 참지 말고 내쉬세요.");
-            Speech.Say("이번엔 주먹을 꽉 쥐어 보세요. 숨은 참지 말고 내쉬세요.");
+            Say("주먹을 꽉 쥐세요!");
             float t = maxCalibSeconds;
             while (t > 0f)
             {
@@ -258,8 +259,7 @@ namespace MiriSquat
 
             phaseText.SetText("좋아요! 손을 펴세요");
             countdownText.SetText("");
-            Speech.Say("좋아요. 손을 펴세요.");
-            yield return new WaitForSeconds(1.5f);
+            yield return new WaitForSeconds(Mathf.Max(1.5f, Say("좋아요. 손을 펴세요.")));
 
             routine = null;
             EnterCountdown();
@@ -279,15 +279,15 @@ namespace MiriSquat
             phaseText.SetText("곧 시작해요");
             feedbackText.SetText("");
             repText.SetText($"0 / {totalReps}회");
-            Speech.Say($"3초 동안 꽉 쥐고, 3초 동안 펴기를 {totalReps}번 해요. 소리 내어 세면서 해 보세요.");
-            yield return new WaitForSeconds(2.5f);
+            // 화면 넘김을 안내 음성 길이에 맞춘다 (음성이 '셋'에 잘리지 않게)
+            yield return new WaitForSeconds(Mathf.Max(2.5f, Say($"3초 쥐고 3초 펴기를 {Speech.KoreanCount(totalReps)} 번 해요.")));
 
             string[] words = { "셋", "둘", "하나" };
             for (int i = 0; i < 3; i++)
             {
                 countdownText.SetText((3 - i).ToString());
                 if (remoteBridge != null) remoteBridge.UpdateInfo(3 - i, -1);
-                Speech.Say(words[i]);
+                Say(words[i]);
                 yield return new WaitForSeconds(1f);
             }
             countdownText.SetText("");
@@ -319,7 +319,7 @@ namespace MiriSquat
             phaseText.SetText("꽉 쥐세요!");
             repText.SetText($"{repIndex} / {totalReps}회");
             feedbackText.SetText("");
-            Speech.Say("꽉!");
+            Say("꽉!");
         }
 
         void EnterRelease()
@@ -335,12 +335,12 @@ namespace MiriSquat
             {
                 SuccessCount++;
                 SetFeedback("hold", $"3초 유지 성공! ({holdTimer:0.0}초)", feedbackGoodTextColor);
-                Speech.Say($"좋아요! {Speech.KoreanCount(SuccessCount)}. 손을 펴세요.");
+                Say($"{Speech.KoreanCount(SuccessCount)}! 손을 펴세요.");
             }
             else
             {
                 SetFeedback("short", $"힘이 약했어요 ({holdTimer:0.0}초). 다음엔 조금 더 꽉!", feedbackTextColor);
-                Speech.Say("손을 펴세요. 다음엔 조금 더 꽉 쥐어 봐요.");
+                Say("펴세요. 다음엔 더 꽉!");
             }
             phaseText.SetText("손을 펴세요");
             if (remoteBridge != null) remoteBridge.UpdateInfo(Mathf.CeilToInt(releaseSeconds), SuccessCount);
@@ -372,7 +372,7 @@ namespace MiriSquat
             resultCommentText.SetText(comment);
 
             PublishResult();
-            Speech.Say($"수고하셨어요! {totalReps}번 중 {SuccessCount}번 3초를 버텼어요. {comment}");
+            Say($"수고하셨어요! {totalReps}번 중 {SuccessCount}번 3초를 버텼어요. {comment}");
         }
 
         void PublishAttach()
@@ -543,6 +543,21 @@ namespace MiriSquat
         {
             if (remoteBridge == null) remoteBridge = RemoteBridge.Instance;
             if (remoteBridge != null) remoteBridge.PublishUi(step, title, sub, options, remain, count);
+        }
+
+        // 안내를 말하고 대략 몇 초 걸리는지 돌려준다. Speech.Say는 앞 음성을 끊고 말하므로 쌓이지 않는다.
+        // 3초짜리 쥐기·펴기 단계는 문구를 짧게 두고, 앞 단계 안내는 이 길이만큼 화면을 기다린다.
+        static float Say(string text)
+        {
+            Speech.Say(text);
+            int syllables = 0, pauses = 0;
+            foreach (char c in text)
+            {
+                if ((c >= '\uAC00' && c <= '\uD7A3') || char.IsDigit(c)) syllables++;
+                else if (c == '.' || c == '!' || c == '?' || c == ',') pauses++;
+            }
+            // shortcut: 브라우저 음성(속도 0.9) 기준 초당 약 5음절 추정, 음성 끝 이벤트를 받게 되면 그걸로 바꾼다
+            return syllables / 5f + pauses * 0.25f + 0.3f;
         }
 
         void StopRoutine()
