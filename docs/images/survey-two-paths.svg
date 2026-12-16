@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1290" viewBox="0 0 1200 1290" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','WenQuanYi Zen Hei',sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#55606f"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="170.0" y="25.0" width="560" height="70" rx="14" fill="#eef2f8" stroke="#4a5a78" stroke-width="2"/>
+<text x="450" y="48.0" font-size="20" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">입장 설문: 불편 부위 고르기</text>
+<text x="450" y="72.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">1~4번 중 여러 개 고를 수 있어요</text>
+<rect x="865.0" y="25.0" width="290" height="70" rx="14" fill="#f1f1f1" stroke="#9a9a9a" stroke-width="2"/>
+<text x="1010" y="48.0" font-size="20" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">5번 &#x27;불편한 곳 없음&#x27;</text>
+<text x="1010" y="72.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">바로 자유 탐색</text>
+<path d="M730,60 H858" fill="none" stroke="#55606f" stroke-width="2.2" marker-end="url(#ah)"/>
+<rect x="772.0" y="26" width="46" height="28" rx="6" fill="#ffffff" stroke="#c8ced8"/>
+<text x="795" y="40" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="#333">5번</text>
+<rect x="170.0" y="150.0" width="560" height="100" rx="14" fill="#fff6d6" stroke="#c99a00" stroke-width="2"/>
+<text x="450" y="176.0" font-size="20" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">병원 신호 질문 3개 (하나씩, 예/아니요)</text>
+<text x="450" y="200.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">팔·다리 저림이나 힘 빠짐 · 넘어진 뒤 아픔</text>
+<text x="450" y="224.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">쉬어도, 밤에도 계속 아픔</text>
+<path d="M450,95 V143" fill="none" stroke="#55606f" stroke-width="2.2" marker-end="url(#ah)"/>
+<rect x="865.0" y="205.0" width="290" height="150" rx="14" fill="#fde8e6" stroke="#c0392b" stroke-width="2"/>
+<text x="1010" y="244.0" font-size="20" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">병원 상담 먼저 안내</text>
+<text x="1010" y="268.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">운동 추천 없이</text>
+<text x="1010" y="292.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">기구 구경만 하기 (자유 탐색)</text>
+<text x="1010" y="316.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">← 다시 고르기도 가능</text>
+<path d="M730,200 H800 V250 H858" fill="none" stroke="#55606f" stroke-width="2.2" marker-end="url(#ah)"/>
+<rect x="737.0" y="161" width="106" height="28" rx="6" fill="#ffffff" stroke="#c8ced8"/>
+<text x="790" y="175" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="#333">하나라도 예</text>
+<rect x="170.0" y="320.0" width="560" height="80" rx="14" fill="#fff6d6" stroke="#c99a00" stroke-width="2"/>
+<text x="450" y="348.0" font-size="20" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">통증 점수 0~10 (숫자 통증 척도)</text>
+<text x="450" y="372.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">0 안 아파요 · 10 참기 힘들어요</text>
+<path d="M450,250 V313" fill="none" stroke="#55606f" stroke-width="2.2" marker-end="url(#ah)"/>
+<rect x="477.0" y="268" width="106" height="28" rx="6" fill="#ffffff" stroke="#c8ced8"/>
+<text x="530" y="282" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="#333">모두 아니요</text>
+<path d="M730,360 H800 V310 H858" fill="none" stroke="#55606f" stroke-width="2.2" marker-end="url(#ah)"/>
+<rect x="744.5" y="371" width="91" height="28" rx="6" fill="#ffffff" stroke="#c8ced8"/>
+<text x="790" y="385" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="#333">7점 이상</text>
+<rect x="170.0" y="455.0" width="560" height="110" rx="14" fill="#eef2f8" stroke="#4a5a78" stroke-width="2"/>
+<text x="450" y="474.0" font-size="20" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">두 갈래 고르기</text>
+<text x="450" y="498.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">0~3점: 그대로</text>
+<text x="450" y="522.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">4~6점: 맨몸은 앉은 쉬운 동작만</text>
+<text x="450" y="546.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">기구는 구경만 권해요</text>
+<path d="M450,400 V455" fill="none" stroke="#55606f" stroke-width="2.2" marker-end="url(#ah)"/>
+<rect x="472.0" y="414" width="76" height="28" rx="6" fill="#ffffff" stroke="#c8ced8"/>
+<text x="510" y="428" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="#333">0~6점</text>
+<rect x="40.0" y="622.0" width="380" height="96" rx="14" fill="#e6f0fb" stroke="#2f6db5" stroke-width="2"/>
+<text x="230" y="646.0" font-size="20" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">기구로 해 보기</text>
+<text x="230" y="670.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">추천 기구 코스 카드</text>
+<text x="230" y="694.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">+ &#x27;시뮬레이터 미리보기예요&#x27; 안내</text>
+<path d="M330,565 L262,615" fill="none" stroke="#55606f" stroke-width="2.2" marker-end="url(#ah)"/>
+<rect x="40.0" y="770.0" width="380" height="80" rx="14" fill="#e6f0fb" stroke="#2f6db5" stroke-width="2"/>
+<text x="230" y="798.0" font-size="20" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">추천 코스 시작</text>
+<text x="230" y="822.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">화면 위 안내 띠 (8초 뒤 사라짐)</text>
+<path d="M230,718 V763" fill="none" stroke="#55606f" stroke-width="2.2" marker-end="url(#ah)"/>
+<rect x="490.0" y="622.0" width="460" height="96" rx="14" fill="#e8f6ec" stroke="#2e8b57" stroke-width="2"/>
+<text x="720" y="646.0" font-size="20" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">맨몸으로 해 보기</text>
+<text x="720" y="670.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">같은 코스를 집 시범 동작으로 바꿈</text>
+<text x="720" y="694.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">동작 카드: 시범 영상 + 설명 + 주의</text>
+<path d="M570,565 L668,615" fill="none" stroke="#55606f" stroke-width="2.2" marker-end="url(#ah)"/>
+<rect x="490.0" y="765.0" width="460" height="70" rx="14" fill="#e8f6ec" stroke="#2e8b57" stroke-width="2"/>
+<text x="720" y="788.0" font-size="20" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">카메라로 따라 하기</text>
+<text x="720" y="812.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">지금은 의자 앉았다 일어나기만 연결</text>
+<path d="M720,718 V758" fill="none" stroke="#55606f" stroke-width="2.2" marker-end="url(#ah)"/>
+<rect x="490.0" y="895.0" width="460" height="90" rx="14" fill="#fff6d6" stroke="#c99a00" stroke-width="2"/>
+<text x="720" y="916.0" font-size="20" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">&#x27;다 했어요&#x27; 또는 &#x27;불편하면 멈추기&#x27;</text>
+<text x="720" y="940.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">→ &#x27;아까보다 더 아파요?&#x27; 0~10</text>
+<text x="720" y="964.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">처음 점수와 비교</text>
+<path d="M720,835 V888" fill="none" stroke="#55606f" stroke-width="2.2" marker-end="url(#ah)"/>
+<rect x="385.0" y="1055.0" width="270" height="110" rx="14" fill="#fff0dc" stroke="#d9822b" stroke-width="2"/>
+<text x="520" y="1074.0" font-size="20" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">처음보다 +2점 이상</text>
+<text x="520" y="1098.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">(멈추기는 점수와 상관없이)</text>
+<text x="520" y="1122.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">→ 더 쉬운 동작으로</text>
+<text x="520" y="1146.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">없으면 그 동작은 쉼</text>
+<rect x="675.0" y="1055.0" width="250" height="110" rx="14" fill="#fde8e6" stroke="#c0392b" stroke-width="2"/>
+<text x="800" y="1074.0" font-size="20" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">7점 이상</text>
+<text x="800" y="1098.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">→ 오늘 운동은 여기까지</text>
+<text x="800" y="1122.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">병원 상담 권함</text>
+<text x="800" y="1146.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">기구 구경하기</text>
+<rect x="945.0" y="1055.0" width="230" height="110" rx="14" fill="#e8f6ec" stroke="#2e8b57" stroke-width="2"/>
+<text x="1060" y="1086.0" font-size="20" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">그 밖</text>
+<text x="1060" y="1110.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">→ 다음 동작</text>
+<text x="1060" y="1134.0" font-size="17" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1f2633">다 끝나면 완료!</text>
+<path d="M640,985 L560,1048" fill="none" stroke="#55606f" stroke-width="2.2" marker-end="url(#ah)"/>
+<path d="M740,985 L790,1048" fill="none" stroke="#55606f" stroke-width="2.2" marker-end="url(#ah)"/>
+<path d="M860,985 L1030,1048" fill="none" stroke="#55606f" stroke-width="2.2" marker-end="url(#ah)"/>
+<path d="M460,1055 V650 H486" fill="none" stroke="#55606f" stroke-width="2.2" stroke-dasharray="7 6" marker-end="url(#ah)"/>
+<path d="M1100,1055 V650 H954" fill="none" stroke="#55606f" stroke-width="2.2" stroke-dasharray="7 6" marker-end="url(#ah)"/>
+<text x="40" y="1210" font-size="16" fill="#444">※ 점수와 질문은 진단이 아니에요. 해당 화면에는 늘 "진단이 아니에요"를 같이 보여 줘요.</text>
+<text x="40" y="1236" font-size="16" fill="#444">※ 경계값(3점, 6점, +2점)은 DoorSurvey 인스펙터에서 바꿀 수 있어요. 아이패드 리모컨도 같은 단계를 보여 줘요 (점수는 묶음 → 숫자).</text>
+<text x="40" y="1262" font-size="16" fill="#444">※ 미디어파이프는 통증을 재지 않아요. 동작 범위가 갑자기 줄면 "괜찮으세요?"를 띄울 자리만 있어요 (아직 연결 안 함).</text>
+</svg>
