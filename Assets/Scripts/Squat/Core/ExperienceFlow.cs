@@ -889,6 +889,9 @@ namespace MiriSquat
 
         void SetStep(Step step)
         {
+            // [추가] 다른 화면으로 넘어가면 앞 화면에서 읽던 음성을 바로 끊는다 (새 화면 안내는 SetStep 다음에 나온다).
+            // 측정 시작(Test)은 바로 앞의 "시작하세요!", "다시 이어서 시작할게요."를 살리려고 끊지 않는다.
+            if (step != CurrentStep && step != Step.Test) Speech.Stop();
             CurrentStep = step;
 
             bool hasSplitProfilePanels = panelAge != null || panelSex != null || panelDiscomfort != null;

@@ -17,10 +17,32 @@ public class TrainerVoice : MonoBehaviour
 
     int currentTicket = 0; // 최신 요청만 판별하기 위한 티켓 번호
 
+    // [추가] 화면 전환 때 모든 트레이너 음성을 한 번에 끊기 위한 목록 (VoiceGuide.StopAll)
+    static readonly System.Collections.Generic.List<TrainerVoice> instances = new();
+
+    public static void StopAllInstances()
+    {
+        for (int i = instances.Count - 1; i >= 0; i--)
+            if (instances[i] != null) instances[i].Stop();
+    }
+
     void Awake()
     {
         EnsureAudioSource();
         if (client == null) client = FindFirstObjectByType<GeminiClient>();
+    }
+
+    void OnEnable()
+    {
+        if (!instances.Contains(this)) instances.Add(this);
+    }
+
+    // [추가] 꺼지거나 씬이 바뀌어 사라질 때, 받는 중이던 Gemini 음성이 늦게 도착해도 재생하지 않게 한다
+    void OnDisable()
+    {
+        instances.Remove(this);
+        currentTicket++;
+        if (audioSource != null) audioSource.Stop();
     }
 
     void EnsureAudioSource()

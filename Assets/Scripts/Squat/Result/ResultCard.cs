@@ -117,10 +117,11 @@ namespace MiriSquat
 
             if (coachClient != null)
             {
+                int stopCountAtRequest = Speech.StopCount; // [추가] 답이 오기 전에 화면이 바뀌면 읽지 않는다
                 coachClient.RequestCoaching(req, (coachText) =>
                 {
                     card4CoachText.SetText(coachText);
-                    Speech.Say(coachText);
+                    if (Speech.StopCount == stopCountAtRequest) Speech.Say(coachText);
                 });
             }
             else

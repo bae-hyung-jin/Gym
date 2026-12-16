@@ -25,8 +25,12 @@ namespace MiriSquat
 #endif
         }
 
+        // [추가] Stop이 불릴 때마다 1씩 오른다. 늦게 오는 답(코치 한마디 등)이 그 사이 화면이 바뀌었는지 확인할 때 쓴다.
+        public static int StopCount { get; private set; }
+
         public static void Stop()
         {
+            StopCount++;
 #if UNITY_WEBGL && !UNITY_EDITOR
             MiriStopSpeak();
 #endif
