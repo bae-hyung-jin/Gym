@@ -67,6 +67,6 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "AI-Gym.slnx",
+    "dotnet.defaultSolution": "AI-Gym-server.slnx",
     "dotnet.enableWorkspaceBasedDevelopment": false
 }
