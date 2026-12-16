@@ -263,3 +263,14 @@
   - `Tools/remote2`
     - `remote2.css` `.sub`에 `white-space: pre-line`을 더했다. 루틴을 줄마다 보이게 하려는 것이다.
     - `remote2.js`의 `?demo=result`, `?demo=video`를 새 버튼에 맞췄다.
+
+## 서버 배포: 영상 창 통일 (2026-12-17 05:57 KST)
+
+- 올린 빌드: `464c7fa`(컴파일 오류 0개, 98.5 MB)
+- 백업: `~/backups/2026-12-17_0557_before-video-unify/`. `diff -rq`로 같은지 확인했다.
+- 키 검사: 키가 든 것은 Firebase `apiKey`뿐이었고, Gemini 키는 없었다. `remoteUrl`은 `/s202210674/remote/`이다.
+- 올린 것: `build_web` → `~/public/seowon`, `Tools/remote2` 파일 3개 → `~/public/remote`
+- 확인
+  - md5: 모두 로컬과 같았다.
+  - curl: `/seowon/`, `chest.mp4`, `/remote/`, `remote2.js`, `remote2.css`는 200, `/remote2/`는 404
+- 확인하지 못한 것: 이번 빌드는 브라우저로 열어 보지 않았다.
