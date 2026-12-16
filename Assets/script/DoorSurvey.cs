@@ -241,12 +241,13 @@ public class DoorSurvey : MonoBehaviour
         IsFreeMode = onlyFree;
         Summary = onlyFree ? "없음" : string.Join(", ", picked);
         Debug.Log("[설문] 불편한 자세: " + Summary);
+        SurveyChanged?.Invoke();
     }
 
     // [추가] '분석받기' 버튼 OnClick에 연결 — 5번(자유)이면 바로 시작, 1~4번이면 0초 맞춤 코스 카드 표시
     public void OnClickAnalyze()
     {
-        if (activeButtons.Count == 0) { ShowPickWarning(true); return; } // 하나는 꼭 골라야 넘어간다 ('불편한 곳 없음'도 선택)
+        if (activeButtons.Count == 0) { ShowPickWarning(true); SurveyChanged?.Invoke(); return; } // 하나는 꼭 골라야 넘어간다 ('불편한 곳 없음'도 선택)
 
         bool onlyFree = picked.Count == 1 && (picked[0].Contains("없음") || picked[0].Contains("자유"));
         IsFreeMode = onlyFree;
@@ -255,6 +256,7 @@ public class DoorSurvey : MonoBehaviour
         if (onlyFree || resultPopup == null)
         {
             StartFreeExplore();
+            SurveyChanged?.Invoke();
             return;
         }
 
@@ -267,12 +269,14 @@ public class DoorSurvey : MonoBehaviour
 
         if (surveyPopup != null) surveyPopup.SetActive(false);
         resultPopup.SetActive(true);
+        SurveyChanged?.Invoke();
     }
 
     string hintDefault; Color hintColor; int hintSize; // 씬에서 정한 안내 줄 모양 (되돌리기용)
 
     void ShowPickWarning(bool on)
     {
+        PickWarningOn = on;
         if (surveyHintText == null) return;
         if (hintDefault == null) { hintDefault = surveyHintText.text; hintColor = surveyHintText.color; hintSize = surveyHintText.fontSize; }
         surveyHintText.text = on ? "불편한 곳을 하나 골라 주세요" : hintDefault;
@@ -326,28 +330,49 @@ public class DoorSurvey : MonoBehaviour
         return true;
     }
 
-    // 리모컨에서 불편 부위 하나를 고르면 큰 화면 '분석받기'처럼 추천 코스 결과 창을 띄운다.
-    // 결과 창이 없으면 false (부르는 쪽이 바로 코스를 시작한다).
-    public static bool ShowResultFromRemote(string pain, out string title)
+    // ── 리모컨 설문: 큰 화면 설문 창의 버튼을 그대로 눌러 같은 규칙(여러 개 선택, '불편한 곳 없음' 단독)을 쓴다 ──
+    public static event System.Action SurveyChanged; // 부위 토글·분석받기 뒤 (큰 화면 마우스, 리모컨 둘 다)
+    readonly List<Button> surveyButtons = new();
+
+    // 설문 창에서 OnClick이 ToggleOptionButton인 버튼들 (씬 순서)
+    List<Button> SurveyButtons()
     {
-        title = "";
-        if (instance == null || instance.resultPopup == null) return false;
-        var s = instance;
-        foreach (var b in s.activeButtons) s.TurnOffButton(b); // 큰 화면에서 눌러 둔 선택은 지운다
-        s.activeButtons.Clear();
-        s.picked.Clear();
-        s.picked.Add(pain);
-        IsFreeMode = false;
-        Summary = pain;
-        s.BuildRoute(out title, out string route, out string tip);
-        s.lastRouteText = route;
-        if (s.resultTitleText != null) s.resultTitleText.text = title;
-        if (s.resultRouteText != null) s.resultRouteText.text = route;
-        if (s.resultTipText != null) s.resultTipText.text = tip;
-        if (s.onboardCanvas != null) s.onboardCanvas.SetActive(true);
-        s.ShowOnly(s.resultPopup);
-        return true;
+        if (surveyButtons.Count == 0 && surveyPopup != null)
+            foreach (var b in surveyPopup.GetComponentsInChildren<Button>(true))
+                if (b.onClick.GetPersistentEventCount() > 0 && b.onClick.GetPersistentMethodName(0) == nameof(ToggleOptionButton))
+                    surveyButtons.Add(b);
+        return surveyButtons;
     }
+
+    static string RawLabel(Button b)
+    {
+        var l = b.GetComponentInChildren<Text>();
+        string t = l != null ? l.text : "";
+        return t.StartsWith("✓ ") ? t.Substring(2) : t;
+    }
+
+    // (버튼 문구, 켜짐) 목록
+    public static List<(string label, bool on)> SurveyOptions()
+    {
+        var list = new List<(string, bool)>();
+        if (instance == null) return list;
+        foreach (var b in instance.SurveyButtons()) { string raw = RawLabel(b); list.Add((raw, instance.picked.Contains(raw))); }
+        return list;
+    }
+
+    public static void ToggleSurveyFromRemote(int index)
+    {
+        if (instance == null) return;
+        var btns = instance.SurveyButtons();
+        if (index >= 0 && index < btns.Count) instance.ToggleOptionButton(btns[index]);
+    }
+
+    public static void AnalyzeFromRemote() { if (instance != null) instance.OnClickAnalyze(); }
+
+    public static bool SurveyShown => instance != null && instance.surveyPopup != null && instance.surveyPopup.activeInHierarchy;
+    public static bool ResultShown => instance != null && instance.resultPopup != null && instance.resultPopup.activeInHierarchy;
+    public static bool PickWarningOn { get; private set; }
+    public static string ResultTitle => instance != null && instance.resultTitleText != null ? instance.resultTitleText.text : "";
 
     // 결과 창의 '추천 코스로 시작하기'를 리모컨에서 누른 것과 같다
     public static bool StartRouteFromRemote()

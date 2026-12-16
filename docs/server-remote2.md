@@ -292,3 +292,24 @@
   - 큰 화면에서 넘기거나 닫아도 리모컨이 따라간다.
   - 큰 화면 코스 카드에 영상 버튼이 없어서 `gym_route`의 영상 버튼을 뺐다.
 - 빌드: 컴파일 오류 0개, 98.4 MB
+
+## 리모컨 불편 부위 여러 개 선택 + 분석받기 (2026-12-17)
+
+- **증상:** 큰 화면 설문은 여러 개를 고를 수 있는데, 리모컨은 하나를 누르면 바로 결과로 갔다(`pain_back` 등 → `ShowResultFromRemote`).
+- **고친 것:** 리모컨이 큰 화면 설문 버튼을 그대로 누른다. 그래서 규칙이 같다(여러 개 선택, '불편한 곳 없음' 단독, 아무것도 안 고르면 안내).
+- `DoorSurvey.cs`
+  - `SurveyOptions()`: 설문 창에서 OnClick이 `ToggleOptionButton`인 버튼의 문구와 켜짐 상태를 준다.
+  - `ToggleSurveyFromRemote(i)`, `AnalyzeFromRemote()`: 큰 화면 버튼과 같은 함수(`ToggleOptionButton`, `OnClickAnalyze`)를 부른다.
+  - `SurveyChanged` 이벤트: 토글할 때와 분석받기의 결과·자유 탐색·안내 분기마다 알린다. 큰 화면 마우스로 눌러도 알린다.
+  - `SurveyShown`, `ResultShown`, `PickWarningOn`, `ResultTitle`을 더했다.
+  - `ShowResultFromRemote`(하나만 골라 바로 결과)를 지웠다.
+- `GymRemoteController.cs`
+  - `gym_survey`
+    - 버튼: `pain_0`~`pain_4`(큰 화면 문구, 켜지면 `✓ `), '분석받기'(`analyze`), '← 뒤로'
+    - 부제: 평소에는 '여러 개 골라도 돼요 · 다 고르면 분석받기', 아무것도 안 고르고 분석받기를 누르면 '불편한 곳을 하나 골라 주세요'
+  - `OnSurveyChanged`가 큰 화면 상태를 보고 리모컨 화면을 고른다.
+    - 결과 창이 떠 있으면 `gym_result`
+    - 설문 창이 떠 있으면 `gym_survey`
+    - 둘 다 아니면(자유 탐색) 부위 화면
+  - 옛 `pain_back`~`pain_none` 처리, `ShowRouteResult`, `StartRoute`를 지웠다.
+- `Tools/remote2/remote2.js`: `?demo=survey`를 새 버튼으로 바꿨다. `analyze`는 노란색으로 보이게 했다.

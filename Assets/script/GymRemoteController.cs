@@ -114,6 +114,7 @@ public class GymRemoteController : MonoBehaviour
 
         bridge.OptionChosen += StopVoiceOnScreenChange; // [추가] 화면을 바꾸기 전에 앞 화면 음성부터 끊는다 (먼저 등록해야 먼저 실행됨)
         bridge.OptionChosen += OnRemoteOption;
+        DoorSurvey.SurveyChanged += OnSurveyChanged;
 
         // 씬 내 다른 컴포넌트(DoorSurvey, ExerciseStation 등) Start 완료 후 1프레임 뒤에 첫 UI 발행
         yield return null;
@@ -132,6 +133,7 @@ public class GymRemoteController : MonoBehaviour
         if (bridge == null) return;
         bridge.OptionChosen -= StopVoiceOnScreenChange;
         bridge.OptionChosen -= OnRemoteOption;
+        DoorSurvey.SurveyChanged -= OnSurveyChanged;
     }
 
     void Update()
@@ -325,22 +327,29 @@ public class GymRemoteController : MonoBehaviour
         else ShowGymParts();
     }
 
+    // 큰 화면 설문 창과 같은 버튼·문구·선택(✓). 여러 개 고른 뒤 '분석받기'
     void ShowGymSurvey()
     {
         view = RemoteView.GymSurvey;
+        var opts = new List<RemoteOption>();
+        var items = DoorSurvey.SurveyOptions();
+        for (int i = 0; i < items.Count; i++)
+            opts.Add(new RemoteOption($"pain_{i}", (items[i].on ? "✓ " : "") + items[i].label));
+        opts.Add(new RemoteOption("analyze", "분석받기"));
+        opts.Add(new RemoteOption("back_parts", "← 뒤로"));
         bridge.PublishUi(
             "gym_survey",
             "오늘 불편한 부위가 있으신가요?",
-            "2 / 2 · 몸 상태 체크",
-            new List<RemoteOption>
-            {
-                new RemoteOption("pain_back",  "허리 (숙이기 불편해요)"),
-                new RemoteOption("pain_knee",  "무릎 (굽히기 불편해요)"),
-                new RemoteOption("pain_arm",   "어깨·팔 (팔을 들기 불편해요)"),
-                new RemoteOption("pain_stand", "하체·체력 (오래 서 있기 힘들어요)"),
-                new RemoteOption("pain_none",  "불편한 곳 없음 (자유 탐색)"),
-                new RemoteOption("back_parts", "← 뒤로"),
-            });
+            DoorSurvey.PickWarningOn ? "불편한 곳을 하나 골라 주세요" : "여러 개 골라도 돼요 · 다 고르면 '분석받기'",
+            opts);
+    }
+
+    // 큰 화면(마우스)이나 리모컨에서 부위를 켜고 끄거나 '분석받기'를 누르면 리모컨을 큰 화면 상태에 맞춘다
+    void OnSurveyChanged()
+    {
+        if (DoorSurvey.ResultShown) { resultTitle = DoorSurvey.ResultTitle; PublishRouteResult(); }
+        else if (DoorSurvey.SurveyShown) ShowGymSurvey();
+        else { routeActive = false; ShowGymParts(); } // '불편한 곳 없음'만 고르고 분석받기 → 자유 탐색
     }
 
     void ShowGymRoute()
@@ -469,6 +478,13 @@ public class GymRemoteController : MonoBehaviour
 
     void OnRemoteOption(string id)
     {
+        // 설문 부위 토글 (pain_0 ~): 큰 화면 설문 버튼을 그대로 누른다. 화면 갱신은 SurveyChanged가 한다.
+        if (id.StartsWith("pain_") && int.TryParse(id.Substring(5), out int painIndex))
+        {
+            DoorSurvey.ToggleSurveyFromRemote(painIndex);
+            return;
+        }
+
         switch (id)
         {
             case "go_gym":
@@ -588,14 +604,8 @@ public class GymRemoteController : MonoBehaviour
                 if (!DoorSurvey.OpenSurveyFromRemote()) DismissOnboardingIfNeeded();
                 ShowGymSurvey();
                 return;
-            case "pain_back":  ShowRouteResult("허리를 숙이기 불편해요"); return;
-            case "pain_knee":  ShowRouteResult("무릎을 굽히기 불편해요"); return;
-            case "pain_arm":   ShowRouteResult("팔을 들어올리기 불편해요"); return;
-            case "pain_stand": ShowRouteResult("오래 서 있기 힘들어요"); return;
-            case "pain_none":  // 큰 화면과 같이 코스 없이 자유 탐색 (열어 둔 설문 창도 닫는다)
-                routeActive = false;
-                DismissOnboardingIfNeeded();
-                ShowGymParts();
+            case "analyze": // 큰 화면 '분석받기'와 같다. 결과·자유 탐색·안내는 SurveyChanged로 리모컨에 온다
+                DoorSurvey.AnalyzeFromRemote();
                 return;
             case "video_course":
                 DoorSurvey.OpenRoutineVideoFromRemote(); // 팝업이 열리면 OnVideoModal로 리모컨 화면이 바뀐다
@@ -666,14 +676,6 @@ public class GymRemoteController : MonoBehaviour
         ShowGymAtMachine();
     }
 
-    // 불편 부위를 고르면 큰 화면에 추천 코스 결과 창을 띄우고, 리모컨은 '추천 코스로 시작하기' 화면을 보인다
-    void ShowRouteResult(string pain)
-    {
-        if (!DoorSurvey.ShowResultFromRemote(pain, out string title)) { StartRoute(pain); return; }
-        resultTitle = title;
-        PublishRouteResult();
-    }
-
     // 추천 결과: 큰 화면 결과 창과 같은 루틴 글자·버튼 문구 ('← 다시 고르기'만 리모컨에 더 있다)
     void PublishRouteResult()
     {
@@ -713,13 +715,6 @@ public class GymRemoteController : MonoBehaviour
         if (videoReturn == RemoteView.GymResult) PublishRouteResult();
         else if (videoReturn == RemoteView.GymRoute) ShowGymRoute();
         else ShowGymParts();
-    }
-
-    void StartRoute(string pain)
-    {
-        if (!DoorSurvey.StartRouteFor(pain)) { ShowGymParts(); return; }
-        routeActive = true;
-        ShowGymRoute();
     }
 
     void DismissOnboardingIfNeeded()

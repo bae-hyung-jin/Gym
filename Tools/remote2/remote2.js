@@ -72,13 +72,14 @@ const DEMO_UI = {
   },
   measure: { seq: 1, step: "measure", title: "의자 앉았다 일어나기", options: [], info: { remain: 30, count: 5 } },
   survey: {
-    seq: 1, step: "gym_survey", title: "오늘 불편한 부위가 있으신가요?", sub: "2 / 2 · 몸 상태 체크",
+    seq: 1, step: "gym_survey", title: "오늘 불편한 부위가 있으신가요?", sub: "여러 개 골라도 돼요 · 다 고르면 '분석받기'",
     options: [
-      { id: "pain_back", label: "허리 (숙이기 불편해요)" },
-      { id: "pain_knee", label: "무릎 (굽히기 불편해요)" },
-      { id: "pain_arm", label: "어깨·팔 (팔을 들기 불편해요)" },
-      { id: "pain_stand", label: "하체·체력 (오래 서 있기 힘들어요)" },
-      { id: "pain_none", label: "불편한 곳 없음 (자유 탐색)" },
+      { id: "pain_0", label: "✓ 허리 (숙이기 불편해요)" },
+      { id: "pain_1", label: "✓ 무릎 (굽히기 불편해요)" },
+      { id: "pain_2", label: "어깨·팔 (팔을 들기 불편해요)" },
+      { id: "pain_3", label: "하체·체력 (오래 서 있기 힘들어요)" },
+      { id: "pain_4", label: "불편한 곳 없음 (자유 탐색)" },
+      { id: "analyze", label: "분석받기" },
       { id: "back_parts", label: "← 뒤로" },
     ],
   },
@@ -107,7 +108,7 @@ function updateHome(ui) {
 // 큰 화면(Unity)의 같은 기능 버튼과 같은 색. 목록에 없으면 베이지(선택지·이전/다음).
 const BUTTON_COLOR = {
   start: "yellow", ok: "yellow", how_to_close: "yellow", ready: "yellow", resume: "yellow", save: "yellow", again: "yellow",
-  go_gym: "yellow", start_ex: "yellow", route_go: "yellow", close_benefit: "yellow",
+  go_gym: "yellow", start_ex: "yellow", route_go: "yellow", close_benefit: "yellow", analyze: "yellow",
   go_squat: "green", go_grip: "green", toggle_guide: "green", toggle_auto: "green",
   squat_soon: "soon", // 준비 중: 회색이고 눌리지 않는다
   stop_ex: "red", route_end: "red",
