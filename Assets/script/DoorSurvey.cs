@@ -461,6 +461,7 @@ public class DoorSurvey : MonoBehaviour
         if (coachPending) { CoachCurrentStep(); return; }
         if (coachBar != null) coachBar.SetActive(true);
         if (openCoachBtn != null) openCoachBtn.SetActive(false);
+        ReplayCoachVoice(); // 닫을 때 멈춘 코칭 음성을 다시 읽어 준다
     }
 
     // [추가] 현재 기구 + 어르신 불편 부위에 맞춰 Gemini AI가 실시간 코칭 문장을 만들고 TTS로 읽어줌
