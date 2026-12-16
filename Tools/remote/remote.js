@@ -21,7 +21,8 @@ const offlineSubEl = document.getElementById("offline-sub");
 const BUTTON_COLOR = {
   start: "yellow", ok: "yellow", ready: "yellow", resume: "yellow", save: "yellow", again: "yellow",
   go_gym: "yellow", start_ex: "yellow", route_go: "yellow", close_benefit: "yellow",
-  go_squat: "green", toggle_guide: "green", toggle_auto: "green",
+  go_squat: "green", go_grip: "green", toggle_guide: "green", toggle_auto: "green",
+  squat_soon: "soon", // 준비 중: 회색이고 눌리지 않는다
   stop_ex: "red", route_end: "red",
   part_survey: "navy", go_intro: "navy", home: "navy", rotate_cam: "navy",
 };
@@ -123,7 +124,7 @@ function render(ui) {
   titleEl.textContent = ui.title || "";
   setSub(ui.sub);
 
-  const opts = Array.isArray(ui.options) ? ui.options.slice(0, 6) : [];
+  const opts = Array.isArray(ui.options) ? ui.options.slice(0, 7) : [];
   const hasRemain = ui.info && typeof ui.info.remain === "number" && ui.info.remain >= 0;
 
   if (opts.length > 0) {
@@ -140,7 +141,8 @@ function render(ui) {
       btn.textContent = opt.label || opt.id;
       const color = BUTTON_COLOR[opt.id];
       if (color) btn.classList.add(color);
-      btn.addEventListener("pointerup", (e) => {
+      if (color === "soon") btn.disabled = true;
+      else btn.addEventListener("pointerup", (e) => {
         e.preventDefault();
         press(opt, btn);
       });

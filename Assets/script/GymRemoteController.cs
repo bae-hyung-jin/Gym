@@ -252,6 +252,11 @@ public class GymRemoteController : MonoBehaviour
             });
     }
 
+    // 부위 선택 화면의 의자 버튼. false면 리모컨에 회색 "준비 중"으로 막는다(2026-12-16 시연을 위해 다시 켬).
+    // 첫 화면은 intro 씬 Btn_SquatStation의 Interactable을 따른다.
+    // (이 컴포넌트는 씬에 없고 코드가 만들어서 인스펙터 대신 여기서 바꾼다)
+    static readonly bool SquatReadyOnParts = true;
+
     void ShowGymParts()
     {
         view = RemoteView.GymParts;
@@ -266,7 +271,10 @@ public class GymRemoteController : MonoBehaviour
                 new RemoteOption("part_back",   "등 · 바른 자세"),
                 new RemoteOption("part_legs",   "허벅지 · 무릎"),
                 new RemoteOption("part_cardio", "계단 · 숨 차는 체력"),
-                new RemoteOption("go_squat",    "의자 앉았다 일어나기"),
+                SquatReadyOnParts
+                    ? new RemoteOption("go_squat",   "의자 앉았다 일어나기")
+                    : new RemoteOption("squat_soon", "의자 앉았다 일어나기 (준비 중)"), // 리모컨이 회색으로 막는다
+                new RemoteOption("go_grip",     "주먹 꽉 쥐기"),
             });
     }
 
@@ -433,6 +441,9 @@ public class GymRemoteController : MonoBehaviour
                 WorkoutBenefitPopup.CloseIfOpen();
                 if (ExerciseStation.ActiveStation != null) ExerciseStation.ActiveStation.StopFromRemote();
                 SceneManager.LoadScene("SquatStation");
+                return;
+            case "squat_soon":
+                ShowGymParts(); // 준비 중 버튼: 옛 리모컨이 눌러도 화면을 다시 보내 잠금만 푼다
                 return;
             case "go_grip":
                 WorkoutBenefitPopup.CloseIfOpen();
