@@ -17,10 +17,15 @@ public class DoorSurvey : MonoBehaviour
     [Header("결과 카드 & 패널 연결")]
     [SerializeField] GameObject onboardCanvas;  // [추가] 전체 온보딩 캔버스 (탐험 시작 시 닫기)
     [SerializeField] GameObject surveyPopup;    // [추가] 2/2 몸 상태 선택 팝업
+    [SerializeField] Text surveyHintText;       // [추가] 설문 제목 아래 안내 줄 (아무것도 안 고르고 '분석받기'를 누르면 선택 안내로 바뀜)
     [SerializeField] GameObject resultPopup;    // [추가] 분석 결과 추천 코스 팝업
     [SerializeField] Text resultTitleText;      // [추가] 결과 제목 텍스트
     [SerializeField] Text resultRouteText;      // [추가] 추천 기구 코스 텍스트
     [SerializeField] Text resultTipText;        // [추가] 안전 안내 한 줄 텍스트
+    [SerializeField] Vector2 routeBoxMinSize = new Vector2(760, 250); // [추가] 단계 상자(RouteBox) 최소 크기 (0,0이면 씬에서 정한 크기 그대로)
+    [SerializeField] int routeTextMinFontSize = 26; // [추가] 단계 글자가 넘칠 때 줄어드는 최소 크기 (어르신 가독성 하한)
+    int routeBaseFontSize = -1;     // [추가] 씬에서 정한 단계 글자 크기 (처음 한 번 기억)
+    float routeBaseLineSpacing = 1f; // [추가] 씬에서 정한 줄 간격 (처음 한 번 기억)
 
     [Header("추천 코스 안내 HUD & 이동 포인트 (Unity에서 위치·디자인 수정 가능)")]
     [SerializeField] GameObject routeHud;       // [추가] 왼쪽 위 추천 코스 미니 카드 (RouteCard)
@@ -36,6 +41,7 @@ public class DoorSurvey : MonoBehaviour
 
     [Header("2D AI 아바타 코칭 & TTS 연결 (Unity 캔버스에서 디자인 수정 가능)")]
     [SerializeField] GameObject coachBar;         // [추가] 하단 2D 아바타 + 말풍선 묶음 (CoachBar)
+    [SerializeField] GameObject openCoachBtn;     // [추가] 말풍선을 닫았을 때 나오는 '대화창 보기' 버튼 (Btn_OpenCoach)
     [SerializeField] Text coachText;              // [추가] 아바타 말풍선 코칭 텍스트 (Txt_CoachSpeech)
     [SerializeField] TrainerVoice trainerVoice;   // [추가] Gemini TTS 음성 재생기 (GymUI의 TrainerVoice)
 
@@ -64,6 +70,22 @@ public class DoorSurvey : MonoBehaviour
         new VideoItem { title = "시니어 의자 스트레칭 (허리·전신 마무리)", tags = "허리, 전신, 스트레칭, GX룸, 시니어", url = "https://www.youtube.com/watch?v=Vm8-ix8r09U" }
     };
 
+    // [추가] 기구별 시범 영상 (Assets/StreamingAssets/RoutineVideos/*.mp4). 키는 ExerciseStation.MachineLabel과 같다. 기구당 1개. _a = 스튜디오, _b = 헬스장, _c = 2026-12-14에 새로 받은 영상
+    static readonly Dictionary<string, string> MachineClips = new()
+    {
+        { "레그 익스텐션", "leg_extension_b" },
+        { "암컬 머신", "arm_curl_c" },
+        { "체스트프레스", "chest_press_a" },
+        { "힙 어덕션", "hip_adduction_a" },
+        { "랫풀다운", "lat_pulldown_a" },
+        { "라잉 레그컬", "lying_leg_curl_a" },
+        { "파워 레그프레스", "leg_press_a" },
+        { "V-스쿼트", "v_squat_a" },
+        { "벤치프레스", "bench_press_c" },
+        { "천국의 계단", "stair_climber_c" },
+        { "풀업바", "pullup_c" },
+    };
+
     // [추가] 인스펙터에서 검수된 유튜브 영상 여러 개를 관리하기 위한 구조체
     [System.Serializable]
     public class VideoItem
@@ -78,6 +100,7 @@ public class DoorSurvey : MonoBehaviour
     readonly List<string> routeSteps = new(); // [추가] 확정된 추천 코스 단계 목록
     int routeStepIndex; // [추가] 현재 진행 중인 추천 코스 단계 번호 (0부터)
     int coachTicket;    // [추가] 빠르게 단계를 넘길 때 이전 기구 AI 답변 무시용 티켓
+    bool coachPending;  // 코칭 답변을 기다리는 중인지 (기다리다 닫으면 다시 열 때 새로 요청)
     string lastCoachSpeech = ""; // [추가] '다시 듣기' 버튼용 마지막 코칭 대사
 
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -175,6 +198,7 @@ public class DoorSurvey : MonoBehaviour
             }
 
             picked.Add(raw);
+            ShowPickWarning(false);
             // [추가] 새로 켠 버튼을 activeButtons에 기억해 두기 (나중에 끌 때 사용)
             activeButtons.Add(btn);
             isOn = true;
@@ -194,7 +218,9 @@ public class DoorSurvey : MonoBehaviour
     // [추가] '분석받기' 버튼 OnClick에 연결 — 5번(자유)이면 바로 시작, 1~4번이면 0초 맞춤 코스 카드 표시
     public void OnClickAnalyze()
     {
-        bool onlyFree = picked.Count == 0 || (picked.Count == 1 && (picked[0].Contains("없음") || picked[0].Contains("자유")));
+        if (activeButtons.Count == 0) { ShowPickWarning(true); return; } // 하나는 꼭 골라야 넘어간다 ('불편한 곳 없음'도 선택)
+
+        bool onlyFree = picked.Count == 1 && (picked[0].Contains("없음") || picked[0].Contains("자유"));
         IsFreeMode = onlyFree;
         Summary = onlyFree ? "없음" : string.Join(", ", picked);
 
@@ -213,6 +239,17 @@ public class DoorSurvey : MonoBehaviour
 
         if (surveyPopup != null) surveyPopup.SetActive(false);
         resultPopup.SetActive(true);
+    }
+
+    string hintDefault; Color hintColor; int hintSize; // 씬에서 정한 안내 줄 모양 (되돌리기용)
+
+    void ShowPickWarning(bool on)
+    {
+        if (surveyHintText == null) return;
+        if (hintDefault == null) { hintDefault = surveyHintText.text; hintColor = surveyHintText.color; hintSize = surveyHintText.fontSize; }
+        surveyHintText.text = on ? "불편한 곳을 하나 골라 주세요" : hintDefault;
+        surveyHintText.color = on ? new Color(0.725f, 0.11f, 0.11f) : hintColor;
+        surveyHintText.fontSize = on ? 34 : hintSize;
     }
 
     // [추가] '추천 코스로 시작하기' 버튼 OnClick
@@ -266,6 +303,7 @@ public class DoorSurvey : MonoBehaviour
         if (routeHud != null) routeHud.SetActive(false); // [추가] 자유 탐색 시 추천 코스 카드 숨김
         if (progressPanel != null) progressPanel.SetActive(false); // [추가] 자유 탐색 시 진행도 바 숨김
         if (coachBar != null) coachBar.SetActive(false); // [추가] 자유 탐색 시 코칭 바 숨김
+        if (openCoachBtn != null) openCoachBtn.SetActive(false);
         if (reopenSurveyBtn != null) reopenSurveyBtn.SetActive(true); // [추가] 5번(자유 운동)으로 바로 진입해도 왼쪽 위 '맞춤 코스 선택' 버튼 표시
         trainerVoice?.Stop();
         Debug.Log("[온보딩] 자유 탐색 모드로 시작!");
@@ -278,6 +316,8 @@ public class DoorSurvey : MonoBehaviour
     {
         if (routeSteps.Count == 0 || routeStepIndex >= routeSteps.Count) return;
         string step = routeSteps[routeStepIndex];
+
+        if (ExerciseStation.InUse) ExerciseStation.ActiveStation.StopFromRemote(); // 운동 중에 '이동'을 누르면 운동을 끝내고 옮긴다
 
         if (step.Contains("GX"))
         {
@@ -320,12 +360,12 @@ public class DoorSurvey : MonoBehaviour
         if (cc != null) cc.enabled = true;
     }
 
-    // [추가] 추천 단계 이름으로 씬 안의 해당 ExerciseStation을 찾아 기구 앞쪽(2.2m) 좌표와 바라볼 각도를 계산
+    // [추가] 추천 단계 이름으로 씬 안의 해당 ExerciseStation을 찾아 기구가 잘 보이는 좌표와 바라볼 각도를 계산
     bool TryFindMachineFront(string step, out Vector3 pos, out float yaw)
     {
         pos = Vector3.zero;
         yaw = 0f;
-        var stations = FindObjectsByType<ExerciseStation>(FindObjectsSortMode.None);
+        var stations = FindObjectsByType<ExerciseStation>();
         string[] keywords = { "어덕션", "레그컬", "벤치프레스", "계단", "스텝밀", "스쿼트", "암컬", "풀업", "레그프레스", "체스트", "익스텐션", "랫풀" };
         string matchedKey = null;
         foreach (var k in keywords)
@@ -348,16 +388,7 @@ public class DoorSurvey : MonoBehaviour
                 || (matchedKey == "레그프레스" && goName.Contains("PowerLegPress"));
             if (!hit) continue;
 
-            Transform t = st.transform;
-            Vector3 fwd = new Vector3(t.forward.x, 0f, t.forward.z).normalized;
-            if (fwd.sqrMagnitude < 0.01f) fwd = Vector3.forward;
-            Vector3 right = Vector3.Cross(Vector3.up, fwd).normalized;
-
-            // [수정] 기구 등받이 뒤쪽이 아니라 정면·측면 3/4 시야에서 기구와 시범 동작이 잘 보이도록 위치 계산
-            bool flipFront = goName.Contains("HipAdduction") || goName.Contains("StairClimber") || goName.Contains("BenchPress");
-            Vector3 viewDir = flipFront ? (-fwd * 1.6f + right * 1.6f) : (fwd * 1.8f + right * 1.2f);
-            pos = t.position + viewDir;
-            yaw = Quaternion.LookRotation((t.position - pos).normalized, Vector3.up).eulerAngles.y;
+            st.GetViewpoint(out pos, out yaw);
             return true;
         }
         return false;
@@ -371,7 +402,7 @@ public class DoorSurvey : MonoBehaviour
         {
             routeStepIndex++;
             RefreshRouteHud();
-            if (!routeSteps[routeStepIndex].Contains("GX"))
+            if (!routeSteps[routeStepIndex].Contains("GX") && !ExerciseStation.InUse) // 운동 중에는 자리를 옮기지 않고 안내만 바꾼다
                 GoCurrentStep();
             CoachCurrentStep(); // [추가] 다음 기구 맞춤 AI 코칭 + TTS 재생
         }
@@ -392,7 +423,7 @@ public class DoorSurvey : MonoBehaviour
         if (routeSteps.Count == 0 || routeStepIndex <= 0) return; // 1단계일 땐 더 뒤로 안 감
         routeStepIndex--;
         RefreshRouteHud();
-        if (!routeSteps[routeStepIndex].Contains("GX"))
+        if (!routeSteps[routeStepIndex].Contains("GX") && !ExerciseStation.InUse)
             GoCurrentStep();
         CoachCurrentStep(); // [추가] 이전 기구 맞춤 AI 코칭 + TTS 재생
     }
@@ -404,12 +435,13 @@ public class DoorSurvey : MonoBehaviour
         if (progressPanel != null) progressPanel.SetActive(false); // [추가] 상단 진행도 바도 함께 닫기
         if (reopenSurveyBtn != null) reopenSurveyBtn.SetActive(true); // [추가] 코칭 종료 시 '맞춤 코스 선택' 버튼 복구
         CloseCoachBar();
+        if (openCoachBtn != null) openCoachBtn.SetActive(false);
     }
 
     // [추가] 2D 아바타 말풍선 '🔊 다시 듣기' 버튼 On Click()
     public void ReplayCoachVoice()
     {
-        if (trainerVoice == null) trainerVoice = FindFirstObjectByType<TrainerVoice>();
+        if (trainerVoice == null) trainerVoice = FindAnyObjectByType<TrainerVoice>();
         if (!string.IsNullOrEmpty(lastCoachSpeech))
             trainerVoice?.Say(lastCoachSpeech);
     }
@@ -420,6 +452,19 @@ public class DoorSurvey : MonoBehaviour
         coachTicket++;
         trainerVoice?.Stop();
         if (coachBar != null) coachBar.SetActive(false);
+        if (openCoachBtn != null) openCoachBtn.SetActive(true);
+    }
+
+    // '맞춤 코스 선택' 버튼 On Click(): 하던 운동을 조용히 끝내고 설문을 연다 (운동이 뒤에서 계속 돌며 말하지 않게)
+    public void EndExerciseQuietly() { if (ExerciseStation.InUse) ExerciseStation.ActiveStation.StopQuietly(); }
+
+    // [추가] '대화창 보기' 버튼 On Click() — 닫았던 말풍선을 마지막 코칭 그대로 다시 연다
+    public void OpenCoachBar()
+    {
+        if (coachPending) { CoachCurrentStep(); return; }
+        if (coachBar != null) coachBar.SetActive(true);
+        if (openCoachBtn != null) openCoachBtn.SetActive(false);
+        ReplayCoachVoice(); // 닫을 때 멈춘 코칭 음성을 다시 읽어 준다
     }
 
     // [추가] 현재 기구 + 어르신 불편 부위에 맞춰 Gemini AI가 실시간 코칭 문장을 만들고 TTS로 읽어줌
@@ -428,8 +473,8 @@ public class DoorSurvey : MonoBehaviour
         if (routeSteps.Count == 0 || routeStepIndex >= routeSteps.Count) return;
         string step = routeSteps[routeStepIndex];
 
-        if (geminiClient == null) geminiClient = FindFirstObjectByType<GeminiClient>();
-        if (trainerVoice == null) trainerVoice = FindFirstObjectByType<TrainerVoice>();
+        if (geminiClient == null) geminiClient = FindAnyObjectByType<GeminiClient>();
+        if (trainerVoice == null) trainerVoice = FindAnyObjectByType<TrainerVoice>();
 
         trainerVoice?.Stop();
         if (coachBar != null)
@@ -439,7 +484,10 @@ public class DoorSurvey : MonoBehaviour
             coachBar.SetActive(true);
         }
 
+        if (openCoachBtn != null) openCoachBtn.SetActive(false);
+
         int myTicket = ++coachTicket;
+        coachPending = true;
         if (coachText != null)
             coachText.text = $"{ExerciseStation.FriendlyMachineName(step)} 코칭을 준비하고 있어요...";
 
@@ -468,9 +516,11 @@ public class DoorSurvey : MonoBehaviour
     void PlayCoachMessage(string speech)
     {
         lastCoachSpeech = speech;
+        coachPending = false;
+        if (openCoachBtn != null) openCoachBtn.SetActive(false);
         if (coachBar != null && !coachBar.activeSelf) coachBar.SetActive(true);
         if (coachText != null) coachText.text = speech;
-        if (trainerVoice == null) trainerVoice = FindFirstObjectByType<TrainerVoice>();
+        if (trainerVoice == null) trainerVoice = FindAnyObjectByType<TrainerVoice>();
         trainerVoice?.Say(speech);
     }
 
@@ -527,14 +577,31 @@ public class DoorSurvey : MonoBehaviour
                 : $"{current} / {total} 단계 (100%) · 마지막 단계예요!";
     }
 
-    // [추가] '루틴 영상보기' 버튼 OnClick — 하이브리드 (방식 2 검수 풀 + 방식 1 Gemini 실시간 검색)
+    // [추가] 추천 코스 순서대로 기구 시범 영상을 "단계 문구<탭>주소" 줄로 만든다. GX룸처럼 영상이 없는 단계는 건너뛴다.
+    string BuildCoursePlaylist()
+    {
+        var lines = new List<string>();
+        for (int i = 0; i < routeSteps.Count; i++)
+            if (MachineClips.TryGetValue(ExerciseStation.MachineLabel(routeSteps[i]), out var clip))
+                lines.Add($"{i + 1}단계 · {ExerciseStation.StepLabelWithMachine(routeSteps[i])}\t{Application.streamingAssetsPath}/RoutineVideos/{clip}.mp4");
+        return string.Join("\n", lines);
+    }
+
+    // [수정] '루틴 영상보기' 버튼 OnClick — 추천 코스의 기구 시범 영상을 이어서 재생, 없으면 유튜브 하이브리드 (방식 2 검수 풀 + 방식 1 Gemini 실시간 검색)
     public void OpenRoutineVideo()
     {
         if (searchingVideo) return; // 검색 중 중복 클릭 방지
 
+        string playlist = BuildCoursePlaylist();
+        if (playlist.Length > 0)
+        {
+            LaunchVideoPopup(playlist, "맞춤 코스 시범 영상");
+            return;
+        }
+
         // 씬에 있는 GeminiClient 자동 연결 (인스펙터에 안 넣었어도 작동!)
         if (geminiClient == null)
-            geminiClient = FindFirstObjectByType<GeminiClient>();
+            geminiClient = FindAnyObjectByType<GeminiClient>();
 
         // 1) 실시간 구글 검색 옵션이 켜져 있으면 먼저 시도 (유료 API 키용), 실패 시 자동으로 2번 검수 풀로 폴백
         if (useLiveGoogleSearch && geminiClient != null)
@@ -642,7 +709,9 @@ public class DoorSurvey : MonoBehaviour
 #if UNITY_WEBGL && !UNITY_EDITOR
         OpenYouTubeModal(url, modalTitle);
 #else
-        Application.OpenURL(url);
+        // 에디터에는 팝업이 없어서 이어 재생 목록이면 첫 영상만 기본 플레이어로 연다
+        int tab = url.IndexOf('\t');
+        Application.OpenURL(tab < 0 ? url : new System.Uri(url.Substring(tab + 1).Split('\n')[0]).AbsoluteUri);
 #endif
     }
 
@@ -794,8 +863,37 @@ public class DoorSurvey : MonoBehaviour
 
         var lines = new List<string>();
         for (int i = 0; i < steps.Count; i++)
-            lines.Add($"{i + 1}단계 · {ExerciseStation.FriendlyMachineName(steps[i])}");
+            lines.Add($"{i + 1}단계 · {ExerciseStation.StepLabelWithMachine(steps[i])}"); // [수정] 쉬운 이름 + (실제 기구 이름)
         route = string.Join("\n", lines);
+        FitRouteText(steps.Count); // [추가] 4단계 코스도 잘리지 않게 상자·글자 크기 맞춤
+    }
+
+    // [추가] 결과 카드의 단계 상자(RouteBox)와 글자(ResultRouteText)를 단계 수에 맞춘다.
+    // 기존 상자(500x180)는 3줄까지만 보여서 4단계 코스의 마지막 줄이 잘렸고, 기구 이름까지 붙이면 폭도 모자란다.
+    // 상자는 routeBoxMinSize보다 작을 때만 키우고(0,0이면 건드리지 않음), 글자는 상자 안에 들어가도록 자동으로 줄인다.
+    void FitRouteText(int lineCount)
+    {
+        if (resultRouteText == null) return;
+        var t = resultRouteText;
+        if (routeBaseFontSize < 0) { routeBaseFontSize = t.fontSize; routeBaseLineSpacing = t.lineSpacing; }
+
+        var box = t.rectTransform.parent as RectTransform;
+        if (box != null && routeBoxMinSize != Vector2.zero && box.anchorMin == box.anchorMax)
+        {
+            var s = box.sizeDelta;
+            box.sizeDelta = new Vector2(Mathf.Max(s.x, routeBoxMinSize.x), Mathf.Max(s.y, routeBoxMinSize.y));
+            // 글자 영역을 상자 안쪽(좌우 20, 위아래 10 여백)에 맞춘다 — 글자가 베이지 상자 밖으로 나가지 않게
+            var rt = t.rectTransform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = new Vector2(-40f, -20f);
+        }
+
+        t.lineSpacing = lineCount > 3 ? Mathf.Min(routeBaseLineSpacing, 1.15f) : routeBaseLineSpacing;
+        t.resizeTextForBestFit = true; // 넘칠 때만 줄어들고, 넉넉하면 원래 크기 그대로
+        t.resizeTextMaxSize = routeBaseFontSize;
+        t.resizeTextMinSize = Mathf.Min(routeTextMinFontSize, routeBaseFontSize);
     }
 
     void TurnOffButton(Button b)

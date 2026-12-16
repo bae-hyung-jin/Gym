@@ -625,14 +625,7 @@ public class GymRemoteController : MonoBehaviour
         var playerGo = GameObject.FindGameObjectWithTag("Player");
         if (playerGo == null || st == null) return;
 
-        Transform t = st.transform;
-        string goName = st.gameObject.name;
-        Vector3 fwd = new Vector3(t.forward.x, 0f, t.forward.z).normalized;
-        if (fwd.sqrMagnitude < 0.01f) fwd = Vector3.forward;
-        Vector3 right = Vector3.Cross(Vector3.up, fwd).normalized;
-        bool flipFront = goName.Contains("HipAdduction") || goName.Contains("StairClimber") || goName.Contains("BenchPress");
-        Vector3 pos = t.position + (flipFront ? (-fwd * 1.6f + right * 1.6f) : (fwd * 1.8f + right * 1.2f));
-        float yaw = Quaternion.LookRotation((t.position - pos).normalized, Vector3.up).eulerAngles.y;
+        st.GetViewpoint(out var pos, out var yaw);
 
         var cc = playerGo.GetComponent<CharacterController>();
         if (cc != null) cc.enabled = false;

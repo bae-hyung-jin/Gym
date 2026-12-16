@@ -24,7 +24,10 @@ namespace MiriSquat
         [SerializeField] float cooldownSeconds = 1.5f;  // 누른 뒤 같은 자리에서 다시 누르기까지 기다림
         [SerializeField] float magnetRadius = 120f;     // 1080p 기준 px. 이 안의 가장 가까운 버튼을 고른다
         [SerializeField] float lostTimeout = 2f;        // 이만큼 손 소식이 없으면 커서 숨김
-        [SerializeField] float smoothing = 12f;         // 클수록 손을 빨리 따라감
+        [SerializeField] float smoothing = 18f;         // 클수록 손을 빨리 따라감
+        [SerializeField] float steadyCutoff = 0.8f;     // 손을 멈췄을 때 떨림 거르기 (Hz). 작을수록 덜 떨리고 조금 늦게 따라옴
+        [SerializeField] float speedResponse = 6f;      // 손이 빠를수록 거르기를 푸는 정도. 클수록 빨리 따라옴
+        [SerializeField] float deadZone = 0.012f;       // 화면 높이 기준. 이보다 작은 움직임은 무시
 
         static HandCursor instance;
 
@@ -33,6 +36,7 @@ namespace MiriSquat
         RectTransform cursorRoot;
         Image ring, fill, dot;
         Vector2 target, pos;
+        Vector2 filtered, velocity;                     // 떨림을 거른 손 위치와 속도
         bool hasHand, mouseMode, disabledInScene, placed;
         float lastHandTime = -99f;
 
@@ -85,12 +89,30 @@ namespace MiriSquat
             HandMsg m;
             try { m = JsonUtility.FromJson<HandMsg>(json); }
             catch { return; }
+            float dt = Time.unscaledTime - lastHandTime;
             lastHandTime = Time.unscaledTime;
             hasHand = m.ok == 1;
             if (!hasHand) return;
-            target = new Vector2(Mathf.Clamp01(m.x) * Screen.width, (1f - Mathf.Clamp01(m.y)) * Screen.height);
-            if (!placed) { pos = target; placed = true; }
+            var raw = new Vector2(Mathf.Clamp01(m.x) * Screen.width, (1f - Mathf.Clamp01(m.y)) * Screen.height);
+            if (!placed)
+            {
+                pos = target = filtered = raw;
+                velocity = Vector2.zero;
+                placed = true;
+                return;
+            }
+            Steady(raw, Mathf.Max(dt, 0.001f), Screen.height);
         }
+
+        // One Euro 필터: 손이 멈추면 강하게, 빨리 움직이면 약하게 거른다. 남은 작은 흔들림은 deadZone 안에서 무시한다.
+        void Steady(Vector2 raw, float dt, float height)
+        {
+            velocity = Vector2.Lerp(velocity, (raw - filtered) / dt, Alpha(1f, dt));
+            filtered = Vector2.Lerp(filtered, raw, Alpha(steadyCutoff + speedResponse * velocity.magnitude / height, dt));
+            target = Vector2.MoveTowards(filtered, target, deadZone * height);
+        }
+
+        static float Alpha(float cutoffHz, float dt) => 1f - Mathf.Exp(-2f * Mathf.PI * cutoffHz * dt);
 
         void Update()
         {

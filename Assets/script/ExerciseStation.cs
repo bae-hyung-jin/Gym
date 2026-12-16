@@ -93,6 +93,12 @@ public class ExerciseStation : MonoBehaviour
     Camera cam, fpCam;
     Renderer[] headParts;
 
+    static readonly System.Collections.Generic.List<ExerciseStation> all = new(); // 씬에서 켜져 있는 기구들 (가장 가까운 기구 고르기용)
+    static int endedFrame = -1; // 운동을 끝낸 E 입력이 같은 프레임에 옆 기구를 바로 시작하지 않게 한다
+
+    void OnEnable() => all.Add(this);
+    void OnDisable() => all.Remove(this);
+
     static bool uiEventsWired; // [추가] 공유 Canvas 버튼 이벤트 중복 등록 방지
 
     struct MachineGuide
@@ -207,6 +213,34 @@ public class ExerciseStation : MonoBehaviour
         if (n.Contains("풀업") || n.Contains("턱걸이")) return "매달리기 운동";
         if (n.Contains("GX")) return "몸 풀기 스트레칭";
         return n;
+    }
+
+    // [추가] 맞춤 코스 안내에서 쉬운 이름 옆에 함께 보여 줄 실제 기구 이름 (헬스장 기구 이름표와 같은 이름)
+    // 쉬운 이름만으로는 어떤 기구인지 몰라서, 기구 앞에서 이름표를 보고 찾을 수 있게 한다.
+    public static string MachineLabel(string raw)
+    {
+        string n = raw ?? "";
+        if (n.Contains("어덕션")) return "힙 어덕션";
+        if (n.Contains("레그컬")) return "라잉 레그컬";
+        if (n.Contains("벤치프레스")) return "벤치프레스";
+        if (n.Contains("계단") || n.Contains("스텝밀")) return "천국의 계단";
+        if (n.Contains("스쿼트")) return "V-스쿼트";
+        if (n.Contains("체스트")) return "체스트프레스";
+        if (n.Contains("랫풀")) return "랫풀다운";
+        if (n.Contains("익스텐션")) return "레그 익스텐션";
+        if (n.Contains("레그프레스")) return "파워 레그프레스";
+        if (n.Contains("암컬")) return "암컬 머신";
+        if (n.Contains("풀업") || n.Contains("턱걸이")) return "풀업바";
+        if (n.Contains("GX")) return "GX룸";
+        return "";
+    }
+
+    // [추가] 예: "허벅지 안쪽 운동 (힙 어덕션)" — 쉬운 이름 + 괄호 안 실제 기구 이름
+    public static string StepLabelWithMachine(string raw)
+    {
+        string easy = FriendlyMachineName(raw);
+        string machine = MachineLabel(raw);
+        return string.IsNullOrEmpty(machine) || machine == easy ? easy : $"{easy} ({machine})";
     }
 
     // [수정] 인스펙터에 직접 적은 버튼 문구가 있으면 우선 사용, 비어 있으면 기구 이름으로 자동 선택
@@ -375,6 +409,14 @@ public class ExerciseStation : MonoBehaviour
         End();
     }
 
+    // '맞춤 코스 선택'처럼 다른 화면으로 넘어갈 때: 운동을 끝내되 마무리 음성·결과 팝업은 띄우지 않는다 (한 횟수는 기록)
+    public void StopQuietly()
+    {
+        if (!active) return;
+        AutoDemoMode = false;
+        End(quiet: true);
+    }
+
     // [추가] 아이패드 리모컨 '다른 각도 보기' 버튼으로 3D 근육 관찰 시점 회전
     public void RotateCameraFromRemote(float deltaYaw)
     {
@@ -391,7 +433,8 @@ public class ExerciseStation : MonoBehaviour
 
         if (!active)
         {
-            var near = !PlayerFreeze.Frozen && !InUse && Flat(player.transform.position - seatPoint.position).magnitude < useRange;
+            var pos = player.transform.position;
+            var near = !PlayerFreeze.Frozen && !InUse && Time.frameCount != endedFrame && DistanceTo(pos) < useRange && IsClosestTo(pos);
             if (near)
             {
                 // [수정] 가까이 온 기구만 공용 PromptBanner + 기구 설명 카드를 함께 표시
@@ -610,6 +653,39 @@ public class ExerciseStation : MonoBehaviour
 
     static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
 
+    float DistanceTo(Vector3 p) => Flat(p - seatPoint.position).magnitude;
+
+    // 범위가 겹치는 기구가 여러 개여도 가장 가까운 하나만 안내한다
+    bool IsClosestTo(Vector3 p)
+    {
+        float d = DistanceTo(p);
+        foreach (var s in all)
+            if (s != this && s.seatPoint != null && s.DistanceTo(p) < d) return false;
+        return true;
+    }
+
+    // 코스·태블릿·리모컨이 플레이어를 세우는 자리. 기구와 시범 동작이 잘 보이고, 옆 기구보다 이 기구에 더 가까운 곳이다.
+    public void GetViewpoint(out Vector3 pos, out float viewYaw)
+    {
+        string n = gameObject.name;
+        Vector3 fwd = Flat(transform.forward).normalized;
+        if (fwd.sqrMagnitude < 0.01f) fwd = Vector3.forward;
+        Vector3 right = Vector3.Cross(Vector3.up, fwd).normalized;
+
+        Vector3 dir;
+        if (n.Contains("HipAdduction") || n.Contains("StairClimber") || n.Contains("BenchPress")) dir = -fwd * 1.6f + right * 1.6f; // 등받이 반대쪽
+        else if (n.Contains("LyingLegCurl")) dir = right * 2.1f; // 앞뒤가 다른 기구로 막혀 있어 옆에 선다
+        else if (n.Contains("LatPulldown")) dir = fwd * 1.5f - right * 1.6f; // 태블릿 거치대 반대쪽
+        else if (n.Contains("PullUp")) dir = fwd * 2.2f; // 옆은 태블릿 거치대라 정면에 선다
+        else dir = fwd * 1.8f + right * 1.2f;
+
+        pos = transform.position + dir;
+        viewYaw = Quaternion.LookRotation(Flat(-dir), Vector3.up).eulerAngles.y;
+    }
+
+    // "누워서 가슴 운동 운동"처럼 겹치지 않게, 이름이 '운동'으로 끝나지 않을 때만 붙인다
+    static string WithExercise(string name) => name.EndsWith("운동") ? name : name + " 운동";
+
     void Begin()
     {
         active = true; InUse = true; activeStation = this;
@@ -635,7 +711,9 @@ public class ExerciseStation : MonoBehaviour
 
         var faceT = facing != null ? facing : seatPoint;
         var f = Flat(faceT.forward).normalized;
-        exitPos = seatPoint.position + f * exitDistance; exitPos.y = player.transform.position.y; // [수정] 기구 콜라이더 밖 안전 거리로 하차
+        exitPos = seatPoint.position + f * exitDistance;
+        if (!IsClosestTo(exitPos)) GetViewpoint(out exitPos, out _); // 앞이 옆 기구 자리면(라잉 레그컬 등) 관찰 자리에 내린다
+        exitPos.y = player.transform.position.y; // [수정] 기구 콜라이더 밖 안전 거리로 하차
         player.enabled = false; cc.enabled = false;
         origPlayerScale = player.transform.localScale;
         baseRot = Quaternion.LookRotation(f, Vector3.up); yaw = -42f; pitch = 12f;
@@ -677,13 +755,13 @@ public class ExerciseStation : MonoBehaviour
         {
             var g = GetEffectiveGuide();
             trainer.StartCoaching(seatPoint, faceT, an);
-            trainer.SayCoaching($"{FriendlyMachineName(machineName)} 운동을 시작할게요! {g.part}에 좋아요. {g.howTo}");
+            trainer.SayCoaching($"{WithExercise(FriendlyMachineName(machineName))}을 시작할게요! {g.part}에 좋아요. {g.howTo}");
         }
     }
 
-    void End()
+    void End(bool quiet = false)
     {
-        active = false; InUse = false; AutoDemoMode = false;
+        active = false; InUse = false; AutoDemoMode = false; endedFrame = Time.frameCount;
         if (activeStation == this) activeStation = null;
         holdBtn = false;
         if (exerciseHudRoot != null) exerciseHudRoot.SetActive(false);
@@ -711,7 +789,7 @@ public class ExerciseStation : MonoBehaviour
         if (trainer != null)
         {
             trainer.StopCoaching();
-            if (reps > 0)
+            if (reps > 0 && !quiet)
                 trainer.SayCoaching(reps >= targetReps
                     ? $"{reps}회 모두 하셨어요! 정말 잘하셨습니다. 이제 편하게 쉬세요. 불편한 곳이 있으면 현장 선생님과 먼저 이야기하세요."
                     : $"{reps}회 하셨어요. 수고하셨습니다! 불편한 곳이 있으면 현장 선생님과 먼저 이야기하세요.");
@@ -721,7 +799,7 @@ public class ExerciseStation : MonoBehaviour
         {
             SessionLog.Add(FriendlyMachineName(machineName), reps);
             // [수정] 씬 Reload 여부와 무관하게 운동 종료 시 유머 실생활 일러스트 팝업이 100% 뜨도록 호출
-            WorkoutBenefitPopup.ShowOrCreate(machineName, reps, font);
+            if (!quiet) WorkoutBenefitPopup.ShowOrCreate(machineName, reps, font);
         }
     }
 }

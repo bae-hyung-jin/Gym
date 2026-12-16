@@ -1,5 +1,6 @@
 mergeInto(LibraryManager.library, {
-  // WebGL 화면 바로 위에 시니어 친화적인 유튜브 인앱 팝업(iframe)을 띄운다.
+  // WebGL 화면 바로 위에 시니어 친화적인 영상 팝업을 띄운다. 유튜브 주소는 iframe으로,
+  // "문구<탭>mp4 주소" 줄 목록(DoorSurvey.BuildCoursePlaylist)은 video로 순서대로 이어서 재생한다.
   OpenYouTubeModal: function (urlPtr, titlePtr) {
     var rawUrl = UTF8ToString(urlPtr) || '';
     var title = UTF8ToString(titlePtr) || '루틴 시범 영상';
@@ -62,13 +63,62 @@ mergeInto(LibraryManager.library, {
     var wrap = document.createElement('div');
     wrap.style.cssText = 'position:relative;width:100%;padding-top:56.25%;background:#000;border-radius:16px;overflow:hidden;';
 
-    var iframe = document.createElement('iframe');
-    iframe.src = embedUrl;
-    iframe.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;border:0;';
-    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-    iframe.allowFullscreen = true;
-    wrap.appendChild(iframe);
-    card.appendChild(wrap);
+    if (rawUrl.indexOf('\t') >= 0) {
+      var clips = rawUrl.split('\n').map(function (l) { var t = l.split('\t'); return { label: t[0], url: t[1] }; });
+      var idx = 0;
+
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;';
+      wrap.appendChild(video);
+
+      var label = document.createElement('div');
+      label.setAttribute('aria-live', 'polite');
+      label.style.cssText = 'flex:1;text-align:center;font-size:20px;font-weight:700;color:#1E293B;';
+
+      var navBtn = function (text, step) {
+        var b = document.createElement('button');
+        b.textContent = text;
+        b.style.cssText = 'height:52px;padding:0 20px;border-radius:14px;border:none;background:#EBE6D9;color:#1E293B;font-size:18px;font-weight:700;cursor:pointer;flex-shrink:0;';
+        b.onclick = function () { show(idx + step); };
+        return b;
+      };
+      var prevBtn = navBtn('< 이전', -1);
+      var nextBtn = navBtn('다음 >', 1);
+
+      var show = function (i) {
+        if (i < 0 || i >= clips.length) return;
+        idx = i;
+        label.textContent = clips[i].label + '  (' + (i + 1) + ' / ' + clips.length + ')';
+        prevBtn.disabled = i === 0;
+        nextBtn.disabled = i === clips.length - 1;
+        prevBtn.style.opacity = prevBtn.disabled ? 0.4 : 1;
+        nextBtn.style.opacity = nextBtn.disabled ? 0.4 : 1;
+        video.src = clips[i].url;
+        // 브라우저가 소리 있는 자동 재생을 막으면 소리 없이 재생한다
+        video.play().catch(function (e) {
+          if (e.name === 'NotAllowedError') { video.muted = true; video.play().catch(function () {}); }
+        });
+      };
+      video.onended = function () { show(idx + 1); };
+      video.onerror = function () { label.textContent = clips[idx].label + ' 영상을 불러오지 못했어요'; };
+
+      var nav = document.createElement('div');
+      nav.style.cssText = 'display:flex;align-items:center;gap:12px;';
+      nav.appendChild(prevBtn); nav.appendChild(label); nav.appendChild(nextBtn);
+      card.appendChild(wrap);
+      card.appendChild(nav);
+      show(0);
+    } else {
+      var iframe = document.createElement('iframe');
+      iframe.src = embedUrl;
+      iframe.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;border:0;';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.allowFullscreen = true;
+      wrap.appendChild(iframe);
+      card.appendChild(wrap);
+    }
 
     // 하단 큰 시니어 친화 닫기 버튼
     var closeBtn = document.createElement('button');
