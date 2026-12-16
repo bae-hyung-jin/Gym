@@ -51,6 +51,7 @@ public class GymRemoteController : MonoBehaviour
         GxStudio,
         GymParts,
         GymSurvey,
+        GymResult,
         GymRoute,
         GymMachines,
         GymAtMachine,
@@ -510,6 +511,7 @@ public class GymRemoteController : MonoBehaviour
             case "back_parts":
                 CloseTabletIfOpen();
                 routeActive = false;
+                DismissOnboardingIfNeeded(); // 큰 화면에 설문·결과 창이 열려 있으면 닫는다
                 ShowGymParts();
                 return;
             case "back_machines":
@@ -580,14 +582,24 @@ public class GymRemoteController : MonoBehaviour
                 ShowGymHome();
                 return;
             case "part_survey":
-                DismissOnboardingIfNeeded();
+                // 큰 화면 '맞춤 코스 선택'과 같이 설문 창을 연다 (예전에는 큰 화면 창을 닫고 리모컨만 설문을 보였다)
+                if (!DoorSurvey.OpenSurveyFromRemote()) DismissOnboardingIfNeeded();
                 ShowGymSurvey();
                 return;
-            case "pain_back":  StartRoute("허리를 숙이기 불편해요"); return;
-            case "pain_knee":  StartRoute("무릎을 굽히기 불편해요"); return;
-            case "pain_arm":   StartRoute("팔을 들어올리기 불편해요"); return;
-            case "pain_stand": StartRoute("오래 서 있기 힘들어요"); return;
-            case "pain_none":  ShowGymParts(); return; // 큰 화면과 같이 코스 없이 자유 탐색
+            case "pain_back":  ShowRouteResult("허리를 숙이기 불편해요"); return;
+            case "pain_knee":  ShowRouteResult("무릎을 굽히기 불편해요"); return;
+            case "pain_arm":   ShowRouteResult("팔을 들어올리기 불편해요"); return;
+            case "pain_stand": ShowRouteResult("오래 서 있기 힘들어요"); return;
+            case "pain_none":  // 큰 화면과 같이 코스 없이 자유 탐색 (열어 둔 설문 창도 닫는다)
+                routeActive = false;
+                DismissOnboardingIfNeeded();
+                ShowGymParts();
+                return;
+            case "route_start":
+                if (!DoorSurvey.StartRouteFromRemote()) { ShowGymSurvey(); return; }
+                routeActive = true;
+                ShowGymRoute();
+                return;
             case "route_show":
                 CloseTabletIfOpen();
                 ShowGymRoute();
@@ -643,6 +655,24 @@ public class GymRemoteController : MonoBehaviour
         }
 
         ShowGymAtMachine();
+    }
+
+    // 불편 부위를 고르면 큰 화면에 추천 코스 결과 창을 띄우고, 리모컨은 '추천 코스로 시작하기' 화면을 보인다
+    void ShowRouteResult(string pain)
+    {
+        if (!DoorSurvey.ShowResultFromRemote(pain, out string title)) { StartRoute(pain); return; }
+        view = RemoteView.GymResult;
+        var names = new List<string>();
+        foreach (var s in DoorSurvey.CurrentRouteSteps) names.Add(ExerciseStation.FriendlyMachineName(s));
+        bridge.PublishUi(
+            "gym_result",
+            string.IsNullOrEmpty(title) ? "추천 코스" : title,
+            string.Join(" → ", names),
+            new List<RemoteOption>
+            {
+                new RemoteOption("route_start", "추천 코스로 시작하기"),
+                new RemoteOption("part_survey", "← 다시 고르기"),
+            });
     }
 
     void StartRoute(string pain)

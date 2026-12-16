@@ -287,6 +287,58 @@ public class DoorSurvey : MonoBehaviour
         return true;
     }
 
+    // 리모컨 '맞춤 코스 선택': 큰 화면 '맞춤 코스 선택' 버튼(Btn_ReopenSurvey)과 같이 2/2 설문 창을 연다.
+    public static bool OpenSurveyFromRemote()
+    {
+        if (instance == null) return false;
+        var s = instance;
+        s.EndExerciseQuietly();
+        if (s.reopenSurveyBtn != null) s.reopenSurveyBtn.SetActive(false);
+        if (s.onboardCanvas != null) s.onboardCanvas.SetActive(true);
+        s.ShowOnly(s.surveyPopup);
+        return true;
+    }
+
+    // 리모컨에서 불편 부위 하나를 고르면 큰 화면 '분석받기'처럼 추천 코스 결과 창을 띄운다.
+    // 결과 창이 없으면 false (부르는 쪽이 바로 코스를 시작한다).
+    public static bool ShowResultFromRemote(string pain, out string title)
+    {
+        title = "";
+        if (instance == null || instance.resultPopup == null) return false;
+        var s = instance;
+        foreach (var b in s.activeButtons) s.TurnOffButton(b); // 큰 화면에서 눌러 둔 선택은 지운다
+        s.activeButtons.Clear();
+        s.picked.Clear();
+        s.picked.Add(pain);
+        IsFreeMode = false;
+        Summary = pain;
+        s.BuildRoute(out title, out string route, out string tip);
+        s.lastRouteText = route;
+        if (s.resultTitleText != null) s.resultTitleText.text = title;
+        if (s.resultRouteText != null) s.resultRouteText.text = route;
+        if (s.resultTipText != null) s.resultTipText.text = tip;
+        if (s.onboardCanvas != null) s.onboardCanvas.SetActive(true);
+        s.ShowOnly(s.resultPopup);
+        return true;
+    }
+
+    // 결과 창의 '추천 코스로 시작하기'를 리모컨에서 누른 것과 같다
+    public static bool StartRouteFromRemote()
+    {
+        if (instance == null || instance.routeSteps.Count == 0) return false;
+        instance.StartRecommendedRoute();
+        return true;
+    }
+
+    // 온보딩 창 안에서 Welcome·설문·결과 중 하나만 켠다 (Btn_ReopenSurvey의 OnClick과 같은 순서)
+    void ShowOnly(GameObject popup)
+    {
+        var welcome = onboardCanvas != null ? onboardCanvas.transform.Find("WelcomePopup") : null;
+        if (welcome != null) welcome.gameObject.SetActive(false);
+        if (surveyPopup != null) surveyPopup.SetActive(popup == surveyPopup);
+        if (resultPopup != null) resultPopup.SetActive(popup == resultPopup);
+    }
+
     // [추가] 아이패드가 현재 코스 단계를 보여주기 위한 읽기 전용 값
     public static bool HasRoute => instance != null && instance.routeSteps.Count > 0;
     public static int StepNumber => instance == null ? 0 : instance.routeStepIndex + 1;

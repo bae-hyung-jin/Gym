@@ -108,3 +108,38 @@
   - 새 설문·짝짓기 말고 다른 기능은 가져오지 않았다.
   - 레그 익스텐션 태블릿은 main에서도 위치(-8.4, 0, 8.1)는 그대로이고 각도만 90°에서 165°로 돌렸다. 그래도 가리면 위치를 따로 옮겨야 한다.
 - 플레이로 확인하지는 않았다. 다시 빌드한 `build_web`은 서버에 올리지 않았다.
+
+## 리모컨으로 맞춤 코스(불편 부위 → 추천 결과 → 기구 체험) 가기 (2026-12-17)
+
+**증상**: 큰 화면을 마우스로 누르면 '맞춤 코스 선택' → 불편 부위 선택 → 추천 운동(결과 창) → 코스 시작이 정상이다. 아이패드 리모컨(서버 `~/public/remote` = `Tools/remote2`)으로는 그 화면으로 가지 못했다.
+
+**원인** (리모컨 페이지가 아니라 게임 쪽 `GymRemoteController`가 보내는 화면 문제)
+- 리모컨이 모르는 type(다중 선택 등)은 없다. 리모컨은 `PublishUi`가 보내는 `step`·`title`·`sub`·`options`(버튼 목록)만 그린다.
+- 예전 흐름은 다음과 같았다.
+  1. `gym_parts`에서 `part_survey`를 누른다.
+  2. `DismissOnboardingIfNeeded()` → `DoorSurvey.StartFreeExplore()`가 큰 화면 온보딩(설문) 창을 닫고 자유 탐색 모드로 바꾼다.
+  3. 리모컨에만 `gym_survey`(pain_* 5개, 한 개 고르기)가 뜬다.
+  4. 부위를 누르면 `StartRoute` → `DoorSurvey.StartRouteFor`가 결과 창 없이 바로 코스를 시작한다.
+- 그래서 큰 화면에는 설문 창·추천 결과 창이 한 번도 뜨지 않고, 리모컨에도 '추천 운동' 단계가 없었다. 큰 화면과 리모컨의 흐름이 서로 달랐다.
+
+**고친 곳** (게임 쪽에서 버튼을 보내는 방식으로 맞췄다)
+- `DoorSurvey.cs`: 리모컨용 입구 3개와 도우미 1개를 넣었다.
+  - `OpenSurveyFromRemote()`: 큰 화면 `Btn_ReopenSurvey` OnClick과 같은 순서다. 운동을 조용히 끝내고 `OnBoardCanvas`를 켠 뒤, `WelcomePopup`·`ResultPopup`을 끄고 `SurveyPopup`을 켠다.
+  - `ShowResultFromRemote(pain, out title)`: 큰 화면 '분석받기'(`OnClickAnalyze`)와 같이 `BuildRoute`로 코스를 만들고, 결과 창(`ResultPopup`)에 제목·코스·안내를 채워 띄운다. 큰 화면에서 눌러 둔 선택은 지운다.
+  - `StartRouteFromRemote()`: 결과 창의 '추천 코스로 시작하기'(`StartRecommendedRoute`)와 같다.
+  - `ShowOnly(popup)`: 온보딩 창 안에서 Welcome·설문·결과 중 하나만 켠다.
+- `GymRemoteController.cs`
+  - `part_survey`: 큰 화면 설문 창을 열고 리모컨 `gym_survey`를 보인다. 큰 화면 창을 닫지 않는다.
+  - `pain_*`: `ShowRouteResult`로 큰 화면에 결과 창을 띄우고, 리모컨에 새 화면 `gym_result`를 보낸다.
+    - 제목은 코스 제목, 부제는 '기구 → 기구 → …'다.
+    - 버튼은 `route_start` '추천 코스로 시작하기'와 `part_survey` '← 다시 고르기'다.
+    - 결과 창이 없으면 예전처럼 바로 코스를 시작한다.
+  - `route_start`: 코스를 시작하고 `gym_route`를 보인다. 거기서 '이 기구 체험하기'(`start_ex`)를 누를 수 있다.
+  - `pain_none`, `back_parts`: 열어 둔 설문·결과 창을 닫고(자유 탐색) 부위 화면으로 간다.
+- `Tools/remote2/remote2.js`: 시험 모드에 `?demo=survey`, `?demo=result`만 더했다. 화면 그리기 코드는 고치지 않았다.
+- 확인한 것
+  - WebGL 빌드에서 컴파일 오류가 없다.
+  - `?demo=` 데이터 5개(parts, intro, measure, survey, result)가 버튼 7개 이하이고, '메인으로'가 보이는 화면과 숨는 화면이 맞다.
+- 확인하지 못한 것
+  - 이 PC에 Playwright가 없고 로컬 서버도 막혀서, 리모컨 화면을 브라우저로 열어 보지 못했다.
+  - 큰 화면과 아이패드를 함께 쓰는 실제 동작도 플레이로 보지 않았다.

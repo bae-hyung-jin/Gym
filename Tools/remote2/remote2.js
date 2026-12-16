@@ -51,7 +51,7 @@ const pairErrorEl = document.getElementById("pair-error");
 const keypadEl = document.getElementById("keypad");
 const homeBtn = document.getElementById("home-btn");
 
-// 시험 모드: ?demo=parts|intro|measure|pair 이면 Firebase 없이 가짜 화면을 그리고, 누른 버튼은 콘솔에만 찍는다
+// 시험 모드: ?demo=parts|intro|measure|survey|result|pair 이면 Firebase 없이 가짜 화면을 그리고, 누른 버튼은 콘솔에만 찍는다
 const DEMO = new URLSearchParams(location.search).get("demo");
 const DEMO_UI = {
   parts: {
@@ -71,6 +71,21 @@ const DEMO_UI = {
     options: [{ id: "start", label: "시작하기" }, { id: "how_to", label: "사용 방법" }],
   },
   measure: { seq: 1, step: "measure", title: "의자 앉았다 일어나기", options: [], info: { remain: 30, count: 5 } },
+  survey: {
+    seq: 1, step: "gym_survey", title: "오늘 불편한 부위가 있으신가요?", sub: "2 / 2 · 몸 상태 체크",
+    options: [
+      { id: "pain_back", label: "허리 (숙이기 불편해요)" },
+      { id: "pain_knee", label: "무릎 (굽히기 불편해요)" },
+      { id: "pain_arm", label: "어깨·팔 (팔을 들기 불편해요)" },
+      { id: "pain_stand", label: "하체·체력 (오래 서 있기 힘들어요)" },
+      { id: "pain_none", label: "불편한 곳 없음 (자유 탐색)" },
+      { id: "back_parts", label: "← 뒤로" },
+    ],
+  },
+  result: {
+    seq: 1, step: "gym_result", title: "허리 부담 없는 좌식 코스예요!", sub: "가슴 밀기 → 허벅지 앞 운동 → 위에서 당기기",
+    options: [{ id: "route_start", label: "추천 코스로 시작하기" }, { id: "part_survey", label: "← 다시 고르기" }],
+  },
 };
 
 // '메인으로' 버튼: 연결 전·번호 화면·기다림 화면, 처음 화면(intro), 목록에 go_intro가 이미 있으면 숨긴다 (자리는 유지)
