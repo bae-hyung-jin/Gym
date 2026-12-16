@@ -114,8 +114,6 @@ public class GymRemoteController : MonoBehaviour
 
         bridge.OptionChosen += StopVoiceOnScreenChange; // [추가] 화면을 바꾸기 전에 앞 화면 음성부터 끊는다 (먼저 등록해야 먼저 실행됨)
         bridge.OptionChosen += OnRemoteOption;
-        DemoVideoPanel.Closed += OnDemoVideoClosed;
-        DemoVideoPanel.Changed += PublishDemoVideo;
 
         // 씬 내 다른 컴포넌트(DoorSurvey, ExerciseStation 등) Start 완료 후 1프레임 뒤에 첫 UI 발행
         yield return null;
@@ -134,8 +132,6 @@ public class GymRemoteController : MonoBehaviour
         if (bridge == null) return;
         bridge.OptionChosen -= StopVoiceOnScreenChange;
         bridge.OptionChosen -= OnRemoteOption;
-        DemoVideoPanel.Closed -= OnDemoVideoClosed;
-        DemoVideoPanel.Changed -= PublishDemoVideo;
     }
 
     void Update()
@@ -366,7 +362,6 @@ public class GymRemoteController : MonoBehaviour
         // 버튼 문구·순서는 큰 화면 왼쪽 위 추천 코스 카드(RouteCard)와 같게 맞춘다
         var opts = new List<RemoteOption>();
         if (!isGx && selectedStation != null) opts.Add(new RemoteOption("start_ex", "이 기구 체험하기"));
-        if (DoorSurvey.ClipFor(step) != null) opts.Add(new RemoteOption("video_cur", "루틴 영상보기"));
         opts.Add(new RemoteOption("route_go", isGx ? "GX룸으로 이동 →" : "기구 앞으로 이동 →"));
         if (DoorSurvey.StepNumber > 1) opts.Add(new RemoteOption("route_prev", "< 이전 단계"));
         if (DoorSurvey.StepNumber < DoorSurvey.StepTotal) opts.Add(new RemoteOption("route_next", "다음 단계 >"));
@@ -603,24 +598,12 @@ public class GymRemoteController : MonoBehaviour
                 ShowGymParts();
                 return;
             case "video_course":
-                DoorSurvey.OpenCourseVideo(0);
+                DoorSurvey.OpenRoutineVideoFromRemote(); // 팝업이 열리면 OnVideoModal로 리모컨 화면이 바뀐다
                 return;
-            case "video_cur":
-                DoorSurvey.OpenCourseVideo(DoorSurvey.StepNumber - 1);
-                return;
-            case "video_replay":
-                if (DemoVideoPanel.Instance != null) DemoVideoPanel.Instance.Replay();
-                return;
-            case "video_prev":
-                if (DemoVideoPanel.Instance != null) DemoVideoPanel.Instance.Prev();
-                return;
-            case "video_next":
-                if (DemoVideoPanel.Instance != null) DemoVideoPanel.Instance.Next();
-                return;
-            case "video_close":
-                if (DemoVideoPanel.Instance != null) DemoVideoPanel.Instance.Close(); // Closed 이벤트로 앞 화면에 돌아간다
-                else OnDemoVideoClosed();
-                return;
+            case "video_prev": DoorSurvey.VideoModalCommand("prev"); return;
+            case "video_replay": DoorSurvey.VideoModalCommand("replay"); return;
+            case "video_next": DoorSurvey.VideoModalCommand("next"); return;
+            case "video_close": DoorSurvey.VideoModalCommand("close"); return;
             case "route_start":
                 if (!DoorSurvey.StartRouteFromRemote()) { ShowGymSurvey(); return; }
                 routeActive = true;
@@ -706,19 +689,21 @@ public class GymRemoteController : MonoBehaviour
             opts);
     }
 
-    // 영상 창이 열리거나 단계가 바뀌면(큰 화면·리모컨 어느 쪽에서 눌러도) 리모컨을 영상 창 버튼과 같게
-    void PublishDemoVideo()
+    [System.Serializable] class VideoModalState { public string state; public int index; public int count; public string label; }
+
+    // 웹 영상 팝업(YouTubeModal.jslib)이 열림·단계 바뀜·닫힘마다 부른다. 리모컨 버튼은 팝업 버튼과 같은 이름·순서.
+    public void OnVideoModal(string json)
     {
-        var p = DemoVideoPanel.Instance;
-        if (p == null) return;
+        var m = JsonUtility.FromJson<VideoModalState>(json);
+        if (m.state == "close") { OnDemoVideoClosed(); return; }
         if (view != RemoteView.GymVideo) videoReturn = view;
         view = RemoteView.GymVideo;
         var opts = new List<RemoteOption>();
-        if (p.Index > 0) opts.Add(new RemoteOption("video_prev", "< 이전 단계"));
-        opts.Add(new RemoteOption("video_replay", "다시 보기"));
-        if (p.Index < p.Count - 1) opts.Add(new RemoteOption("video_next", "다음 단계 >"));
-        opts.Add(new RemoteOption("video_close", "닫기"));
-        bridge.PublishUi("gym_video", p.CurrentTitle, $"영상 {p.Index + 1} / {p.Count} · 큰 화면을 보세요", opts);
+        if (m.count > 1 && m.index > 0) opts.Add(new RemoteOption("video_prev", "< 이전"));
+        if (m.count > 1) opts.Add(new RemoteOption("video_replay", "다시 보기"));
+        if (m.count > 1 && m.index < m.count - 1) opts.Add(new RemoteOption("video_next", "다음 >"));
+        opts.Add(new RemoteOption("video_close", "닫고 헬스장으로 돌아가기"));
+        bridge.PublishUi("gym_video", m.label, m.count > 1 ? $"{m.index + 1} / {m.count} · 큰 화면을 보세요" : "큰 화면을 보세요", opts);
     }
 
     // 큰 화면 '닫기'를 눌러도 리모컨이 앞 화면으로 돌아간다

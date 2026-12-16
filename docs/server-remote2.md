@@ -274,3 +274,21 @@
   - md5: 모두 로컬과 같았다.
   - curl: `/seowon/`, `chest.mp4`, `/remote/`, `remote2.js`, `remote2.css`는 200, `/remote2/`는 404
 - 확인하지 못한 것: 이번 빌드는 브라우저로 열어 보지 않았다.
+
+## 루틴 영상보기를 예전 웹 팝업으로 되돌리고 리모컨도 그 팝업으로 통일 (2026-12-17)
+
+- 형진 요청: Unity 영상 창은 딱딱하다. 예전 '루틴 영상보기'(웹 팝업)로 되돌리고, 다시 보기를 넣는다.
+- 되돌린 것
+  - `AIGym.unity`를 영상 창을 넣기 전(`737d88d`)으로 되돌렸다. 바뀐 것은 `DemoVideoCanvas`뿐이었다.
+  - `DemoVideoPanel.cs`, `DemoVideoUiBuilder.cs`, `HomeDemoPlayer.cs`를 지웠다.
+  - `DoorSurvey.OpenRoutineVideo`는 다시 웹 팝업(`BuildCoursePlaylist` → `OpenYouTubeModal`)을 연다.
+- `YouTubeModal.jslib`
+  - 버튼 줄은 `< 이전 / 단계 이름 / 다시 보기 / 다음 >`이다. '다시 보기'는 새로 넣은 버튼이다.
+  - 열림, 단계 바뀜, 닫힘마다 `MiriBridge.OnVideoModal`로 상태(JSON)를 알린다.
+  - `YouTubeModalCommand(prev|replay|next|close)`로 리모컨이 팝업 버튼을 대신 누른다.
+- 리모컨(`GymRemoteController`)
+  - `gym_result` '루틴 영상보기'(`video_course`)는 큰 화면 결과 창 버튼과 같은 팝업을 연다.
+  - `gym_video`는 팝업 버튼과 같은 이름이다: `< 이전`, `다시 보기`, `다음 >`, `닫고 헬스장으로 돌아가기`.
+  - 큰 화면에서 넘기거나 닫아도 리모컨이 따라간다.
+  - 큰 화면 코스 카드에 영상 버튼이 없어서 `gym_route`의 영상 버튼을 뺐다.
+- 빌드: 컴파일 오류 0개, 98.4 MB

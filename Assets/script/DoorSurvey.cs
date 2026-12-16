@@ -90,19 +90,17 @@ public class DoorSurvey : MonoBehaviour
     // 코스 단계 이름 → 시범 영상 id (없으면 null, GX룸 등)
     public static string ClipFor(string step) => MachineClips.TryGetValue(ExerciseStation.MachineLabel(step), out var clip) ? clip : null;
 
-    // 추천 코스의 영상 있는 단계를 DemoVideoPanel에 연다. fromStep(0부터)과 같거나 뒤의 첫 영상부터. 문구는 결과 창과 같은 "n단계 · 쉬운 이름 (기구)".
-    public static bool OpenCourseVideo(int fromStep)
+    // 리모컨 '루틴 영상보기' = 큰 화면 결과 창 '루틴 영상보기'와 같은 웹 팝업
+    public static void OpenRoutineVideoFromRemote() { if (instance != null) instance.OpenRoutineVideo(); }
+
+    // 리모컨이 웹 팝업 버튼을 대신 누른다: prev, replay, next, close
+    public static void VideoModalCommand(string cmd)
     {
-        var items = new List<(string label, string clip)>();
-        int start = -1;
-        for (int i = 0; i < lastBuiltSteps.Count; i++)
-        {
-            string clip = ClipFor(lastBuiltSteps[i]);
-            if (clip == null) continue;
-            if (start < 0 && i >= fromStep) start = items.Count;
-            items.Add(($"{i + 1}단계 · {ExerciseStation.StepLabelWithMachine(lastBuiltSteps[i])}", clip));
-        }
-        return DemoVideoPanel.ShowCourse(items, start < 0 ? 0 : start);
+#if UNITY_WEBGL && !UNITY_EDITOR
+        YouTubeModalCommand(cmd);
+#else
+        Debug.Log($"[온보딩] 영상 팝업 명령(에디터에는 팝업 없음): {cmd}");
+#endif
     }
 
     // 결과 창 루틴 글자와 같은 줄들 (리모컨 gym_result 부제)
@@ -134,6 +132,7 @@ public class DoorSurvey : MonoBehaviour
 #if UNITY_WEBGL && !UNITY_EDITOR
     // [추가] Assets/Plugins/WebGL/YouTubeModal.jslib 안의 인앱 유튜브 팝업 함수 연결
     [DllImport("__Internal")] static extern void OpenYouTubeModal(string url, string title);
+    [DllImport("__Internal")] static extern void YouTubeModalCommand(string cmd);
 #endif
 
     // 트레이너에게 질문할 때 같이 보낸다.
@@ -675,8 +674,6 @@ public class DoorSurvey : MonoBehaviour
     public void OpenRoutineVideo()
     {
         if (searchingVideo) return; // 검색 중 중복 클릭 방지
-
-        if (OpenCourseVideo(0)) return; // 큰 화면·리모컨이 같은 Unity 영상 창(DemoVideoPanel)을 쓴다
 
         string playlist = BuildCoursePlaylist();
         if (playlist.Length > 0)

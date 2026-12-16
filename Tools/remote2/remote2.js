@@ -88,10 +88,10 @@ const DEMO_UI = {
     options: [{ id: "route_start", label: "추천 코스 시작하기" }, { id: "video_course", label: "루틴 영상보기" }, { id: "part_survey", label: "← 다시 고르기" }],
   },
   video: {
-    seq: 1, step: "gym_video", title: "2단계 · 허벅지 안쪽 운동 (힙 어덕션) 시범 영상", sub: "영상 2 / 4 · 큰 화면을 보세요",
+    seq: 1, step: "gym_video", title: "2단계 · 허벅지 안쪽 운동 (힙 어덕션)", sub: "2 / 4 · 큰 화면을 보세요",
     options: [
-      { id: "video_prev", label: "< 이전 단계" }, { id: "video_replay", label: "다시 보기" },
-      { id: "video_next", label: "다음 단계 >" }, { id: "video_close", label: "닫기" },
+      { id: "video_prev", label: "< 이전" }, { id: "video_replay", label: "다시 보기" },
+      { id: "video_next", label: "다음 >" }, { id: "video_close", label: "닫고 헬스장으로 돌아가기" },
     ],
   },
 };
