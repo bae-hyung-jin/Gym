@@ -66,6 +66,8 @@ namespace MiriSquat
         [Range(0.05f, 0.6f)] [SerializeField] float weakLevel = 0.25f;    // 이 아래면 '힘이 약해요'
         [Range(0.05f, 0.6f)] [SerializeField] float relaxLevel = 0.20f;   // 펴기 단계에서 이 아래로 내려가야 '잘 폈어요'
         [Range(0.3f, 1f)] [SerializeField] float holdRatioForSuccess = 0.7f; // 3초 중 70%(2.1초) 이상 유지하면 성공
+        [Tooltip("아이패드 '목표 낮추기/높이기' 한 번에 바뀌는 양")]
+        [Range(0.01f, 0.2f)] [SerializeField] float targetStep = 0.05f;
 
         public Phase CurrentPhase { get; private set; } = Phase.Off;
         public bool IsActive => CurrentPhase != Phase.Off;
@@ -151,6 +153,8 @@ namespace MiriSquat
                 case Phase.Attach:
                     if (id == "ready") EnterCalibrate();
                     else if (id == "prev") ExitToIdle();
+                    else if (id == "target_down") ChangeTarget(-1);
+                    else if (id == "target_up") ChangeTarget(+1);
                     break;
 
                 case Phase.Calibrate:
@@ -164,9 +168,21 @@ namespace MiriSquat
                     if (id == "again") Begin(skipAttach: true); // 센서는 이미 붙어 있으니 기준값부터 다시
                     else if (id == "squat") { StopGrip(); if (flow != null) flow.StartSquatFromGrip(); }
                     else if (id == "home") ExitToIdle();
+                    else if (id == "target_down") ChangeTarget(-1);
+                    else if (id == "target_up") ChangeTarget(+1);
                     break;
             }
         }
+
+        // 아이패드에서 목표 힘(막대의 목표선)을 바꾼다. 쥐는 중에는 바꾸지 않고 준비·결과 화면에서만 받는다.
+        void ChangeTarget(int dir)
+        {
+            targetLevel = Mathf.Clamp(Mathf.Round((targetLevel + dir * targetStep) * 100f) / 100f, weakLevel + 0.05f, 0.9f);
+            if (CurrentPhase == Phase.Attach) PublishAttach();
+            else if (CurrentPhase == Phase.Result) PublishResult();
+        }
+
+        string TargetLabel => $"목표 힘 {Mathf.RoundToInt(targetLevel * 100f)}%";
 
         // 직원 F4: 센서 붙이기 단계 건너뛰기
         public void SkipAttach()
@@ -192,11 +208,7 @@ namespace MiriSquat
             ShowGroups(attach: true, exercise: false, result: false);
             titleText.SetText("주먹 꽉 쥐기");
             guideText.SetText("직원이 아래팔 안쪽(손목과 팔꿈치 사이)에\n근력센서를 붙여 드려요.");
-            Publish("grip_attach", "아래팔에 센서를 붙여요", SensorSub(), new List<RemoteOption>
-            {
-                new RemoteOption("ready", "다 붙였어요"),
-                new RemoteOption("prev", "← 뒤로"),
-            });
+            PublishAttach();
             Speech.Say("주먹 꽉 쥐기를 해 볼게요. 직원이 아래팔에 센서를 붙여 드려요. 다 붙이면 다 붙였어요 버튼을 눌러 주세요.");
         }
 
@@ -359,19 +371,39 @@ namespace MiriSquat
             else comment = "처음엔 누구나 어려워요. 매일 조금씩 쥐었다 펴면 좋아져요.";
             resultCommentText.SetText(comment);
 
-            Publish("grip_result", "수고하셨어요!", $"3초 유지 성공 {SuccessCount}/{totalReps}회", new List<RemoteOption>
-            {
-                new RemoteOption("again", "한 번 더"),
-                new RemoteOption("squat", "앉았다 일어나기 하기"),
-                new RemoteOption("home", "처음으로"),
-            });
+            PublishResult();
             Speech.Say($"수고하셨어요! {totalReps}번 중 {SuccessCount}번 3초를 버텼어요. {comment}");
+        }
+
+        void PublishAttach()
+        {
+            Publish("grip_attach", "아래팔에 센서를 붙여요", $"{SensorSub()}\n{TargetLabel}", new List<RemoteOption>
+            {
+                new RemoteOption("ready", "다 붙였어요"),
+                new RemoteOption("target_down", "목표 낮추기"),
+                new RemoteOption("target_up", "목표 높이기"),
+                new RemoteOption("prev", "← 뒤로"),
+            });
+        }
+
+        void PublishResult()
+        {
+            var options = new List<RemoteOption> { new RemoteOption("again", "한 번 더") };
+            // GripStation(주먹 쥐기 전용 씬)에서는 스쿼트로 넘어가지 않는다
+            if (flow == null || !flow.StartInGrip) options.Add(new RemoteOption("squat", "앉았다 일어나기 하기"));
+            options.Add(new RemoteOption("target_down", "목표 낮추기"));
+            options.Add(new RemoteOption("target_up", "목표 높이기"));
+            options.Add(new RemoteOption("home", "처음으로"));
+            Publish("grip_result", "수고하셨어요!", $"3초 유지 성공 {SuccessCount}/{totalReps}회\n다음 {TargetLabel}", options);
         }
 
         void ExitToIdle()
         {
             StopGrip();
-            if (flow != null) flow.GoIdle();
+            if (flow == null) return;
+            // GripStation에서는 대기 화면이 곧 주먹 쥐기라 메인(intro)으로 나간다
+            if (flow.StartInGrip) flow.OnGoMain();
+            else flow.GoIdle();
         }
 
         // ============================================================
@@ -390,7 +422,7 @@ namespace MiriSquat
             {
                 case Phase.Attach:
                     sensorStateText.SetText(connected ? "센서 연결됨 · 주먹을 쥐면 막대가 올라가요" : "센서 연결 확인 중이에요");
-                    if (remoteBridge != null) remoteBridge.UpdateSub(SensorSub());
+                    if (remoteBridge != null) remoteBridge.UpdateSub($"{SensorSub()}\n{TargetLabel}");
                     break;
 
                 case Phase.Squeeze:

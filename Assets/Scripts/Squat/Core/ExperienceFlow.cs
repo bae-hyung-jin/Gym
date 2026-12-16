@@ -49,6 +49,9 @@ namespace MiriSquat
         [SerializeField] bool useThighSensor = false;
         [Tooltip("허벅지 센서 전용 표시(3D 허벅지, 근육 게이지 등). useThighSensor가 꺼져 있으면 숨긴다")]
         [SerializeField] GameObject[] thighSensorObjects;
+        [Tooltip("GripStation 씬에서 켠다. 대기 화면 대신 바로 주먹 꽉 쥐기로 시작하고, 뒤로·처음으로는 메인(intro)으로 간다")]
+        [SerializeField] bool startInGrip = false;
+        public bool StartInGrip => startInGrip && gripCoach != null;
 
         [Header("▼ [기본 6패널 (기존 씬 호환)]")]
         [SerializeField] GameObject panelSafety;
@@ -180,15 +183,7 @@ namespace MiriSquat
 
             AutoBindProfileButtons();
             GoIdle();
-            if (OpenGripOnStart)
-            {
-                OpenGripOnStart = false;
-                EnterGrip();
-            }
         }
-
-        // 첫 화면 '주먹 꽉 쥐기' 버튼(SceneLoader.LoadGripStation)이 켠다. 한 번 쓰면 끈다.
-        public static bool OpenGripOnStart;
 
         void Update()
         {
@@ -350,6 +345,12 @@ namespace MiriSquat
             {
                 muscleActivation.SetRecording(false);
                 muscleActivation.ResetCalibration();
+            }
+
+            if (StartInGrip)
+            {
+                EnterGrip();
+                return;
             }
 
             SetStep(Step.Idle);

@@ -2655,14 +2655,14 @@ MonoBehaviour:
         m_CallState: 2
       - m_Target: {fileID: 1787072058}
         m_TargetAssemblyTypeName: SceneLoader, Assembly-CSharp
-        m_MethodName: LoadGripStation
-        m_Mode: 1
+        m_MethodName: LoadSceneAsync
+        m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: 
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: 
+          m_StringArgument: GripStation
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &1216127738
