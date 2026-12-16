@@ -56,6 +56,7 @@ public class GymRemoteController : MonoBehaviour
         GymAtMachine,
         GymExercising,
         GymBenefit,
+        HowTo,
     }
 
     RemoteBridge bridge;
@@ -132,7 +133,9 @@ public class GymRemoteController : MonoBehaviour
     void Update()
     {
         if (bridge == null) return;
-        if (view == RemoteView.Intro || view == RemoteView.GxStudio || view == RemoteView.None) return;
+        // 큰 화면에서 '사용 방법' 창을 마우스로 닫으면 리모컨도 첫 화면으로 돌아간다
+        if (view == RemoteView.HowTo && (howToPopup == null || !howToPopup.activeInHierarchy)) { ShowIntro(); return; }
+        if (view == RemoteView.Intro || view == RemoteView.GxStudio || view == RemoteView.HowTo || view == RemoteView.None) return;
 
         // 1) 운동 종료 후 유머 생활 도움 팝업이 뜨면 아이패드도 즉시 확인 버튼 화면으로 전환
         bool benefitOpen = WorkoutBenefitPopup.AnyOpen;
@@ -216,18 +219,51 @@ public class GymRemoteController : MonoBehaviour
         view = RemoteView.Intro;
         bridge.PublishUi(
             "intro",
-            "미리와봄에 오신 걸 환영해요!",
-            "원하시는 체험을 눌러 주세요",
+            "미리와봄",
+            "어르신들의 건강생활을 보다 쉽게",
             IntroOptions());
     }
 
-    // 첫 화면의 센서 체험 버튼과 같게: 의자 버튼(Btn_SquatStation)의 Interactable이 꺼져 있으면 리모컨에도 내지 않는다
+    // 큰 화면 첫 화면(intro Card)의 버튼과 같은 이름·순서. 의자 버튼(Btn_SquatStation)의 Interactable이 꺼져 있으면 리모컨에도 내지 않는다
     static List<RemoteOption> IntroOptions()
     {
-        var options = new List<RemoteOption> { new RemoteOption("go_gym", "체험 시작하기") };
-        if (!SquatLockedOnIntro()) options.Add(new RemoteOption("go_squat", "의자 앉았다 일어나기 (AI 코칭)"));
-        options.Add(new RemoteOption("go_grip", "주먹 꽉 쥐기 (근력센서)"));
+        var options = new List<RemoteOption>
+        {
+            new RemoteOption("go_gym", "체험 시작하기"),
+            new RemoteOption("how_to", "사용 방법 보기"),
+        };
+        if (!SquatLockedOnIntro()) options.Add(new RemoteOption("go_squat", "의자 앉았다 일어나기"));
+        options.Add(new RemoteOption("go_grip", "주먹 꽉 쥐기"));
         return options;
+    }
+
+    GameObject howToPopup;
+
+    // 큰 화면의 '사용 방법 보기' 버튼을 그대로 눌러 같은 창(HowToPopup)을 연다
+    void ShowHowTo()
+    {
+        var open = GameObject.Find("사용방법보기");
+        var button = open != null ? open.GetComponent<UnityEngine.UI.Button>() : null;
+        if (button == null) { ShowIntro(); return; }
+        button.onClick.Invoke();
+        howToPopup = GameObject.Find("HowToPopup");
+        view = RemoteView.HowTo;
+        bridge.PublishUi("how_to", "사용 방법 안내", "큰 화면의 안내를 읽어 보세요", // 큰 화면 HowToPopup 제목·버튼과 같은 문구
+            new List<RemoteOption> { new RemoteOption("how_to_close", "확인했어요") });
+    }
+
+    // HowToPopup의 닫기 버튼(btn)을 눌러 큰 화면과 같은 방식으로 닫는다
+    void CloseHowTo()
+    {
+        if (howToPopup != null && howToPopup.activeInHierarchy)
+        {
+            UnityEngine.UI.Button close = null;
+            foreach (var b in howToPopup.GetComponentsInChildren<UnityEngine.UI.Button>())
+                if (b.name == "btn") close = b;
+            if (close != null) close.onClick.Invoke();
+            else howToPopup.SetActive(false);
+        }
+        ShowIntro();
     }
 
     static bool SquatLockedOnIntro()
@@ -449,6 +485,12 @@ public class GymRemoteController : MonoBehaviour
                 WorkoutBenefitPopup.CloseIfOpen();
                 if (ExerciseStation.ActiveStation != null) ExerciseStation.ActiveStation.StopFromRemote();
                 SceneManager.LoadScene("GripStation");
+                return;
+            case "how_to":
+                ShowHowTo();
+                return;
+            case "how_to_close":
+                CloseHowTo();
                 return;
             case "go_intro":
                 WorkoutBenefitPopup.CloseIfOpen();

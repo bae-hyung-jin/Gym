@@ -32,6 +32,7 @@
 | [../Assets/README.md](../Assets/README.md) | 직접 만든 스크립트 구조와 수정 방법 |
 | [../Assets/TODO_Roadmap.md](../Assets/TODO_Roadmap.md) | 2026-11-24~25 로드맵·체크리스트 (Unity `.meta`가 붙어 있어 그대로 둠) |
 | [sensor-buttons-2026-12-16.md](sensor-buttons-2026-12-16.md) | 2026-12-16 | 의자·주먹 쥐기 버튼 시연용으로 열기, 리모컨 부위 화면에 주먹 쥐기 추가, 서버 반영 |
+| [remote-screens.md](remote-screens.md) | 2026-12-16 | 리모컨 화면이 어디서 만들어지는지(웹 페이지 + Unity가 보내는 버튼), 고치는 곳, 리모컨/큰 화면 차이 수정 |
 | [../Tools/server/README.md](../Tools/server/README.md) | 웹서버 HTTPS(nginx) 설정 |
 | [../Tools/pi/README.md](../Tools/pi/README.md) | 라즈베리파이5 키오스크 배포 |
 
