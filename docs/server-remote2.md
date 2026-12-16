@@ -215,3 +215,24 @@
   - 영상이 재생되는지, 특히 아이패드·크롬에서 소리 없는 자동 재생이 되는지
   - 영상 창이 결과 창과 코스 카드 위에 바르게 뜨는지
 - 리모컨 화면은 `?demo=` 데이터만 node로 확인했다. 이 PC에는 Playwright가 없어서 브라우저로 열어 보지 못했다.
+
+## 서버 배포: 시범 영상 (2026-12-17 05:39 KST)
+
+- 올린 빌드: `557c7f6`(시범 영상 기능, 영상 12개 포함, `build_web` 82 MB)
+- 백업: `~/backups/2026-12-17_0539_before-demo-video/`에 `seowon`, `remote`를 통째로 복사하고, `diff -rq`로 같은지 확인했다.
+- 키 검사: 키가 든 것은 `miri/config.js`의 Firebase `apiKey`뿐이었고, Gemini 키는 없었다. `remoteUrl`은 `.../s202210674/remote/`이다.
+- 올린 것
+  - `build_web` → `~/public/seowon`
+  - `Tools/remote2`의 파일 3개 → `~/public/remote` (서버 `config.js`는 그대로 뒀다)
+  - `public/remote2`는 만들지 않았다. 홈페이지 파일은 건드리지 않았다.
+- 확인
+  - md5: `seowon` 파일 23개와 `remote` 파일 3개가 로컬과 모두 같았다.
+  - curl로 열어 본 결과
+    - `/seowon/` 200
+    - `RoutineVideos/leg_ext.mp4` 200
+    - `RoutineVideos/chair_stand.mp4` 200
+    - `/remote/`, `remote2.js`, `remote2.css` 200
+    - `/remote2/` 404
+- 남은 것
+  - 서버 `seowon/StreamingAssets/RoutineVideos`에 옛 이름 영상 11개(`*_a/_b/_c.mp4`)가 남아 있다. 새 빌드는 이 파일을 쓰지 않는다.
+  - 지우려면 형진 확인 뒤 지운다. 백업 폴더에도 같은 파일이 있다.
