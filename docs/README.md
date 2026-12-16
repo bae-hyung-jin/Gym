@@ -17,6 +17,7 @@
 | [merge-log-2026-12-16.md](merge-log-2026-12-16.md) | 2026-12-16 | PR #8·#10·#9·#11·#4 머지 기록, 충돌 해결, #9 서버 반영 순서 |
 | [sensor-buttons-2026-12-16.md](sensor-buttons-2026-12-16.md) | 2026-12-16 | 의자·주먹 쥐기 버튼 시연용으로 열기, 리모컨 부위 화면에 주먹 쥐기 추가, 서버 반영 |
 | [remote-screens.md](remote-screens.md) | 2026-12-16 | 리모컨 화면이 어디서 만들어지는지(웹 페이지 + Unity가 보내는 버튼), 고치는 곳, 리모컨/큰 화면 차이 수정 |
+| [merge-log-2026-12-17.md](merge-log-2026-12-17.md) | 2026-12-17 | routine-videos-new·gym-parts-grip-button·태블릿 백업을 `main`으로 병합, 충돌 해결, 지워도 되는 브랜치 목록 |
 
 ## 기능 설명
 
