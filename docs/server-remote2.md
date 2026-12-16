@@ -235,3 +235,31 @@
     - `/remote2/` 404
 - 남은 것
   - 서버 `seowon/StreamingAssets/RoutineVideos`에 남아 있던 옛 이름 영상 11개(`*_a/_b/_c.mp4`)는 형진 확인 뒤 지웠다(05:4x). 지우기 전에 백업 폴더의 같은 파일과 `cmp`로 같은지 확인했고, 새 이름 12개만 남았다.
+
+## 시범 영상 창을 큰 화면·리모컨 하나로 맞춤 (2026-12-17)
+
+- **증상:** 형진 확인 결과, 큰 화면과 리모컨의 영상과 UI가 달랐다.
+  - 큰 화면 결과 창 '루틴 영상보기'는 예전 웹 팝업(jslib, 코스 전체를 이어서 재생)을 열었다.
+  - 리모컨 '▶ n단계 영상'은 새 Unity 창(한 단계만, 다시 보기/닫기)을 열었다.
+  - 루틴 글자도 달랐다. 큰 화면은 `1단계 · 앉아서 가슴 운동 (체스트프레스)`, 리모컨은 `1. 앉아서 가슴 운동`이었다.
+  - 시작 버튼 문구도 달랐다. 큰 화면은 '추천 코스 시작하기', 리모컨은 '추천 코스로 시작하기'였다.
+- **고친 것: Unity 창 하나로 통일했다.**
+  - `DemoVideoPanel`
+    - 코스 목록을 받아 영상 있는 단계를 차례로 보여 준다.
+    - 버튼: `< 이전 단계 / 다시 보기 / 다음 단계 > / 닫기`
+    - 첫 단계에서는 이전 단계 버튼을, 마지막 단계에서는 다음 단계 버튼을 끈다.
+    - `Changed` 이벤트가 있다.
+  - `DemoVideoUiBuilder`로 `DemoVideoCanvas`를 다시 만들었다. 버튼 4개는 OnClick을 `Prev/Replay/Next/Close`에 연결했다.
+  - `DoorSurvey`
+    - `OpenRoutineVideo`(큰 화면 '루틴 영상보기')가 먼저 `OpenCourseVideo(0)`로 Unity 창을 연다. 창이 없을 때만 예전 웹 팝업을 연다.
+    - `RouteLines()`는 결과 창 루틴 글자와 같은 줄들을 준다.
+  - `GymRemoteController`
+    - `gym_result`
+      - 부제: `RouteLines()`
+      - 버튼: '추천 코스 시작하기', '루틴 영상보기'(`video_course`), '← 다시 고르기'
+    - `gym_route`: '루틴 영상보기'(`video_cur`)는 지금 단계부터 보여 준다.
+    - `gym_video`: 영상 창 버튼과 같은 이름·순서다(`video_prev/replay/next/close`). 큰 화면에서 열거나 넘기거나 닫아도 `Changed`/`Closed`로 리모컨이 따라간다.
+    - 단계별 `video_{n}` 버튼은 없앴다.
+  - `Tools/remote2`
+    - `remote2.css` `.sub`에 `white-space: pre-line`을 더했다. 루틴을 줄마다 보이게 하려는 것이다.
+    - `remote2.js`의 `?demo=result`, `?demo=video`를 새 버튼에 맞췄다.

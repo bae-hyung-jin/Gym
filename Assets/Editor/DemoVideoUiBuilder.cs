@@ -52,9 +52,14 @@ public static class DemoVideoUiBuilder
         Place(raw.rectTransform, card.transform, new Vector2(0, 10), new Vector2(1280, 720));
         raw.enabled = false;
         var placeholder = NewText("Placeholder", card.transform, new Vector2(0, 10), new Vector2(1200, 300), 44, Color.white, "");
-        var replay = NewButton("Btn_Replay", card.transform, new Vector2(-220, -420), "다시 보기", Yellow, Navy);
-        var close = NewButton("Btn_Close", card.transform, new Vector2(220, -420), "닫기", Navy, Color.white);
+        // 리모컨 gym_video 버튼과 같은 이름·순서
+        var prev = NewButton("Btn_Prev", card.transform, new Vector2(-495, -420), "< 이전 단계", Yellow, Navy);
+        var replay = NewButton("Btn_Replay", card.transform, new Vector2(-165, -420), "다시 보기", Yellow, Navy);
+        var next = NewButton("Btn_Next", card.transform, new Vector2(165, -420), "다음 단계 >", Yellow, Navy);
+        var close = NewButton("Btn_Close", card.transform, new Vector2(495, -420), "닫기", Navy, Color.white);
+        UnityEventTools.AddPersistentListener(prev.onClick, panelComp.Prev);
         UnityEventTools.AddPersistentListener(replay.onClick, panelComp.Replay);
+        UnityEventTools.AddPersistentListener(next.onClick, panelComp.Next);
         UnityEventTools.AddPersistentListener(close.onClick, panelComp.Close);
 
         var so = new SerializedObject(panelComp);
@@ -63,6 +68,8 @@ public static class DemoVideoUiBuilder
         so.FindProperty("title").objectReferenceValue = title;
         so.FindProperty("placeholder").objectReferenceValue = placeholder;
         so.FindProperty("player").objectReferenceValue = player;
+        so.FindProperty("prevButton").objectReferenceValue = prev;
+        so.FindProperty("nextButton").objectReferenceValue = next;
         so.ApplyModifiedPropertiesWithoutUndo();
 
         panel.gameObject.SetActive(false);
@@ -107,11 +114,11 @@ public static class DemoVideoUiBuilder
 
     static Button NewButton(string name, Transform parent, Vector2 pos, string label, Color bg, Color fg)
     {
-        var img = NewImage(name, parent, pos, new Vector2(380, 110), bg);
+        var img = NewImage(name, parent, pos, new Vector2(310, 110), bg);
         img.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
         img.type = Image.Type.Sliced;
         var btn = img.gameObject.AddComponent<Button>();
-        NewText("Text", img.transform, Vector2.zero, new Vector2(380, 110), 48, fg, label);
+        NewText("Text", img.transform, Vector2.zero, new Vector2(310, 110), 44, fg, label);
         return btn;
     }
 }

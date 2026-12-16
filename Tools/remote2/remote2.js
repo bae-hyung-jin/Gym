@@ -83,16 +83,16 @@ const DEMO_UI = {
     ],
   },
   result: {
-    seq: 1, step: "gym_result", title: "허리 부담 없는 좌식 코스예요!", sub: "1. 가슴 밀기 · 2. 팔 굽히기 · 3. 위에서 당기기 · 4. GX룸 의자 스트레칭",
-    options: [
-      { id: "route_start", label: "추천 코스로 시작하기" },
-      { id: "video_0", label: "▶ 1단계 영상" }, { id: "video_1", label: "▶ 2단계 영상" }, { id: "video_2", label: "▶ 3단계 영상" },
-      { id: "part_survey", label: "← 다시 고르기" },
-    ],
+    seq: 1, step: "gym_result", title: "허리를 편안하게 지키는 좌식 균형 코스예요!",
+    sub: "1단계 · 앉아서 가슴 운동 (체스트프레스)\n2단계 · 허벅지 안쪽 운동 (힙 어덕션)\n3단계 · 허벅지 앞 운동 (레그 익스텐션)\n4단계 · 팔 운동 (암컬 머신)",
+    options: [{ id: "route_start", label: "추천 코스 시작하기" }, { id: "video_course", label: "루틴 영상보기" }, { id: "part_survey", label: "← 다시 고르기" }],
   },
   video: {
-    seq: 1, step: "gym_video", title: "가슴 밀기 시범 영상", sub: "큰 화면에서 영상을 보세요",
-    options: [{ id: "video_replay", label: "다시 보기" }, { id: "video_close", label: "닫기" }],
+    seq: 1, step: "gym_video", title: "2단계 · 허벅지 안쪽 운동 (힙 어덕션) 시범 영상", sub: "영상 2 / 4 · 큰 화면을 보세요",
+    options: [
+      { id: "video_prev", label: "< 이전 단계" }, { id: "video_replay", label: "다시 보기" },
+      { id: "video_next", label: "다음 단계 >" }, { id: "video_close", label: "닫기" },
+    ],
   },
 };
 

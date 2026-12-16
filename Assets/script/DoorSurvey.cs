@@ -87,8 +87,32 @@ public class DoorSurvey : MonoBehaviour
         { "풀업바", "pullup" },
     };
 
-    // 코스 단계 이름 → 시범 영상 id (없으면 null, GX룸 등). 리모컨 '영상 보기'가 쓴다.
+    // 코스 단계 이름 → 시범 영상 id (없으면 null, GX룸 등)
     public static string ClipFor(string step) => MachineClips.TryGetValue(ExerciseStation.MachineLabel(step), out var clip) ? clip : null;
+
+    // 추천 코스의 영상 있는 단계를 DemoVideoPanel에 연다. fromStep(0부터)과 같거나 뒤의 첫 영상부터. 문구는 결과 창과 같은 "n단계 · 쉬운 이름 (기구)".
+    public static bool OpenCourseVideo(int fromStep)
+    {
+        var items = new List<(string label, string clip)>();
+        int start = -1;
+        for (int i = 0; i < lastBuiltSteps.Count; i++)
+        {
+            string clip = ClipFor(lastBuiltSteps[i]);
+            if (clip == null) continue;
+            if (start < 0 && i >= fromStep) start = items.Count;
+            items.Add(($"{i + 1}단계 · {ExerciseStation.StepLabelWithMachine(lastBuiltSteps[i])}", clip));
+        }
+        return DemoVideoPanel.ShowCourse(items, start < 0 ? 0 : start);
+    }
+
+    // 결과 창 루틴 글자와 같은 줄들 (리모컨 gym_result 부제)
+    public static string RouteLines()
+    {
+        var lines = new List<string>();
+        for (int i = 0; i < lastBuiltSteps.Count; i++)
+            lines.Add($"{i + 1}단계 · {ExerciseStation.StepLabelWithMachine(lastBuiltSteps[i])}");
+        return string.Join("\n", lines);
+    }
 
     // [추가] 인스펙터에서 검수된 유튜브 영상 여러 개를 관리하기 위한 구조체
     [System.Serializable]
@@ -651,6 +675,8 @@ public class DoorSurvey : MonoBehaviour
     public void OpenRoutineVideo()
     {
         if (searchingVideo) return; // 검색 중 중복 클릭 방지
+
+        if (OpenCourseVideo(0)) return; // 큰 화면·리모컨이 같은 Unity 영상 창(DemoVideoPanel)을 쓴다
 
         string playlist = BuildCoursePlaylist();
         if (playlist.Length > 0)
