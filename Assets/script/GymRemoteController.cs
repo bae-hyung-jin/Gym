@@ -6,7 +6,7 @@ using MiriSquat;
 
 // [추가] intro / AIGym / GXStudio 씬에서도 아이패드 리모컨(Firebase)을 자동 연동해
 // 어르신이 키보드·마우스 없이 큰 버튼 터치만으로 기구 구경·체험·유머 팝업 닫기까지 할 수 있게 제어한다.
-// (SquatStation은 자체 MiriBridge + ExperienceFlow를 사용하므로 절대 간섭하지 않음)
+// (SquatStation·GripStation은 자체 MiriBridge + ExperienceFlow를 사용하므로 절대 간섭하지 않음)
 public class GymRemoteController : MonoBehaviour
 {
     struct MachineChoice
@@ -86,7 +86,7 @@ public class GymRemoteController : MonoBehaviour
     static void AttachIfNeeded(Scene scene)
     {
         string s = scene.name ?? "";
-        // SquatStation은 자체 MiriBridge + ExperienceFlow가 담당하므로 건드리지 않는다.
+        // SquatStation·GripStation은 자체 MiriBridge + ExperienceFlow가 담당하므로 건드리지 않는다.
         if (string.Equals(s, "SquatStation", System.StringComparison.OrdinalIgnoreCase)) return;
         if (FindFirstObjectByType<ExperienceFlow>() != null) return;
         if (GameObject.Find("MiriBridge") != null) return;
@@ -218,11 +218,23 @@ public class GymRemoteController : MonoBehaviour
             "intro",
             "미리와봄에 오신 걸 환영해요!",
             "원하시는 체험을 눌러 주세요",
-            new List<RemoteOption>
-            {
-                new RemoteOption("go_gym",   "체험 시작하기"),
-                new RemoteOption("go_squat", "의자 앉았다 일어나기 (AI 코칭)"),
-            });
+            IntroOptions());
+    }
+
+    // 첫 화면의 센서 체험 버튼과 같게: 의자 버튼(Btn_SquatStation)의 Interactable이 꺼져 있으면 리모컨에도 내지 않는다
+    static List<RemoteOption> IntroOptions()
+    {
+        var options = new List<RemoteOption> { new RemoteOption("go_gym", "체험 시작하기") };
+        if (!SquatLockedOnIntro()) options.Add(new RemoteOption("go_squat", "의자 앉았다 일어나기 (AI 코칭)"));
+        options.Add(new RemoteOption("go_grip", "주먹 꽉 쥐기 (근력센서)"));
+        return options;
+    }
+
+    static bool SquatLockedOnIntro()
+    {
+        var go = GameObject.Find("Btn_SquatStation");
+        var button = go != null ? go.GetComponent<UnityEngine.UI.Button>() : null;
+        return button != null && !button.interactable;
     }
 
     void ShowGxStudio()
@@ -417,9 +429,15 @@ public class GymRemoteController : MonoBehaviour
                 SceneManager.LoadScene("AIGym");
                 return;
             case "go_squat":
+                if (SquatLockedOnIntro()) return;
                 WorkoutBenefitPopup.CloseIfOpen();
                 if (ExerciseStation.ActiveStation != null) ExerciseStation.ActiveStation.StopFromRemote();
                 SceneManager.LoadScene("SquatStation");
+                return;
+            case "go_grip":
+                WorkoutBenefitPopup.CloseIfOpen();
+                if (ExerciseStation.ActiveStation != null) ExerciseStation.ActiveStation.StopFromRemote();
+                SceneManager.LoadScene("GripStation");
                 return;
             case "go_intro":
                 WorkoutBenefitPopup.CloseIfOpen();

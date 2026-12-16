@@ -207,7 +207,7 @@ public class TrainerAppear : MonoBehaviour
         if (asking) return;
         asking = true;
         label.text = "AI 트레이너: 안녕하세요, 잠시만요...";
-        client.Ask($"[참고: 손님이 입장 전에 불편하다고 고른 자세는 '{DoorSurvey.Summary}'. 해당되면 조심하라는 말을 한 마디만 넣을 것]\n" +
+        client.AskKorean($"[참고: 손님이 입장 전에 불편하다고 고른 자세는 '{DoorSurvey.Summary}'. 해당되면 조심하라는 말을 한 마디만 넣을 것]\n" +
                    $"손님이 {machineName} 기구 앞으로 다가왔다. 지금 내가 시범을 보이고 있다고 말하며, 이 운동이 어디에 좋은지와 천천히 하라는 말을 두 문장으로 안내해 줘. 영어 단어나 괄호()는 절대 쓰지 말고 순수 한국어로만 답해.", reply =>
         {
             asking = false;
@@ -215,6 +215,8 @@ public class TrainerAppear : MonoBehaviour
             {
                 reply = $"반갑습니다! {machineName} 운동 시범을 보여드릴게요. 등을 펴고 천천히 당겨보세요.";
             }
+            reply = TrainerVoice.Clean(reply); // 화면 글자와 음성이 같은 문장을 쓰게
+            if (reply.Length == 0) reply = $"반갑습니다! {machineName} 운동 시범을 보여드릴게요. 등을 펴고 천천히 당겨보세요.";
             cached = reply;
             if (near) { label.text = "AI 트레이너: " + reply; voice?.Say(reply); }
         });

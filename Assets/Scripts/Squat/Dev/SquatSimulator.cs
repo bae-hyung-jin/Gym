@@ -7,6 +7,7 @@ namespace MiriSquat
 {
     // [추가] 에디터 Play 모드에서 웹캠·Firebase 없이 의자 스쿼트와 근전도를 시뮬레이션하는 컴포넌트
     // Space: 앉기(0.8초 170°->90°), 떼면 일어서기 / A: 좌우 불균형 / L: 상체 숙임 / H: 사람 안 보임
+    // G: 주먹 꽉 쥐기(왼쪽 채널 = 아래팔 센서 EMG가 최고값으로 오름, 떼면 내려감)
     public class SquatSimulator : MonoBehaviour
     {
         [Header("▼ [시뮬레이터 활성화]")]
@@ -26,6 +27,7 @@ namespace MiriSquat
         float prevAngle;
         float poseTimer;
         float emgTimer;
+        float gripEffort;
 
         bool IsActive =>
 #if UNITY_EDITOR
@@ -48,6 +50,7 @@ namespace MiriSquat
             bool keyAsym = IsKeyHeld(SimKey.A);
             bool keyLean = IsKeyHeld(SimKey.L);
             bool keyHide = IsKeyHeld(SimKey.H);
+            bool keyGrip = IsKeyHeld(SimKey.G);
 
             float speed = Mathf.Abs(standAngle - sitAngle) / Mathf.Max(0.1f, transitionSeconds);
             float target = keySit ? sitAngle : standAngle;
@@ -86,6 +89,9 @@ namespace MiriSquat
                 float depth01 = Mathf.InverseLerp(standAngle, sitAngle, currentAngle);
                 float motion01 = Mathf.Clamp01(Mathf.Abs(currentAngle - prevAngle) / Mathf.Max(0.1f, speed * Time.deltaTime));
                 float effort = Mathf.Clamp01(depth01 * 0.72f + motion01 * 0.38f);
+                // 주먹 쥐기: G를 누르는 동안 왼쪽(아래팔) 채널 힘이 서서히 오르고, 떼면 서서히 내려간다
+                gripEffort = Mathf.MoveTowards(gripEffort, keyGrip ? 1f : 0f, 0.35f);
+                float effortL = Mathf.Max(effort, gripEffort);
 
                 float noiseL = Mathf.PerlinNoise(Time.time * 3.1f, 1.3f) * 90f;
                 float noiseR = Mathf.PerlinNoise(Time.time * 3.1f, 7.7f) * 90f;
@@ -95,7 +101,7 @@ namespace MiriSquat
 
                 var emg = new EmgFrame
                 {
-                    l = Mathf.Clamp(emgRest + (emgPeak - emgRest) * effort * lBias + noiseL, 0f, 4095f),
+                    l = Mathf.Clamp(emgRest + (emgPeak - emgRest) * effortL * lBias + noiseL, 0f, 4095f),
                     r = Mathf.Clamp(emgRest + (emgPeak - emgRest) * effort * rBias + noiseR, 0f, 4095f),
                     ms = (long)(Time.time * 1000f),
                 };
@@ -103,7 +109,7 @@ namespace MiriSquat
             }
         }
 
-        enum SimKey { Space, A, L, H }
+        enum SimKey { Space, A, L, H, G }
 
         static bool IsKeyHeld(SimKey key)
         {
@@ -117,6 +123,7 @@ namespace MiriSquat
                     case SimKey.A:     return kb.aKey.isPressed;
                     case SimKey.L:     return kb.lKey.isPressed;
                     case SimKey.H:     return kb.hKey.isPressed;
+                    case SimKey.G:     return kb.gKey.isPressed;
                 }
             }
             return false;
@@ -127,6 +134,7 @@ namespace MiriSquat
                 case SimKey.A:     return Input.GetKey(KeyCode.A);
                 case SimKey.L:     return Input.GetKey(KeyCode.L);
                 case SimKey.H:     return Input.GetKey(KeyCode.H);
+                case SimKey.G:     return Input.GetKey(KeyCode.G);
                 default:           return false;
             }
 #endif

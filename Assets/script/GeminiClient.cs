@@ -136,6 +136,25 @@ public class GeminiClient : MonoBehaviour
     // 질문 하나를 보내고 답(또는 오류 문구)을 onDone으로 돌려준다.
     public void Ask(string question, Action<string> onDone) => StartCoroutine(AskRoutine(question, onDone));
 
+    // 화면에 띄우고 읽어 줄 코칭용: 한국어로만 답하게 하고, 영어·베트남어 같은 라틴 문자 단어가 섞이면 한 번 다시 묻는다.
+    // 그래도 섞이면 "[오류] 외국어"를 돌려줘 부르는 쪽이 기구별 기본 문구를 쓰게 한다.
+    const string KoreanOnlyRule = "\n반드시 한국어로만 답해. 영어나 베트남어 등 다른 언어 단어는 한 글자도 쓰지 마.";
+
+    public void AskKorean(string question, Action<string> onDone)
+    {
+        Ask(question + KoreanOnlyRule, first =>
+        {
+            if (first.StartsWith("[오류]") || !HasForeignWord(first)) { onDone(first); return; }
+            Debug.LogWarning("[GeminiClient] 외국어가 섞여 다시 요청합니다: " + first);
+            Ask(question + KoreanOnlyRule, second =>
+                onDone(second.StartsWith("[오류]") || !HasForeignWord(second) ? second : "[오류] 외국어"));
+        });
+    }
+
+    // 라틴 문자(악센트 문자 포함: sâu 등)가 한 글자라도 있으면 true
+    public static bool HasForeignWord(string text) =>
+        System.Text.RegularExpressions.Regex.IsMatch(text ?? "", "[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]");
+
     IEnumerator AskRoutine(string question, Action<string> onDone)
     {
         if (!CanCall)
