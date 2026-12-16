@@ -11,6 +11,7 @@ using UnityEngine.InputSystem;
 namespace MiriSquat
 {
     // P3-5: 의자 스쿼트 13단계 체험 상태 기계 (아이패드 리모컨 · 모니터 버튼 · 직원 키 단일 처리)
+    // 2026-12-16: 처음 화면에서 '주먹 꽉 쥐기'(GripCoach)로 갈 수 있다. 허벅지 밴드가 없어 useThighSensor 기본값은 끔(카메라만으로 스쿼트)
     // 4-5 상태: idle -> safety -> condition_age -> condition_sex -> condition_discomfort
     //           -> sensor -> practice -> countdown -> test <-> paused -> result -> save_nick -> saved
     public class ExperienceFlow : MonoBehaviour
@@ -30,6 +31,7 @@ namespace MiriSquat
             Result = 10,
             SaveNick = 11,
             Saved = 12,
+            Grip = 13, // 주먹 꽉 쥐기 (GripCoach가 진행)
         }
 
         [Header("▼ [핵심 컴포넌트 연결]")]
@@ -40,6 +42,13 @@ namespace MiriSquat
         [SerializeField] RecordStore recordStore;
         [SerializeField] RecordBoardView recordBoardView;
         [SerializeField] StationHud stationHud;
+
+        [Header("▼ [주먹 꽉 쥐기 · 근력센서 (2026-12-16)]")]
+        [SerializeField] GripCoach gripCoach; // 비우면 같은 오브젝트에서 찾는다. 없으면 처음 화면에 '주먹 쥐기' 버튼이 안 나온다
+        [Tooltip("허벅지 밴드로 근력센서를 붙일 때만 켠다. 끄면 스쿼트는 센서 단계 없이 카메라만으로 진행한다")]
+        [SerializeField] bool useThighSensor = false;
+        [Tooltip("허벅지 센서 전용 표시(3D 허벅지, 근육 게이지 등). useThighSensor가 꺼져 있으면 숨긴다")]
+        [SerializeField] GameObject[] thighSensorObjects;
 
         [Header("▼ [기본 6패널 (기존 씬 호환)]")]
         [SerializeField] GameObject panelSafety;
@@ -119,6 +128,7 @@ namespace MiriSquat
             if (recordStore == null) recordStore = GetComponent<RecordStore>() ?? RecordStore.Instance;
             if (recordBoardView == null) recordBoardView = GetComponent<RecordBoardView>();
             if (stationHud == null) stationHud = GetComponent<StationHud>();
+            if (gripCoach == null) gripCoach = GetComponent<GripCoach>();
         }
 
         void OnEnable()
@@ -161,6 +171,12 @@ namespace MiriSquat
                 }
             }
             if (recordStore == null) recordStore = RecordStore.Instance;
+
+            if (thighSensorObjects != null)
+            {
+                foreach (var go in thighSensorObjects)
+                    if (go != null) go.SetActive(useThighSensor);
+            }
 
             AutoBindProfileButtons();
             GoIdle();
@@ -232,7 +248,12 @@ namespace MiriSquat
             {
                 case Step.Idle:
                     if (id == "start") EnterSafety();
+                    else if (id == "grip") EnterGrip();
                     else if (id == "prev") OnGoMain();
+                    break;
+
+                case Step.Grip:
+                    if (gripCoach != null) gripCoach.HandleOption(id);
                     break;
 
                 case Step.Safety:
@@ -255,7 +276,8 @@ namespace MiriSquat
                 case Step.ConditionDiscomfort:
                     if (id == "prev") { EnterConditionSex(); break; }
                     ApplyDiscomfort(id);
-                    EnterSensor();
+                    if (useThighSensor) EnterSensor();
+                    else EnterPractice();
                     break;
 
                 case Step.Sensor:
@@ -295,6 +317,7 @@ namespace MiriSquat
         {
             StopActiveRoutines();
             Speech.Stop();
+            if (gripCoach != null && gripCoach.IsActive) gripCoach.StopGrip();
 
             AgeGroup = "70-74";
             Sex = "F";
@@ -322,9 +345,30 @@ namespace MiriSquat
             }
 
             SetStep(Step.Idle);
-            Publish("idle", "안녕하세요! 운동 체험을 해 볼까요?", "",
-                new List<RemoteOption> { new RemoteOption("start", "네, 시작할게요"), new RemoteOption("prev", "메인으로") });
-            Speech.Say("안녕하세요! 의자 앉았다 일어나기 체험을 해 볼까요? 옆의 아이패드를 눌러 주세요.");
+            var idleOptions = new List<RemoteOption> { new RemoteOption("start", "앉았다 일어나기") };
+            if (gripCoach != null) idleOptions.Add(new RemoteOption("grip", "주먹 꽉 쥐기"));
+            idleOptions.Add(new RemoteOption("prev", "메인으로"));
+            Publish("idle", "안녕하세요! 운동 체험을 해 볼까요?", "", idleOptions);
+            Speech.Say(gripCoach != null
+                ? "안녕하세요! 앉았다 일어나기나 주먹 꽉 쥐기 체험을 해 볼까요? 옆의 아이패드를 눌러 주세요."
+                : "안녕하세요! 의자 앉았다 일어나기 체험을 해 볼까요? 옆의 아이패드를 눌러 주세요.");
+        }
+
+        // 주먹 꽉 쥐기: 근력센서 코칭은 GripCoach가 맡고, 여기서는 스쿼트 화면을 모두 숨긴다
+        void EnterGrip()
+        {
+            if (gripCoach == null) return;
+            StopActiveRoutines();
+            if (counter != null) counter.SetCounting(false);
+            if (pauseOverlay != null) pauseOverlay.SetActive(false);
+            SetStep(Step.Grip);
+            gripCoach.Begin();
+        }
+
+        // GripCoach 결과 화면의 '앉았다 일어나기 하기'
+        public void StartSquatFromGrip()
+        {
+            EnterSafety();
         }
 
         void EnterSafety()
@@ -414,13 +458,21 @@ namespace MiriSquat
                 counter.ResetCount();
             }
 
-            practiceGuideText.SetText("허벅지 센서를 맞추고 있어요.\n2초만 가만히 앉아 계세요.");
-            Speech.Say("잠시 가만히 앉아 계세요. 센서를 맞추고 있어요.");
-            if (muscleActivation != null) muscleActivation.BeginRestCalibration();
+            if (useThighSensor)
+            {
+                practiceGuideText.SetText("허벅지 센서를 맞추고 있어요.\n2초만 가만히 앉아 계세요.");
+                Speech.Say("잠시 가만히 앉아 계세요. 센서를 맞추고 있어요.");
+                if (muscleActivation != null) muscleActivation.BeginRestCalibration();
+            }
+            else
+            {
+                practiceGuideText.SetText("의자에 편하게 앉아 계세요.\n카메라가 몸을 찾고 있어요.");
+                Speech.Say("잠시 의자에 편하게 앉아 계세요.");
+            }
 
             yield return new WaitForSeconds(practiceRestCalibSeconds);
 
-            if (muscleActivation != null)
+            if (useThighSensor && muscleActivation != null)
             {
                 muscleActivation.EndRestCalibration();
                 muscleActivation.BeginPracticePeakCapture();
@@ -478,7 +530,7 @@ namespace MiriSquat
                     counter.ResetCount();
                     counter.SetCounting(true);
                 }
-                if (muscleActivation != null)
+                if (useThighSensor && muscleActivation != null)
                 {
                     muscleActivation.ResetRecording();
                     muscleActivation.SetRecording(true);
@@ -487,7 +539,7 @@ namespace MiriSquat
             else
             {
                 if (counter != null) counter.SetCounting(true);
-                if (muscleActivation != null) muscleActivation.SetRecording(true);
+                if (useThighSensor && muscleActivation != null) muscleActivation.SetRecording(true);
             }
 
             if (pauseOverlay != null) pauseOverlay.SetActive(false);
@@ -570,11 +622,13 @@ namespace MiriSquat
             lastFinalCount = counter != null ? counter.Count : 0;
             string[] tags = counter != null ? counter.GetDistinctFeedbackTags().ToArray() : Array.Empty<string>();
 
-            float avgL = muscleActivation != null ? muscleActivation.AvgLeft : 0f;
-            float avgR = muscleActivation != null ? muscleActivation.AvgRight : 0f;
-            float peakL = muscleActivation != null ? muscleActivation.PeakLeft : 0f;
-            float peakR = muscleActivation != null ? muscleActivation.PeakRight : 0f;
-            bool hadEmg = muscleActivation != null && (muscleActivation.IsConnected || peakL > 0.01f || peakR > 0.01f);
+            // 허벅지 센서를 쓰지 않으면(useThighSensor 끔) 근육 카드에 아래팔 신호가 섞이지 않게 0으로 넘긴다
+            bool thigh = useThighSensor && muscleActivation != null;
+            float avgL = thigh ? muscleActivation.AvgLeft : 0f;
+            float avgR = thigh ? muscleActivation.AvgRight : 0f;
+            float peakL = thigh ? muscleActivation.PeakLeft : 0f;
+            float peakR = thigh ? muscleActivation.PeakRight : 0f;
+            bool hadEmg = thigh && (muscleActivation.IsConnected || peakL > 0.01f || peakR > 0.01f);
 
             if (resultCard != null)
             {
@@ -675,6 +729,11 @@ namespace MiriSquat
         // F4: 센서 단계 건너뛰기 (근전도 없이 진행)
         public void SkipSensorStep()
         {
+            if (CurrentStep == Step.Grip)
+            {
+                if (gripCoach != null) gripCoach.SkipAttach();
+                return;
+            }
             if (CurrentStep == Step.Sensor)
             {
                 Speech.Say("허벅지 띠 없이 카메라만으로 진행할게요.");
@@ -689,6 +748,11 @@ namespace MiriSquat
         // F2: 근전도 기준값 다시 맞추기
         public void RecalibrateEmg()
         {
+            if (CurrentStep == Step.Grip)
+            {
+                if (gripCoach != null) gripCoach.Recalibrate();
+                return;
+            }
             if (muscleActivation == null) return;
             if (recalibRoutine != null) StopCoroutine(recalibRoutine);
             recalibRoutine = StartCoroutine(RecalibrateEmgRoutine());
@@ -732,7 +796,7 @@ namespace MiriSquat
         {
             if (CurrentStep == Step.ConditionAge) EnterConditionSex();
             else if (CurrentStep == Step.ConditionSex) EnterConditionDiscomfort();
-            else if (CurrentStep == Step.ConditionDiscomfort) EnterSensor();
+            else if (CurrentStep == Step.ConditionDiscomfort) { if (useThighSensor) EnterSensor(); else EnterPractice(); }
             else if (CurrentStep == Step.Sensor) EnterPractice();
         }
 
