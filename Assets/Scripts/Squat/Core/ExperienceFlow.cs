@@ -354,13 +354,11 @@ namespace MiriSquat
             }
 
             SetStep(Step.Idle);
-            var idleOptions = new List<RemoteOption> { new RemoteOption("start", "앉았다 일어나기") };
-            if (gripCoach != null) idleOptions.Add(new RemoteOption("grip", "주먹 꽉 쥐기"));
-            idleOptions.Add(new RemoteOption("prev", "메인으로"));
-            Publish("idle", "안녕하세요! 운동 체험을 해 볼까요?", "", idleOptions);
-            Speech.Say(gripCoach != null
-                ? "안녕하세요! 앉았다 일어나기나 주먹 꽉 쥐기 체험을 해 볼까요? 옆의 아이패드를 눌러 주세요."
-                : "안녕하세요! 의자 앉았다 일어나기 체험을 해 볼까요? 옆의 아이패드를 눌러 주세요.");
+            // 큰 화면은 대기 단계에 panelSafety('의자 앉았다 일어나기 체험', '시작할게요')와 오른쪽 위 '메인으로'를 보여 준다. 리모컨도 같은 버튼만 낸다.
+            // 주먹 쥐기는 첫 화면의 '주먹 꽉 쥐기'(GripStation)로 간다.
+            var idleOptions = new List<RemoteOption> { new RemoteOption("start", "시작할게요"), new RemoteOption("prev", "메인으로") };
+            Publish("idle", "의자 앉았다 일어나기 체험", "의자에 깊숙이 앉고, 발은 어깨너비로 바닥에 붙여 주세요", idleOptions);
+            Speech.Say("안녕하세요! 의자 앉았다 일어나기 체험을 해 볼까요? 준비되면 시작할게요를 눌러 주세요.");
         }
 
         // 주먹 꽉 쥐기: 근력센서 코칭은 GripCoach가 맡고, 여기서는 스쿼트 화면을 모두 숨긴다
@@ -384,10 +382,11 @@ namespace MiriSquat
         {
             StopActiveRoutines();
             SetStep(Step.Safety);
+            // 큰 화면은 대기와 같은 panelSafety('시작할게요')를 보여 준다
             Publish("safety", "시작하기 전에 확인해 주세요",
                 "의자에 깊숙이 앉고 발은 어깨너비로 바닥에 붙여 주세요",
-                new List<RemoteOption> { new RemoteOption("ok", "확인했어요"), new RemoteOption("prev", "← 뒤로") });
-            Speech.Say("의자에 깊숙이 앉고, 발은 어깨너비로 바닥에 붙여 주세요. 무릎이나 허리가 아프면 바로 멈춰도 됩니다. 확인했어요 버튼을 눌러 주세요.");
+                new List<RemoteOption> { new RemoteOption("ok", "시작할게요"), new RemoteOption("prev", "← 뒤로") });
+            Speech.Say("의자에 깊숙이 앉고, 발은 어깨너비로 바닥에 붙여 주세요. 무릎이나 허리가 아프면 바로 멈춰도 됩니다. 시작할게요 버튼을 눌러 주세요.");
         }
 
         void EnterConditionAge()
