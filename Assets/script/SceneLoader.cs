@@ -18,6 +18,13 @@ public class SceneLoader : MonoBehaviour
         SceneManager.LoadScene(sceneName);
     }
 
+    // 첫 화면 '주먹 꽉 쥐기' 버튼: SquatStation을 열고 바로 주먹 쥐기 화면부터 시작한다
+    public void LoadGripStation()
+    {
+        MiriSquat.ExperienceFlow.OpenGripOnStart = true;
+        LoadSceneAsync("SquatStation");
+    }
+
     public void LoadSceneAsync(string sceneName)
     {
         if (isLoading) return;

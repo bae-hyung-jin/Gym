@@ -180,7 +180,15 @@ namespace MiriSquat
 
             AutoBindProfileButtons();
             GoIdle();
+            if (OpenGripOnStart)
+            {
+                OpenGripOnStart = false;
+                EnterGrip();
+            }
         }
+
+        // 첫 화면 '주먹 꽉 쥐기' 버튼(SceneLoader.LoadGripStation)이 켠다. 한 번 쓰면 끈다.
+        public static bool OpenGripOnStart;
 
         void Update()
         {
