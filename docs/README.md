@@ -30,6 +30,7 @@
 | 문서 | 내용 |
 |---|---|
 | [branches.md](branches.md) | 지금 브랜치와, 2026-12-13에 정리한 옛 브랜치(보관 태그)의 내용 |
+| [git-branch-guide.md](git-branch-guide.md) | 브랜치(분기)를 왜 쓰는지, 만들기·합치기·지우기 명령과 Unity 주의할 점 |
 
 ## 다른 폴더에 있는 문서
 
