@@ -43,3 +43,5 @@
 빌드 때 줄바꿈(LF/CRLF)만 바뀐 파일 7개(`Mobile_RPAsset`, `UniversalRenderPipelineGlobalSettings`, `EditorBuildSettings`, `GraphicsSettings`, `ShaderGraphSettings`, `ProjectAuditorSettings`, probuilder `Settings.json`)는 내용 변경이 없어 커밋에 들어가지 않았다.
 
 빌드 결과: Unity 6000.6.8f1 batchmode, 컴파일 오류 0개, 성공(10.4분, 90.2 MB 보고, `build_web` 폴더 74 MB). 서버 업로드와 실기기 확인은 아직 하지 않았다.
+
+`go_intro`가 리모컨에서 유니티까지 가는 흐름도는 [remote2.md](remote2.md)의 "'메인으로' 동작 흐름"에 있다.
