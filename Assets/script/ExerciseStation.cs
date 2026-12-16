@@ -409,6 +409,14 @@ public class ExerciseStation : MonoBehaviour
         End();
     }
 
+    // '맞춤 코스 선택'처럼 다른 화면으로 넘어갈 때: 운동을 끝내되 마무리 음성·결과 팝업은 띄우지 않는다 (한 횟수는 기록)
+    public void StopQuietly()
+    {
+        if (!active) return;
+        AutoDemoMode = false;
+        End(quiet: true);
+    }
+
     // [추가] 아이패드 리모컨 '다른 각도 보기' 버튼으로 3D 근육 관찰 시점 회전
     public void RotateCameraFromRemote(float deltaYaw)
     {
@@ -751,7 +759,7 @@ public class ExerciseStation : MonoBehaviour
         }
     }
 
-    void End()
+    void End(bool quiet = false)
     {
         active = false; InUse = false; AutoDemoMode = false; endedFrame = Time.frameCount;
         if (activeStation == this) activeStation = null;
@@ -781,7 +789,7 @@ public class ExerciseStation : MonoBehaviour
         if (trainer != null)
         {
             trainer.StopCoaching();
-            if (reps > 0)
+            if (reps > 0 && !quiet)
                 trainer.SayCoaching(reps >= targetReps
                     ? $"{reps}회 모두 하셨어요! 정말 잘하셨습니다. 이제 편하게 쉬세요. 불편한 곳이 있으면 현장 선생님과 먼저 이야기하세요."
                     : $"{reps}회 하셨어요. 수고하셨습니다! 불편한 곳이 있으면 현장 선생님과 먼저 이야기하세요.");
@@ -791,7 +799,7 @@ public class ExerciseStation : MonoBehaviour
         {
             SessionLog.Add(FriendlyMachineName(machineName), reps);
             // [수정] 씬 Reload 여부와 무관하게 운동 종료 시 유머 실생활 일러스트 팝업이 100% 뜨도록 호출
-            WorkoutBenefitPopup.ShowOrCreate(machineName, reps, font);
+            if (!quiet) WorkoutBenefitPopup.ShowOrCreate(machineName, reps, font);
         }
     }
 }
