@@ -701,6 +701,8 @@ public class ExerciseStation : MonoBehaviour
         player.SetExerciseUiHidden(true); // [추가] 우측 하단 '시점 고정' 버튼 즉시 숨김
 
         // 기구를 0프레임으로 맞춘 뒤 기존 시범 캐릭터의 정확한 Hips 위치를 읽고 시범자만 완벽 숨김
+        // 기구가 화면 밖이면(CullUpdateTransforms) Update(0)이 본을 안 움직여 엉덩이·레버 위치가 옛 값이 된다. 맞춤 코스처럼 기구 앞으로 가지 않고 바로 시작할 때 생긴다.
+        machine.cullingMode = AnimatorCullingMode.AlwaysAnimate;
         machine.enabled = true; machine.speed = 0f;
         machine.Play(machineAnimState, 0, 0f);
         machine.Update(0f);

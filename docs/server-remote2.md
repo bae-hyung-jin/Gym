@@ -88,3 +88,23 @@
     - `/s202210674/remote2/` 404(없음)
   - 서버 `seowon/miri/config.js`의 `remoteUrl`이 `.../s202210674/remote/`이다.
 - 되돌리기: 백업 폴더의 `seowon`, `remote`, `remote2`를 `~/public/`에 다시 복사한다.
+
+## 맞춤 코스 '이 기구 체험하기' 자세 오류와 태블릿 위치 (2026-12-17)
+
+**증상**: 아이패드 리모컨에서 '맞춤 코스' → '이 기구 체험하기'(레그 익스텐션)를 누르면 사람이 의자에 앉기는 하지만, 다리가 발목 패드 뒤로 들어가지 않고 노란 다리 레버가 무릎 옆에서 앞으로 튀어나와 보였다. 설명 태블릿(스탠드)도 기구 앞에서 사람을 가렸다.
+
+**원인**
+- 앉히는 코드는 두 길 모두 같다. 리모컨 `start_ex` → `ExerciseStation.StartFromRemote()` → `Begin()`. 기구도 같은 `FindStationByKeyword("익스텐션")`으로 찾는다.
+- 두 길의 차이는 하나다. 자유 체험은 기구를 고를 때 `TeleportPlayerToStation`으로 사람을 기구 앞(관찰 자리)에 먼저 옮긴다. 맞춤 코스는 옮기지 않고 그 자리에서 바로 시작한다.
+- `Begin()`은 기구 Animator를 0프레임으로 맞춘 뒤(`machine.Update(0f)`) 시범자 엉덩이(`demoHips`) 위치를 읽고, 그 자리에 사람 엉덩이를 맞춘다.
+- 그런데 기구 Animator가 `CullUpdateTransforms`(씬 `m_CullingMode: 1`)라서, 기구가 카메라에 안 보이면 `Update(0f)`가 뼈를 움직이지 않는다.
+- 그래서 맞춤 코스처럼 기구가 화면 밖일 때 시작하면 엉덩이 위치를 옛 값으로 읽고, 사람 다리가 패드와 레버에서 어긋난다.
+- 이 문제는 2026-12-02 `9d77e7e`에서 `machine.cullingMode = AnimatorCullingMode.AlwaysAnimate`로 고쳤었다. 하지만 2026-12-03 Unity 자동 커밋 `050944a`가 그 줄을 지웠다. main에도 그 줄이 없어서, main도 같은 문제가 있다.
+
+**고친 곳**
+- `Assets/script/ExerciseStation.cs` `Begin()`: `machine.enabled = true; machine.speed = 0f;` 바로 위에 `machine.cullingMode = AnimatorCullingMode.AlwaysAnimate;`를 넣었다. 기구 0프레임 자세와 엉덩이 위치가 화면에 보이는지와 상관없이 맞게 된다.
+- 태블릿: main의 `76bedba`(태블릿 위치 조정)만 체리픽했다(`8aa0cdc`).
+  - `AIGym.unity`의 `TabletStand_*` 11개 위치·각도만 바꾼다. 바꾼 뒤 11개 모두 main과 같다.
+  - 새 설문·짝짓기 말고 다른 기능은 가져오지 않았다.
+  - 레그 익스텐션 태블릿은 main에서도 위치(-8.4, 0, 8.1)는 그대로이고 각도만 90°에서 165°로 돌렸다. 그래도 가리면 위치를 따로 옮겨야 한다.
+- 플레이로 확인하지는 않았다. 다시 빌드한 `build_web`은 서버에 올리지 않았다.
