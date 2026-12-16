@@ -173,3 +173,45 @@
   - 서버 `remote2.js`에 `./config.js`를 불러오는 줄과 `gym_result`가 들어 있다.
 - 되돌리기: 백업 폴더의 `seowon`, `remote`를 `~/public/`에 다시 복사한다.
 - 남은 확인: 아이패드에서 '맞춤 코스 선택' → 부위 → '추천 코스로 시작하기' → '이 기구 체험하기'가 되는지, 레그 익스텐션 자세와 태블릿 위치가 괜찮은지 실기기에서 본다.
+
+## 리모컨 맞춤 코스에서 기구 시범 영상 보기 (2026-12-17)
+
+**흐름**: 리모컨에서 '맞춤 코스 선택' → 불편한 부위 → 추천 결과(`gym_result`) → '▶ n단계 영상' → 큰 화면에서 시범 영상 재생 → 리모컨 '다시 보기' / '닫기'. 코스를 시작한 뒤에도 현재 단계(`gym_route`)에서 '▶ 시범 영상 보기'를 누를 수 있다.
+
+**영상 파일**
+- 위치: `Assets/StreamingAssets/RoutineVideos/{동작 id}.mp4`
+  - 형진이 `HomeDemo`가 아니라 기존 `RoutineVideos` 폴더에 넣었다. 그래서 이 폴더를 그대로 쓴다.
+  - 옛 이름(`leg_extension_b`, `arm_curl_c` 등) 11개는 지웠다. 그중 10개는 내용이 같고 이름만 바뀐 것이다.
+- 파일 12개: `leg_ext`, `arm_curl`, `chest`(새 영상), `adduct`, `lat`, `leg_curl`, `pullup`, `chair_stand`(새 영상), `leg_press`, `v_squat`, `bench_press`, `stair_climber`
+  - 합계 약 49 MB이고, 가장 큰 파일은 6.4 MB다. GitHub 한 파일 한도 100 MB 안이다.
+- 새 id 4개(`leg_press`, `v_squat`, `bench_press`, `stair_climber`)는 이미 맞춤 코스 단계 이름(파워 레그프레스, V-스쿼트, 플레이트 로디드 벤치프레스, 천국의 계단)과 연결된다.
+- `chair_stand`(의자 앉았다 일어나기)는 맞춤 코스 단계가 아니라 연결하지 않았다. 'GX룸 의자 스트레칭'은 다른 동작이다. `pullup`은 자유 탐색 기구라서 코스에는 나오지 않는다.
+
+**고친 곳**
+- `DoorSurvey.cs`
+  - `MachineClips`를 새 파일 이름으로 바꿨다. 기존 큰 화면 '루틴 영상보기'(웹 팝업으로 이어 재생)도 새 파일을 쓴다.
+  - `ClipFor(step)`를 더했다. 코스 단계 이름을 영상 id로 바꾸고, 영상이 없으면 null을 준다.
+- `HomeDemoPlayer.cs`: main에서 가져왔다. 안내 문구만 '시범 영상은 아직 준비 중이에요.'로 줄였다. `VideoPlayer`가 StreamingAssets 주소를 RawImage에 반복 재생하고, 파일이 없거나 재생에 실패하면 안내 문구를 보인다.
+- `DemoVideoPanel.cs`(새 파일): 영상 창을 열고(`Show`), 다시 보고(`Replay`), 닫는다(`Close`, `Closed` 이벤트).
+- 씬 `AIGym.unity`에 `DemoVideoCanvas`를 더했다.
+  - 구성: 정렬 500, `Panel_DemoVideo`(처음에는 꺼짐), 제목, 영상, 안내 문구, `Btn_Replay`/`Btn_Close`
+  - 두 버튼의 OnClick은 `DemoVideoPanel.Replay`/`Close`에 연결했다.
+  - `Assets/Editor/DemoVideoUiBuilder.cs`(메뉴 Tools > 미리와봄 > 시범 영상 창 만들기)로 한 번 만들어 씬에 저장했다. 실행 중에 UI를 만들지 않는다.
+- `GymRemoteController.cs`
+  - `gym_result`
+    - 부제: 루틴 '1. 가슴 밀기 · 2. …'
+    - 버튼: '추천 코스로 시작하기', 영상이 있는 단계마다 '▶ n단계 영상'(`video_{n-1}`), '← 다시 고르기'
+    - 버튼은 7개 이하다.
+  - `gym_route`: 영상이 있으면 '▶ 시범 영상 보기'(`video_cur`)를 더한다.
+  - 새 화면 `gym_video`: '다시 보기'(`video_replay`)와 '닫기'(`video_close`)가 있다. 닫으면 앞 화면(결과 또는 코스 단계)으로 돌아간다. 큰 화면 '닫기'를 눌러도 리모컨이 같이 돌아간다.
+- `Tools/remote2/remote2.js`: `?demo=result`에 영상 버튼을 넣고 `?demo=video`를 더했다.
+
+**빌드**
+- Unity 6000.6.8f1 batchmode로 빌드했다. 컴파일 오류 0개, 성공(98.5 MB 보고, `build_web` 82 MB, 영상 12개 포함).
+- 앞 빌드보다 약 8 MB 늘었다. 늘어난 만큼은 새 영상 `chest`, `chair_stand`다.
+
+**확인하지 못한 것**
+- 플레이와 실기기 확인은 하지 않았다. 볼 것:
+  - 영상이 재생되는지, 특히 아이패드·크롬에서 소리 없는 자동 재생이 되는지
+  - 영상 창이 결과 창과 코스 카드 위에 바르게 뜨는지
+- 리모컨 화면은 `?demo=` 데이터만 node로 확인했다. 이 PC에는 Playwright가 없어서 브라우저로 열어 보지 못했다.

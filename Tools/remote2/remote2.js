@@ -51,7 +51,7 @@ const pairErrorEl = document.getElementById("pair-error");
 const keypadEl = document.getElementById("keypad");
 const homeBtn = document.getElementById("home-btn");
 
-// 시험 모드: ?demo=parts|intro|measure|survey|result|pair 이면 Firebase 없이 가짜 화면을 그리고, 누른 버튼은 콘솔에만 찍는다
+// 시험 모드: ?demo=parts|intro|measure|survey|result|video|pair 이면 Firebase 없이 가짜 화면을 그리고, 누른 버튼은 콘솔에만 찍는다
 const DEMO = new URLSearchParams(location.search).get("demo");
 const DEMO_UI = {
   parts: {
@@ -83,8 +83,16 @@ const DEMO_UI = {
     ],
   },
   result: {
-    seq: 1, step: "gym_result", title: "허리 부담 없는 좌식 코스예요!", sub: "가슴 밀기 → 허벅지 앞 운동 → 위에서 당기기",
-    options: [{ id: "route_start", label: "추천 코스로 시작하기" }, { id: "part_survey", label: "← 다시 고르기" }],
+    seq: 1, step: "gym_result", title: "허리 부담 없는 좌식 코스예요!", sub: "1. 가슴 밀기 · 2. 팔 굽히기 · 3. 위에서 당기기 · 4. GX룸 의자 스트레칭",
+    options: [
+      { id: "route_start", label: "추천 코스로 시작하기" },
+      { id: "video_0", label: "▶ 1단계 영상" }, { id: "video_1", label: "▶ 2단계 영상" }, { id: "video_2", label: "▶ 3단계 영상" },
+      { id: "part_survey", label: "← 다시 고르기" },
+    ],
+  },
+  video: {
+    seq: 1, step: "gym_video", title: "가슴 밀기 시범 영상", sub: "큰 화면에서 영상을 보세요",
+    options: [{ id: "video_replay", label: "다시 보기" }, { id: "video_close", label: "닫기" }],
   },
 };
 

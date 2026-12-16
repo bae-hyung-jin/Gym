@@ -58,10 +58,13 @@ public class GymRemoteController : MonoBehaviour
         GymExercising,
         GymBenefit,
         HowTo,
+        GymVideo,
     }
 
     RemoteBridge bridge;
     RemoteView view = RemoteView.None;
+    RemoteView videoReturn; // 시범 영상을 닫으면 돌아갈 화면 (추천 결과 또는 코스 단계)
+    string resultTitle = "";
     string currentPart = "part_upper";
     MachineChoice selectedMachine;
     ExerciseStation selectedStation;
@@ -111,6 +114,7 @@ public class GymRemoteController : MonoBehaviour
 
         bridge.OptionChosen += StopVoiceOnScreenChange; // [추가] 화면을 바꾸기 전에 앞 화면 음성부터 끊는다 (먼저 등록해야 먼저 실행됨)
         bridge.OptionChosen += OnRemoteOption;
+        DemoVideoPanel.Closed += OnDemoVideoClosed;
 
         // 씬 내 다른 컴포넌트(DoorSurvey, ExerciseStation 등) Start 완료 후 1프레임 뒤에 첫 UI 발행
         yield return null;
@@ -129,6 +133,7 @@ public class GymRemoteController : MonoBehaviour
         if (bridge == null) return;
         bridge.OptionChosen -= StopVoiceOnScreenChange;
         bridge.OptionChosen -= OnRemoteOption;
+        DemoVideoPanel.Closed -= OnDemoVideoClosed;
     }
 
     void Update()
@@ -359,6 +364,7 @@ public class GymRemoteController : MonoBehaviour
         // 버튼 문구·순서는 큰 화면 왼쪽 위 추천 코스 카드(RouteCard)와 같게 맞춘다
         var opts = new List<RemoteOption>();
         if (!isGx && selectedStation != null) opts.Add(new RemoteOption("start_ex", "이 기구 체험하기"));
+        if (DoorSurvey.ClipFor(step) != null) opts.Add(new RemoteOption("video_cur", "▶ 시범 영상 보기"));
         opts.Add(new RemoteOption("route_go", isGx ? "GX룸으로 이동 →" : "기구 앞으로 이동 →"));
         if (DoorSurvey.StepNumber > 1) opts.Add(new RemoteOption("route_prev", "< 이전 단계"));
         if (DoorSurvey.StepNumber < DoorSurvey.StepTotal) opts.Add(new RemoteOption("route_next", "다음 단계 >"));
@@ -466,6 +472,14 @@ public class GymRemoteController : MonoBehaviour
 
     void OnRemoteOption(string id)
     {
+        // 추천 결과 화면의 '▶ n단계 영상' (video_0, video_1 ...)
+        if (id.StartsWith("video_") && int.TryParse(id.Substring(6), out int stepIndex))
+        {
+            var steps = DoorSurvey.CurrentRouteSteps;
+            if (stepIndex < steps.Count) OpenDemoVideo(steps[stepIndex], RemoteView.GymResult);
+            return;
+        }
+
         switch (id)
         {
             case "go_gym":
@@ -594,6 +608,16 @@ public class GymRemoteController : MonoBehaviour
                 DismissOnboardingIfNeeded();
                 ShowGymParts();
                 return;
+            case "video_cur":
+                OpenDemoVideo(DoorSurvey.StepName, RemoteView.GymRoute);
+                return;
+            case "video_replay":
+                if (DemoVideoPanel.Instance != null) DemoVideoPanel.Instance.Replay();
+                return;
+            case "video_close":
+                if (DemoVideoPanel.Instance != null) DemoVideoPanel.Instance.Close(); // Closed 이벤트로 앞 화면에 돌아간다
+                else OnDemoVideoClosed();
+                return;
             case "route_start":
                 if (!DoorSurvey.StartRouteFromRemote()) { ShowGymSurvey(); return; }
                 routeActive = true;
@@ -660,18 +684,53 @@ public class GymRemoteController : MonoBehaviour
     void ShowRouteResult(string pain)
     {
         if (!DoorSurvey.ShowResultFromRemote(pain, out string title)) { StartRoute(pain); return; }
+        resultTitle = title;
+        PublishRouteResult();
+    }
+
+    // 추천 결과: 부제에 루틴(단계 목록), 영상이 있는 단계마다 '▶ n단계 영상' 버튼 (버튼은 리모컨 한도 7개 안)
+    void PublishRouteResult()
+    {
         view = RemoteView.GymResult;
+        var steps = DoorSurvey.CurrentRouteSteps;
         var names = new List<string>();
-        foreach (var s in DoorSurvey.CurrentRouteSteps) names.Add(ExerciseStation.FriendlyMachineName(s));
+        var opts = new List<RemoteOption> { new RemoteOption("route_start", "추천 코스로 시작하기") };
+        for (int i = 0; i < steps.Count; i++)
+        {
+            names.Add($"{i + 1}. {ExerciseStation.FriendlyMachineName(steps[i])}");
+            if (DoorSurvey.ClipFor(steps[i]) != null && opts.Count < 6) opts.Add(new RemoteOption($"video_{i}", $"▶ {i + 1}단계 영상"));
+        }
+        opts.Add(new RemoteOption("part_survey", "← 다시 고르기"));
         bridge.PublishUi(
             "gym_result",
-            string.IsNullOrEmpty(title) ? "추천 코스" : title,
-            string.Join(" → ", names),
+            string.IsNullOrEmpty(resultTitle) ? "추천 코스" : resultTitle,
+            string.Join(" · ", names),
+            opts);
+    }
+
+    void OpenDemoVideo(string step, RemoteView back)
+    {
+        string label = ExerciseStation.FriendlyMachineName(step);
+        if (!DemoVideoPanel.Show(DoorSurvey.ClipFor(step), label)) return;
+        videoReturn = back;
+        view = RemoteView.GymVideo;
+        bridge.PublishUi(
+            "gym_video",
+            $"{label} 시범 영상",
+            "큰 화면에서 영상을 보세요",
             new List<RemoteOption>
             {
-                new RemoteOption("route_start", "추천 코스로 시작하기"),
-                new RemoteOption("part_survey", "← 다시 고르기"),
+                new RemoteOption("video_replay", "다시 보기"),
+                new RemoteOption("video_close", "닫기"),
             });
+    }
+
+    // 큰 화면 '닫기'를 눌러도 리모컨이 앞 화면으로 돌아간다
+    void OnDemoVideoClosed()
+    {
+        if (view != RemoteView.GymVideo) return;
+        if (videoReturn == RemoteView.GymResult) PublishRouteResult();
+        else ShowGymRoute();
     }
 
     void StartRoute(string pain)

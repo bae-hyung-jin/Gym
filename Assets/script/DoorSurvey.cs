@@ -70,21 +70,25 @@ public class DoorSurvey : MonoBehaviour
         new VideoItem { title = "시니어 의자 스트레칭 (허리·전신 마무리)", tags = "허리, 전신, 스트레칭, GX룸, 시니어", url = "https://www.youtube.com/watch?v=Vm8-ix8r09U" }
     };
 
-    // [추가] 기구별 시범 영상 (Assets/StreamingAssets/RoutineVideos/*.mp4). 키는 ExerciseStation.MachineLabel과 같다. 기구당 1개. _a = 스튜디오, _b = 헬스장, _c = 2026-12-14에 새로 받은 영상
+    // [추가] 기구별 시범 영상 (Assets/StreamingAssets/RoutineVideos/{동작 id}.mp4). 키는 ExerciseStation.MachineLabel과 같다. 기구당 1개.
+    // 2026-12-17 파일 이름을 동작 id로 바꿨다. chair_stand.mp4(의자 앉았다 일어나기)는 맞춤 코스 단계가 아니라 여기 없다.
     static readonly Dictionary<string, string> MachineClips = new()
     {
-        { "레그 익스텐션", "leg_extension_b" },
-        { "암컬 머신", "arm_curl_c" },
-        { "체스트프레스", "chest_press_a" },
-        { "힙 어덕션", "hip_adduction_a" },
-        { "랫풀다운", "lat_pulldown_a" },
-        { "라잉 레그컬", "lying_leg_curl_a" },
-        { "파워 레그프레스", "leg_press_a" },
-        { "V-스쿼트", "v_squat_a" },
-        { "벤치프레스", "bench_press_c" },
-        { "천국의 계단", "stair_climber_c" },
-        { "풀업바", "pullup_c" },
+        { "레그 익스텐션", "leg_ext" },
+        { "암컬 머신", "arm_curl" },
+        { "체스트프레스", "chest" },
+        { "힙 어덕션", "adduct" },
+        { "랫풀다운", "lat" },
+        { "라잉 레그컬", "leg_curl" },
+        { "파워 레그프레스", "leg_press" },
+        { "V-스쿼트", "v_squat" },
+        { "벤치프레스", "bench_press" },
+        { "천국의 계단", "stair_climber" },
+        { "풀업바", "pullup" },
     };
+
+    // 코스 단계 이름 → 시범 영상 id (없으면 null, GX룸 등). 리모컨 '영상 보기'가 쓴다.
+    public static string ClipFor(string step) => MachineClips.TryGetValue(ExerciseStation.MachineLabel(step), out var clip) ? clip : null;
 
     // [추가] 인스펙터에서 검수된 유튜브 영상 여러 개를 관리하기 위한 구조체
     [System.Serializable]
