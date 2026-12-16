@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" font-family="sans-serif">
+  <rect width="520" height="300" fill="#ffffff"/>
+  <path d="M205 18 C180 90 178 190 196 282 L324 282 C342 190 340 90 315 18 Z" fill="#f2c9a4" stroke="#c98d5f" stroke-width="2"/>
+  <text x="260" y="42" text-anchor="middle" font-size="14" fill="#7a4a21" font-weight="700">허벅지 앞쪽</text>
+  <rect x="228" y="118" width="64" height="86" rx="8" fill="#1f7a4d" stroke="#14532d" stroke-width="2"/>
+  <circle cx="260" cy="140" r="9" fill="#d9d9d9" stroke="#666"/>
+  <circle cx="260" cy="168" r="9" fill="#d9d9d9" stroke="#666"/>
+  <circle cx="260" cy="196" r="9" fill="#d9d9d9" stroke="#666"/>
+  <path d="M178 138 L342 138 L342 184 L178 184 Z" fill="#263238" opacity="0.92"/>
+  <path d="M178 138 C150 150 150 172 178 184" fill="none" stroke="#263238" stroke-width="10"/>
+  <path d="M342 138 C370 150 370 172 342 184" fill="none" stroke="#263238" stroke-width="10"/>
+  <rect x="306" y="146" width="30" height="30" rx="4" fill="#455a64" stroke="#90a4ae"/>
+  <text x="260" y="166" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">벨크로 밴드</text>
+  <path d="M292 204 C360 220 400 200 438 226" fill="none" stroke="#1565c0" stroke-width="4" stroke-linecap="round"/>
+  <rect x="436" y="212" width="58" height="34" rx="6" fill="#263238"/>
+  <text x="465" y="234" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">ESP32</text>
+  <path d="M228 126 L118 104" stroke="#90a4ae" stroke-width="1.5"/>
+  <text x="114" y="100" text-anchor="end" font-size="13" fill="#263238">전극 보드</text>
+  <text x="114" y="118" text-anchor="end" font-size="12" fill="#607d8b">전극면은 피부 쪽</text>
+  <path d="M342 160 L430 140" stroke="#90a4ae" stroke-width="1.5"/>
+  <text x="434" y="136" font-size="13" fill="#263238">보드 위를 감아</text>
+  <text x="434" y="154" font-size="12" fill="#607d8b">벨크로로 조이기</text>
+  <text x="380" y="262" font-size="12" fill="#607d8b">케이블은 밴드 밖으로</text>
+</svg>

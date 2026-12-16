@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 340" font-family="sans-serif">
+  <rect width="580" height="340" fill="#ffffff"/>
+  <line x1="20" y1="306" x2="560" y2="306" stroke="#cfd8dc" stroke-width="3"/>
+  <circle cx="128" cy="66" r="22" fill="#f2c9a4" stroke="#c98d5f" stroke-width="2"/>
+  <path d="M128 88 L112 168" stroke="#37474f" stroke-width="16" stroke-linecap="round"/>
+  <path d="M120 112 L188 140" stroke="#f2c9a4" stroke-width="11" stroke-linecap="round"/>
+  <path d="M112 168 L196 196" stroke="#f2c9a4" stroke-width="20" stroke-linecap="round"/>
+  <path d="M196 196 L188 292" stroke="#f2c9a4" stroke-width="15" stroke-linecap="round"/>
+  <path d="M188 292 L222 292" stroke="#37474f" stroke-width="10" stroke-linecap="round"/>
+  <path d="M112 168 L150 214 L146 292" fill="none" stroke="#e0aa7e" stroke-width="14" stroke-linecap="round"/>
+  <path d="M148 172 L168 210" stroke="#263238" stroke-width="17" stroke-linecap="round"/>
+  <rect x="150" y="178" width="22" height="16" rx="3" transform="rotate(28 161 186)" fill="#1f7a4d" stroke="#14532d"/>
+  <text x="86" y="238" font-size="13" font-weight="700" fill="#263238">① 전극 + 밴드</text>
+  <text x="86" y="256" font-size="12" fill="#607d8b">허벅지에 조여 고정</text>
+  <path d="M150 210 L120 226" stroke="#90a4ae" stroke-width="1.5"/>
+  <rect x="66" y="140" width="46" height="30" rx="6" fill="#1565c0"/>
+  <text x="89" y="159" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">ESP32</text>
+  <text x="30" y="128" font-size="13" font-weight="700" fill="#263238">② ESP32 + 보조배터리</text>
+  <text x="30" y="110" font-size="12" fill="#607d8b">허리·주머니에 휴대</text>
+  <path d="M158 182 C130 170 118 160 112 156" fill="none" stroke="#1565c0" stroke-width="3"/>
+  <g fill="none" stroke="#ef6c00" stroke-width="4" stroke-linecap="round">
+    <path d="M252 118 a52 52 0 0 1 74 0"/>
+    <path d="M268 140 a34 34 0 0 1 42 0"/>
+    <path d="M282 160 a18 18 0 0 1 16 0"/>
+  </g>
+  <circle cx="289" cy="176" r="5" fill="#ef6c00"/>
+  <text x="289" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#ef6c00">③ Wi-Fi 무선 전송</text>
+  <text x="289" y="206" text-anchor="middle" font-size="12" fill="#607d8b">근육 신호를 숫자로</text>
+  <rect x="398" y="70" width="158" height="112" rx="10" fill="#102027" stroke="#455a64" stroke-width="2"/>
+  <text x="477" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Unity 화면</text>
+  <circle cx="448" cy="112" r="9" fill="#eceff1"/>
+  <path d="M448 121 L448 142 M448 142 L436 164 M448 142 L462 164" stroke="#eceff1" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <path d="M448 142 L462 164" stroke="#e53935" stroke-width="9" stroke-linecap="round"/>
+  <rect x="486" y="112" width="52" height="12" rx="6" fill="#37474f"/>
+  <rect x="486" y="112" width="38" height="12" rx="6" fill="#e53935"/>
+  <text x="512" y="142" text-anchor="middle" font-size="11" fill="#eceff1">허벅지 활성</text>
+  <text x="477" y="168" text-anchor="middle" font-size="11" fill="#b0bec5">색·게이지로 표시</text>
+  <path d="M462 182 L462 206 L492 206 L492 182" fill="none" stroke="#455a64" stroke-width="5"/>
+  <rect x="424" y="222" width="106" height="36" rx="8" fill="#c2185b"/>
+  <text x="477" y="245" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">④ 라즈베리파이</text>
+  <path d="M477 206 L477 222" stroke="#455a64" stroke-width="3"/>
+  <text x="477" y="282" text-anchor="middle" font-size="12" fill="#607d8b">모니터 옆에 멀리 둬도 됨</text>
+  <rect x="300" y="252" width="52" height="34" rx="6" fill="#37474f"/>
+  <circle cx="326" cy="269" r="10" fill="#90caf9" stroke="#eceff1" stroke-width="2"/>
+  <text x="326" y="240" text-anchor="middle" font-size="12" font-weight="700" fill="#263238">카메라 (선택)</text>
+  <text x="326" y="302" text-anchor="middle" font-size="11" fill="#607d8b">자세·횟수 인식용</text>
+</svg>

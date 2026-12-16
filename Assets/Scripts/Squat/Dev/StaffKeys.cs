@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 namespace MiriSquat
 {
     // P3-6: 직원용 숨은 단축키 (어르신은 사용하지 않음)
-    // F1: 처음(idle)으로 | F2: 근전도 기준값 재보정 | F3: DebugOverlay 토글 | F4: 센서 단계 건너뛰기 | 1~5: 아이패드 대신 선택
+    // F1: 처음(idle)으로 | F2: 근전도 기준값 재보정(주먹 쥐기 중이면 다시 맞추기) | F3: DebugOverlay 토글 | F4: 센서 단계 건너뛰기(주먹 쥐기 센서 붙이기 포함) | 1~5: 아이패드 대신 선택
     public class StaffKeys : MonoBehaviour
     {
         [Header("▼ [연결 참조 (비워도 같은 오브젝트/씬에서 자동 탐색)]")]

@@ -1,0 +1,521 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace MiriSquat
+{
+    // 주먹 꽉 쥐기 근전도 코칭 (2026-12-16)
+    // 허벅지 밴드 없이 아래팔에 근력센서를 붙이고 "3초 꽉 쥐기 -> 3초 펴기"를 반복한다.
+    // 센서 입력은 스쿼트와 같은 경로(Firebase stations/{sid}/emg -> PoseBridge.OnEmg -> MuscleActivation)를 그대로 쓴다.
+    // 단계: Attach(센서 붙이기) -> Calibrate(편히 펴기 2초 + 한 번 꽉 쥐기 3초) -> Countdown -> Squeeze/Release 반복 -> Result
+    // UI는 씬 Canvas의 오브젝트(Panel_Grip)를 연결해서 쓴다. 처음 한 번은 메뉴 Tools > 미리와봄 > 주먹 쥐기 UI 만들기 로 씬에 만든다.
+    public class GripCoach : MonoBehaviour
+    {
+        public enum Phase { Off, Attach, Calibrate, Countdown, Squeeze, Release, Result }
+        public enum SensorChannel { Left, Right, Stronger }
+
+        [Header("▼ [핵심 컴포넌트 연결 (비우면 같은 오브젝트/씬에서 자동 탐색)]")]
+        [SerializeField] ExperienceFlow flow;
+        [SerializeField] MuscleActivation activation;
+        [SerializeField] RemoteBridge remoteBridge;
+
+        [Header("▼ [센서 채널] ESP32 GPIO34 = Left, GPIO35 = Right")]
+        [SerializeField] SensorChannel channel = SensorChannel.Left;
+
+        [Header("▼ [패널 (씬 Canvas 오브젝트)]")]
+        [SerializeField] GameObject panelGrip;      // 전체 루트 (평소 꺼 둠)
+        [SerializeField] GameObject groupAttach;    // 센서 붙이기 안내
+        [SerializeField] GameObject groupExercise;  // 신호 막대 + 꽉/펴 + 카운트다운
+        [SerializeField] GameObject groupResult;    // 결과 요약
+        [SerializeField] GameObject signalBarRoot;  // 신호 막대 묶음 (결과 화면에서만 숨김)
+
+        [Header("▼ [텍스트 슬롯 (TMP 또는 UI Text)]")]
+        [SerializeField] UiTextSlot titleText;
+        [SerializeField] UiTextSlot guideText;
+        [SerializeField] UiTextSlot sensorStateText;
+        [SerializeField] UiTextSlot phaseText;      // "꽉 쥐세요!" / "손을 펴세요"
+        [SerializeField] UiTextSlot countdownText;  // 큰 숫자 3, 2, 1
+        [SerializeField] UiTextSlot repText;        // "2 / 5회"
+        [SerializeField] UiTextSlot signalText;     // "힘 64%"
+        [SerializeField] UiTextSlot feedbackText;   // 힘이 약해요 / 좋아요 / 3초 유지 성공
+        [SerializeField] UiTextSlot resultSuccessText;
+        [SerializeField] UiTextSlot resultHoldText;
+        [SerializeField] UiTextSlot resultCommentText;
+
+        [Header("▼ [신호 막대]")]
+        [SerializeField] Image signalFill;              // Image Type = Filled, Horizontal
+        [SerializeField] RectTransform targetLine;      // 목표 힘 위치 표시선 (막대 안 자식)
+        [SerializeField] Color weakColor = new Color(0.62f, 0.66f, 0.72f, 1f);
+        [SerializeField] Color goodColor = new Color(1.00f, 0.77f, 0.19f, 1f);   // #FFC531
+        [SerializeField] Color holdColor = new Color(0.30f, 0.75f, 0.45f, 1f);
+        [SerializeField] Color disconnectedColor = new Color(0.55f, 0.58f, 0.62f, 1f);
+        [SerializeField] Color feedbackTextColor = new Color(0.13f, 0.17f, 0.30f, 1f); // 네이비 #202C4D
+        [SerializeField] Color feedbackGoodTextColor = new Color(0.16f, 0.55f, 0.30f, 1f);
+
+        [Header("▼ [횟수·시간 설정]")]
+        [SerializeField] int totalReps = 5;
+        [SerializeField] float squeezeSeconds = 3f;
+        [SerializeField] float releaseSeconds = 3f;
+        [SerializeField] float restCalibSeconds = 2f;
+        [SerializeField] float maxCalibSeconds = 3f;
+        [SerializeField] float resultAutoResetSeconds = 30f;
+
+        [Header("▼ [판정 기준 (내 최대 힘 대비 0~1)]")]
+        [Range(0.1f, 0.9f)] [SerializeField] float targetLevel = 0.45f;   // 이 위로 쥐고 있으면 '유지 중'
+        [Range(0.05f, 0.6f)] [SerializeField] float weakLevel = 0.25f;    // 이 아래면 '힘이 약해요'
+        [Range(0.05f, 0.6f)] [SerializeField] float relaxLevel = 0.20f;   // 펴기 단계에서 이 아래로 내려가야 '잘 폈어요'
+        [Range(0.3f, 1f)] [SerializeField] float holdRatioForSuccess = 0.7f; // 3초 중 70%(2.1초) 이상 유지하면 성공
+
+        public Phase CurrentPhase { get; private set; } = Phase.Off;
+        public bool IsActive => CurrentPhase != Phase.Off;
+        public int SuccessCount { get; private set; }
+        public float Level { get; private set; } // 현재 0~1 (내 최대 힘 대비)
+
+        readonly List<float> repHoldSeconds = new List<float>();
+        float phaseRemain;
+        float holdTimer;
+        float relaxedTimer;
+        int repIndex;
+        int lastPublishedRemain = -1;
+        float resultIdleTimer;
+        string lastFeedbackCode = "";
+        Coroutine routine;
+
+        void Awake()
+        {
+            if (flow == null) flow = GetComponent<ExperienceFlow>() ?? FindFirstObjectByType<ExperienceFlow>();
+            if (activation == null) activation = GetComponent<MuscleActivation>() ?? FindFirstObjectByType<MuscleActivation>();
+            if (remoteBridge == null) remoteBridge = GetComponent<RemoteBridge>() ?? RemoteBridge.Instance;
+            if (panelGrip != null) panelGrip.SetActive(false);
+            EnsureFillable(signalFill);
+        }
+
+        static Sprite fallbackWhiteSprite;
+
+        // Source Image가 비어 있어도 Filled 막대가 동작하도록 1x1 흰 스프라이트를 넣는다 (ThighMuscleView와 같은 방식)
+        static void EnsureFillable(Image img)
+        {
+            if (img == null) return;
+            if (img.sprite == null)
+            {
+                if (fallbackWhiteSprite == null)
+                {
+                    var tex = Texture2D.whiteTexture;
+                    fallbackWhiteSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+                }
+                img.sprite = fallbackWhiteSprite;
+            }
+            img.type = Image.Type.Filled;
+            img.fillMethod = Image.FillMethod.Horizontal;
+            img.fillOrigin = (int)Image.OriginHorizontal.Left;
+        }
+
+        // ============================================================
+        // ExperienceFlow에서 부르는 진입·종료·입력
+        // ============================================================
+
+        public void Begin() => Begin(skipAttach: false);
+
+        public void Begin(bool skipAttach)
+        {
+            if (remoteBridge == null) remoteBridge = RemoteBridge.Instance;
+            StopRoutine();
+            SuccessCount = 0;
+            repIndex = 0;
+            repHoldSeconds.Clear();
+            if (activation != null)
+            {
+                activation.SetRecording(false);
+                activation.ResetCalibration();
+            }
+            if (panelGrip != null) panelGrip.SetActive(true);
+            if (skipAttach) EnterCalibrate();
+            else EnterAttach();
+        }
+
+        public void StopGrip()
+        {
+            StopRoutine();
+            if (activation != null) activation.SetRecording(false);
+            CurrentPhase = Phase.Off;
+            if (panelGrip != null) panelGrip.SetActive(false);
+        }
+
+        // 아이패드·모니터 버튼·직원 숫자키 입력 (ExperienceFlow가 0.5초 강조 뒤 넘겨 준다)
+        public void HandleOption(string id)
+        {
+            resultIdleTimer = 0f;
+            switch (CurrentPhase)
+            {
+                case Phase.Attach:
+                    if (id == "ready") EnterCalibrate();
+                    else if (id == "prev") ExitToIdle();
+                    break;
+
+                case Phase.Calibrate:
+                case Phase.Countdown:
+                case Phase.Squeeze:
+                case Phase.Release:
+                    if (id == "stop") FinishGrip();
+                    break;
+
+                case Phase.Result:
+                    if (id == "again") Begin(skipAttach: true); // 센서는 이미 붙어 있으니 기준값부터 다시
+                    else if (id == "squat") { StopGrip(); if (flow != null) flow.StartSquatFromGrip(); }
+                    else if (id == "home") ExitToIdle();
+                    break;
+            }
+        }
+
+        // 직원 F4: 센서 붙이기 단계 건너뛰기
+        public void SkipAttach()
+        {
+            if (CurrentPhase == Phase.Attach) EnterCalibrate();
+        }
+
+        // 직원 F2: 기준값 다시 맞추기
+        public void Recalibrate()
+        {
+            if (CurrentPhase == Phase.Off || CurrentPhase == Phase.Result) return;
+            EnterCalibrate();
+        }
+
+        // ============================================================
+        // 단계 진입
+        // ============================================================
+
+        void EnterAttach()
+        {
+            StopRoutine();
+            CurrentPhase = Phase.Attach;
+            ShowGroups(attach: true, exercise: false, result: false);
+            titleText.SetText("주먹 꽉 쥐기");
+            guideText.SetText("직원이 아래팔 안쪽(손목과 팔꿈치 사이)에\n근력센서를 붙여 드려요.");
+            Publish("grip_attach", "아래팔에 센서를 붙여요", SensorSub(), new List<RemoteOption>
+            {
+                new RemoteOption("ready", "다 붙였어요"),
+                new RemoteOption("prev", "← 뒤로"),
+            });
+            Speech.Say("주먹 꽉 쥐기를 해 볼게요. 직원이 아래팔에 센서를 붙여 드려요. 다 붙이면 다 붙였어요 버튼을 눌러 주세요.");
+        }
+
+        void EnterCalibrate()
+        {
+            StopRoutine();
+            CurrentPhase = Phase.Calibrate;
+            ShowGroups(attach: false, exercise: true, result: false);
+            titleText.SetText("주먹 꽉 쥐기");
+            Publish("grip_calib", "센서를 맞추고 있어요", "화면 안내를 따라 해 주세요", new List<RemoteOption>
+            {
+                new RemoteOption("stop", "그만할래요"),
+            });
+            routine = StartCoroutine(CalibrateRoutine());
+        }
+
+        IEnumerator CalibrateRoutine()
+        {
+            repText.SetText("");
+            countdownText.SetText("");
+            feedbackText.SetText("");
+
+            // 1) 손을 편히 편 상태의 기준값
+            phaseText.SetText("손을 편하게 펴세요");
+            guideText.SetText("손에 힘을 빼고 2초만 가만히 계세요.");
+            Speech.Say("손에 힘을 빼고 잠시 가만히 계세요.");
+            if (activation != null) activation.BeginRestCalibration();
+            yield return new WaitForSeconds(restCalibSeconds);
+            if (activation != null)
+            {
+                activation.EndRestCalibration();
+                activation.BeginPracticePeakCapture();
+            }
+
+            // 2) 한 번 꽉 쥐어 내 최대 힘을 잡는다 (이 값이 100%)
+            phaseText.SetText("한 번 꽉 쥐어 보세요!");
+            guideText.SetText("편한 만큼 꽉 쥐어 보세요. 숨은 참지 말고 내쉬세요.");
+            Speech.Say("이번엔 주먹을 꽉 쥐어 보세요. 숨은 참지 말고 내쉬세요.");
+            float t = maxCalibSeconds;
+            while (t > 0f)
+            {
+                countdownText.SetText(Mathf.CeilToInt(t).ToString());
+                t -= Time.deltaTime;
+                yield return null;
+            }
+            if (activation != null) activation.EndPracticePeakCapture();
+
+            phaseText.SetText("좋아요! 손을 펴세요");
+            countdownText.SetText("");
+            Speech.Say("좋아요. 손을 펴세요.");
+            yield return new WaitForSeconds(1.5f);
+
+            routine = null;
+            EnterCountdown();
+        }
+
+        void EnterCountdown()
+        {
+            StopRoutine();
+            CurrentPhase = Phase.Countdown;
+            ShowGroups(attach: false, exercise: true, result: false);
+            routine = StartCoroutine(CountdownRoutine());
+        }
+
+        IEnumerator CountdownRoutine()
+        {
+            guideText.SetText($"3초 꽉 쥐고, 3초 펴기를 {totalReps}번 해요.\n'하나, 둘, 셋' 소리 내어 세면 숨을 참지 않아요.");
+            phaseText.SetText("곧 시작해요");
+            feedbackText.SetText("");
+            repText.SetText($"0 / {totalReps}회");
+            Speech.Say($"3초 동안 꽉 쥐고, 3초 동안 펴기를 {totalReps}번 해요. 소리 내어 세면서 해 보세요.");
+            yield return new WaitForSeconds(2.5f);
+
+            string[] words = { "셋", "둘", "하나" };
+            for (int i = 0; i < 3; i++)
+            {
+                countdownText.SetText((3 - i).ToString());
+                if (remoteBridge != null) remoteBridge.UpdateInfo(3 - i, -1);
+                Speech.Say(words[i]);
+                yield return new WaitForSeconds(1f);
+            }
+            countdownText.SetText("");
+            routine = null;
+
+            if (activation != null)
+            {
+                activation.ResetRecording();
+                activation.SetRecording(true);
+            }
+            repIndex = 0;
+            SuccessCount = 0;
+            repHoldSeconds.Clear();
+            Publish("grip_reps", "주먹 꽉 쥐기", "화면을 보고 따라 해 주세요", new List<RemoteOption>
+            {
+                new RemoteOption("stop", "그만할래요"),
+            }, remain: Mathf.CeilToInt(squeezeSeconds), count: 0);
+            EnterSqueeze();
+        }
+
+        void EnterSqueeze()
+        {
+            CurrentPhase = Phase.Squeeze;
+            repIndex++;
+            phaseRemain = squeezeSeconds;
+            holdTimer = 0f;
+            lastFeedbackCode = "";
+            lastPublishedRemain = -1;
+            phaseText.SetText("꽉 쥐세요!");
+            repText.SetText($"{repIndex} / {totalReps}회");
+            feedbackText.SetText("");
+            Speech.Say("꽉!");
+        }
+
+        void EnterRelease()
+        {
+            CurrentPhase = Phase.Release;
+            phaseRemain = releaseSeconds;
+            relaxedTimer = 0f;
+            lastPublishedRemain = -1;
+
+            bool success = holdTimer >= squeezeSeconds * holdRatioForSuccess;
+            repHoldSeconds.Add(holdTimer);
+            if (success)
+            {
+                SuccessCount++;
+                SetFeedback("hold", $"3초 유지 성공! ({holdTimer:0.0}초)", feedbackGoodTextColor);
+                Speech.Say($"좋아요! {Speech.KoreanCount(SuccessCount)}. 손을 펴세요.");
+            }
+            else
+            {
+                SetFeedback("short", $"힘이 약했어요 ({holdTimer:0.0}초). 다음엔 조금 더 꽉!", feedbackTextColor);
+                Speech.Say("손을 펴세요. 다음엔 조금 더 꽉 쥐어 봐요.");
+            }
+            phaseText.SetText("손을 펴세요");
+            if (remoteBridge != null) remoteBridge.UpdateInfo(Mathf.CeilToInt(releaseSeconds), SuccessCount);
+        }
+
+        void FinishGrip()
+        {
+            StopRoutine();
+            if (activation != null) activation.SetRecording(false);
+            CurrentPhase = Phase.Result;
+            resultIdleTimer = 0f;
+            ShowGroups(attach: false, exercise: false, result: true);
+
+            int done = repHoldSeconds.Count;
+            float avgHold = 0f;
+            for (int i = 0; i < done; i++) avgHold += repHoldSeconds[i];
+            avgHold = done > 0 ? avgHold / done : 0f;
+
+            titleText.SetText("수고하셨어요!");
+            guideText.SetText("");
+            resultSuccessText.SetText($"3초 유지 성공  {SuccessCount} / {totalReps}회");
+            resultHoldText.SetText(done > 0 ? $"평균 유지 시간  {avgHold:0.0}초" : "평균 유지 시간  --");
+
+            string comment;
+            if (done == 0) comment = "다음에 다시 해 봐요. 손이 불편하면 쉬어 가도 괜찮아요.";
+            else if (SuccessCount >= totalReps) comment = "모두 성공했어요! 쥐는 힘을 꾸준히 잘 쓰고 계세요.";
+            else if (SuccessCount * 2 >= totalReps) comment = "잘하셨어요! 3초를 끝까지 버티면 더 좋아요.";
+            else comment = "처음엔 누구나 어려워요. 매일 조금씩 쥐었다 펴면 좋아져요.";
+            resultCommentText.SetText(comment);
+
+            Publish("grip_result", "수고하셨어요!", $"3초 유지 성공 {SuccessCount}/{totalReps}회", new List<RemoteOption>
+            {
+                new RemoteOption("again", "한 번 더"),
+                new RemoteOption("squat", "앉았다 일어나기 하기"),
+                new RemoteOption("home", "처음으로"),
+            });
+            Speech.Say($"수고하셨어요! {totalReps}번 중 {SuccessCount}번 3초를 버텼어요. {comment}");
+        }
+
+        void ExitToIdle()
+        {
+            StopGrip();
+            if (flow != null) flow.GoIdle();
+        }
+
+        // ============================================================
+        // 매 프레임: 신호 막대, 단계 타이머, 판정
+        // ============================================================
+
+        void Update()
+        {
+            if (CurrentPhase == Phase.Off) return;
+
+            bool connected = activation != null && activation.IsConnected;
+            Level = connected ? ReadLevel() : 0f;
+            UpdateSignalBar(connected);
+
+            switch (CurrentPhase)
+            {
+                case Phase.Attach:
+                    sensorStateText.SetText(connected ? "센서 연결됨 · 주먹을 쥐면 막대가 올라가요" : "센서 연결 확인 중이에요");
+                    if (remoteBridge != null) remoteBridge.UpdateSub(SensorSub());
+                    break;
+
+                case Phase.Squeeze:
+                    UpdateSqueeze(connected);
+                    break;
+
+                case Phase.Release:
+                    UpdateRelease(connected);
+                    break;
+
+                case Phase.Result:
+                    resultIdleTimer += Time.deltaTime;
+                    if (resultIdleTimer >= resultAutoResetSeconds) ExitToIdle();
+                    break;
+            }
+        }
+
+        void UpdateSqueeze(bool connected)
+        {
+            phaseRemain -= Time.deltaTime;
+            if (connected && Level >= targetLevel) holdTimer += Time.deltaTime;
+
+            int remainInt = Mathf.Max(0, Mathf.CeilToInt(phaseRemain));
+            countdownText.SetText(remainInt > 0 ? remainInt.ToString() : "");
+            PublishRemain(remainInt);
+
+            if (!connected) SetFeedback("nosignal", "센서 신호가 없어요. 직원을 불러 주세요", disconnectedColor);
+            else if (Level >= targetLevel) SetFeedback("good", "좋아요! 그대로 3초 유지하세요", feedbackGoodTextColor);
+            else if (Level < weakLevel) SetFeedback("weak", "힘이 약해요. 조금 더 꽉 쥐어 보세요", feedbackTextColor);
+            else SetFeedback("almost", "조금만 더 꽉!", feedbackTextColor);
+
+            if (phaseRemain <= 0f) EnterRelease();
+        }
+
+        void UpdateRelease(bool connected)
+        {
+            phaseRemain -= Time.deltaTime;
+            if (!connected || Level <= relaxLevel) relaxedTimer += Time.deltaTime;
+
+            int remainInt = Mathf.Max(0, Mathf.CeilToInt(phaseRemain));
+            countdownText.SetText(remainInt > 0 ? remainInt.ToString() : "");
+            PublishRemain(remainInt);
+
+            // 펴는 단계 1초가 지나도 힘이 남아 있으면 한 번만 안내
+            if (connected && phaseRemain < releaseSeconds - 1f && relaxedTimer < 0.3f)
+                SetFeedback("relax", "힘을 빼고 손을 활짝 펴 주세요", feedbackTextColor);
+
+            if (phaseRemain <= 0f)
+            {
+                if (repIndex >= totalReps) FinishGrip();
+                else EnterSqueeze();
+            }
+        }
+
+        float ReadLevel()
+        {
+            switch (channel)
+            {
+                case SensorChannel.Right: return activation.NormalizedRight;
+                case SensorChannel.Stronger: return Mathf.Max(activation.NormalizedLeft, activation.NormalizedRight);
+                default: return activation.NormalizedLeft;
+            }
+        }
+
+        void UpdateSignalBar(bool connected)
+        {
+            if (signalFill != null)
+            {
+                signalFill.fillAmount = connected ? Mathf.Max(0.02f, Level) : 1f;
+                Color c = !connected ? disconnectedColor
+                        : (CurrentPhase == Phase.Squeeze && Level >= targetLevel) ? holdColor
+                        : (Level >= targetLevel ? goodColor : weakColor);
+                signalFill.color = c;
+            }
+            if (targetLine != null)
+            {
+                targetLine.anchorMin = new Vector2(targetLevel, targetLine.anchorMin.y);
+                targetLine.anchorMax = new Vector2(targetLevel, targetLine.anchorMax.y);
+                targetLine.anchoredPosition = new Vector2(0f, targetLine.anchoredPosition.y);
+            }
+            signalText.SetText(connected ? $"힘 {Mathf.RoundToInt(Level * 100f)}%" : "센서 확인 중");
+        }
+
+        // ============================================================
+        // 헬퍼
+        // ============================================================
+
+        void SetFeedback(string code, string message, Color color)
+        {
+            if (code == lastFeedbackCode) return;
+            lastFeedbackCode = code;
+            feedbackText.SetText(message);
+            feedbackText.SetColor(color);
+        }
+
+        void PublishRemain(int remainInt)
+        {
+            if (remainInt == lastPublishedRemain) return;
+            lastPublishedRemain = remainInt;
+            if (remoteBridge != null) remoteBridge.UpdateInfo(remainInt, SuccessCount);
+        }
+
+        string SensorSub()
+        {
+            bool connected = activation != null && activation.IsConnected;
+            return connected ? "센서가 연결되었어요! 준비되면 아래 버튼을 눌러 주세요." : "센서 연결 확인 중이에요";
+        }
+
+        void ShowGroups(bool attach, bool exercise, bool result)
+        {
+            if (groupAttach != null) groupAttach.SetActive(attach);
+            if (groupExercise != null) groupExercise.SetActive(exercise);
+            if (groupResult != null) groupResult.SetActive(result);
+            if (signalBarRoot != null) signalBarRoot.SetActive(!result);
+        }
+
+        void Publish(string step, string title, string sub, List<RemoteOption> options, int remain = -1, int count = -1)
+        {
+            if (remoteBridge == null) remoteBridge = RemoteBridge.Instance;
+            if (remoteBridge != null) remoteBridge.PublishUi(step, title, sub, options, remain, count);
+        }
+
+        void StopRoutine()
+        {
+            if (routine != null) { StopCoroutine(routine); routine = null; }
+        }
+    }
+}
