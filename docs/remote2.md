@@ -4,7 +4,7 @@
 
 `Tools/remote`(옛 리모컨)를 그대로 복사한 뒤 버튼 화면을 고친 새 리모컨이다. Firebase로 주고받는 방식과 연결 번호(4자리) 짝짓기는 옛 리모컨과 같다. `Tools/remote`는 건드리지 않았다.
 
-- 설정은 옛 것을 같이 쓴다: `remote2.js`가 `../remote/config.js`를 불러온다.
+- 설정은 같은 폴더의 `config.js`(Firebase 설정)를 `remote2.js`가 불러온다. 서버에서는 이 폴더를 `~/public/remote` 이름으로 올린다(2026-12-17부터, 옛 리모컨을 대신함).
 - 콘솔 로그 접두어는 `[remote2]`이다.
 - 맨 위 **메인으로** 버튼: 누르면 버튼을 누를 때와 같은 흐름(`press`)으로 `stations/{번호}/input`에 `{ id: "go_intro", seq: 지금 seq }`를 보낸다.
 

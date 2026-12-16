@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getDatabase, ref, onValue, set, runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-import { firebaseConfig } from "../remote/config.js";
+import { firebaseConfig } from "./config.js";
 
 // [리모컨 짝짓기] 큰 화면마다 4자리 연결 번호가 있고, 리모컨은 그 번호(stations/{번호})로만 주고받는다.
 // 번호는 QR 주소의 ?code= 로 오거나, 숫자 버튼으로 넣는다. 같은 번호에 먼저 들어온 리모컨이 owner가 된다.
@@ -419,7 +419,7 @@ function boot() {
 
   if (!firebaseConfig || !firebaseConfig.databaseURL || firebaseConfig.databaseURL.trim() === "") {
     console.warn("[remote2] config.js의 firebaseConfig.databaseURL이 비어 있습니다.");
-    setOffline(true, "Firebase 설정 필요", "Tools/remote/config.js에 databaseURL을 넣어 주세요.");
+    setOffline(true, "Firebase 설정 필요", "리모컨 폴더의 config.js에 databaseURL을 넣어 주세요.");
     return;
   }
 

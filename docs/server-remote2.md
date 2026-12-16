@@ -6,7 +6,7 @@
 
 - `974c250`: 지금 서버 게임
 - `14b32ba` 체리픽: 리모컨 짝짓기(큰 화면마다 4자리 연결 번호와 QR, `WebGLTemplates/MiriSquat/miri`)
-- `miri/config.js`: `remoteUrl`을 `https://seowon2003.duckdns.org/s202210674/remote2/`로 바꿨다. `stationId`는 근전도(ESP32)가 쓰는 경로라 `"station1"` 그대로다.
+- `miri/config.js`: `remoteUrl`은 처음에 `.../s202210674/remote2/`로 바꿨다가, 서버에서 remote2를 `remote` 이름으로 올리면서 `.../s202210674/remote/`로 되돌렸다(아래 '리모컨 이름 바꾸기'). `stationId`는 근전도(ESP32)가 쓰는 경로라 `"station1"` 그대로다.
 - 리모컨 맨 위 '메인으로'(`go_intro`) 처리
   - `RemoteBridge.HandleInput`: `go_intro`는 화면 목록 검사를 건너뛴다.
   - `ExperienceFlow.ProcessOption`: 맨 앞에서 `go_intro`이면 `OnGoMain()`을 부른다.
@@ -61,3 +61,30 @@
   - 서버의 `seowon/miri/config.js`에 들어 있는 `remoteUrl`이 `.../s202210674/remote2/`인 것을 확인했다.
 - 되돌리기: 백업 폴더의 `seowon`, `remote`를 `~/public/`에 다시 복사하고 `~/public/remote2`를 지운다.
 - 남은 확인: 큰 화면 QR로 remote2가 열리는지, 짝짓기가 되는지, '메인으로'를 누르면 intro로 가는지 실기기에서 본다.
+
+## 리모컨 이름 바꾸기: remote2를 서버의 `remote`로 (2026-12-17 04:58 KST)
+
+옛 리모컨을 지우고 새 리모컨 remote2를 `~/public/remote` 이름으로 올렸다. 큰 화면 QR 주소가 다시 `/s202210674/remote/`가 된다.
+
+- 백업: `~/backups/2026-12-17_0458_before-remote-rename/`에 `seowon`, `remote`(옛 리모컨), `remote2`를 통째로 복사했다. `diff -rq`로 원본과 같은지 확인한 뒤에만 지웠다. 기존 백업은 건드리지 않았다.
+- 서버에서 바꾼 것
+  - `~/public/remote`(옛 리모컨)와 `~/public/remote2`를 지웠다.
+  - 새 `~/public/remote`에 `Tools/remote2`의 `index.html`, `remote2.css`, `remote2.js`를 올렸다.
+  - 옛 리모컨의 `config.js`(2026-12-05)는 백업에서 가져와 같은 폴더에 다시 넣었다.
+  - `~/public/seowon/miri/config.js`를 다시 올렸다.
+- 코드에서 바꾼 것 (`server-remote2` 브랜치)
+  - `Tools/remote2/remote2.js`: Firebase 설정을 `../remote/config.js` 대신 같은 폴더의 `./config.js`에서 불러온다.
+  - `Tools/remote2/config.js`: 새로 넣었다. `Tools/remote/config.js`를 복사한 것이고, `firebaseConfig`가 서버의 것과 같다.
+  - `Assets/WebGLTemplates/MiriSquat/miri/config.js`, `build_web/miri/config.js`: `remoteUrl`을 `/s202210674/remote2/`에서 `/s202210674/remote/`로 되돌렸다.
+  - 다시 빌드하지 않았다. `build_web`에서는 `miri/config.js`만 바뀌고, 나머지는 04:57에 올린 `4e776be` 빌드 그대로다.
+- PC의 `Tools/remote`, 서버의 홈페이지 파일과 다른 폴더, `main`은 건드리지 않았다.
+- 확인
+  - 서버 `seowon` 파일 22개와 `remote` 파일 3개의 md5가 로컬과 같았다.
+  - curl로 열어 본 결과
+    - `/s202210674/seowon/` 200
+    - `/s202210674/remote/` 200
+    - `/s202210674/remote/config.js` 200
+    - `remote2.js`, `remote2.css` 200
+    - `/s202210674/remote2/` 404(없음)
+  - 서버 `seowon/miri/config.js`의 `remoteUrl`이 `.../s202210674/remote/`이다.
+- 되돌리기: 백업 폴더의 `seowon`, `remote`, `remote2`를 `~/public/`에 다시 복사한다.
