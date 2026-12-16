@@ -41,7 +41,10 @@ public class GymRemoteController : MonoBehaviour
 
     static readonly MachineChoice CardioMachine = new MachineChoice
     {
-        id = "m_cardio", label = "계단 오르기 운동", keyword = "계단", sub = "숨 차는 체력 · 동네 뒷산 약수터 1등"
+        id = "m_cardio",
+        label = "계단 오르기 운동",
+        keyword = "계단",
+        sub = "숨 차는 체력 · 동네 뒷산 약수터 1등"
     };
 
     enum RemoteView
@@ -142,6 +145,20 @@ public class GymRemoteController : MonoBehaviour
     void Update()
     {
         if (bridge == null) return;
+
+        if (view == RemoteView.Intro)
+        {
+            var popup = GameObject.Find("HowToPopup");
+            if (popup != null && popup.activeInHierarchy)
+            {
+                howToPopup = popup;
+                view = RemoteView.HowTo;
+                bridge.PublishUi("how_to", "사용 방법 안내", "큰 화면의 안내를 읽어 보세요",
+                    new List<RemoteOption> { new RemoteOption("how_to_close", "확인했어요") });
+                return;
+            }
+        }
+
         // 큰 화면에서 '사용 방법' 창을 마우스로 닫으면 리모컨도 첫 화면으로 돌아간다
         if (view == RemoteView.HowTo && (howToPopup == null || !howToPopup.activeInHierarchy)) { ShowIntro(); return; }
         if (view == RemoteView.Intro || view == RemoteView.GxStudio || view == RemoteView.HowTo || view == RemoteView.None) return;
@@ -616,12 +633,12 @@ public class GymRemoteController : MonoBehaviour
                 ShowGymSurvey();
                 return;
             // [수정] 불편 부위 → (병원 신호 → 통증 점수) → 기구/맨몸 두 갈래. 두 갈래가 꺼져 있으면 예전처럼 바로 코스 시작
-            case "pain_back":  BeginPain("허리를 숙이기 불편해요"); return;
-            case "pain_knee":  BeginPain("무릎을 굽히기 불편해요"); return;
-            case "pain_arm":   BeginPain("팔을 들어올리기 불편해요"); return;
+            case "pain_back": BeginPain("허리를 숙이기 불편해요"); return;
+            case "pain_knee": BeginPain("무릎을 굽히기 불편해요"); return;
+            case "pain_arm": BeginPain("팔을 들어올리기 불편해요"); return;
             case "pain_stand": BeginPain("오래 서 있기 힘들어요"); return;
-            case "rf_yes":     DoorSurvey.RemoteRedFlag(true);  SyncTwoPathView(); return;
-            case "rf_no":      DoorSurvey.RemoteRedFlag(false); SyncTwoPathView(); return;
+            case "rf_yes": DoorSurvey.RemoteRedFlag(true); SyncTwoPathView(); return;
+            case "rf_no": DoorSurvey.RemoteRedFlag(false); SyncTwoPathView(); return;
             case "check_back": DoorSurvey.RemoteCheckBack(); SyncTwoPathView(); return;
             case "path_machine":
                 DoorSurvey.RemoteEquipment();
@@ -629,14 +646,14 @@ public class GymRemoteController : MonoBehaviour
                 if (routeActive) ShowGymRoute(); else ShowGymParts();
                 lastFlowVersion = DoorSurvey.FlowVersion;
                 return;
-            case "path_body":  DoorSurvey.RemoteBodyweight(); SyncTwoPathView(); return;
-            case "flow_back":  DoorSurvey.RemoteBack(); lastFlowVersion = DoorSurvey.FlowVersion; ShowGymSurvey(); return;
+            case "path_body": DoorSurvey.RemoteBodyweight(); SyncTwoPathView(); return;
+            case "flow_back": DoorSurvey.RemoteBack(); lastFlowVersion = DoorSurvey.FlowVersion; ShowGymSurvey(); return;
             case "doc_browse": DoorSurvey.RemoteDoctorBrowse(); lastFlowVersion = DoorSurvey.FlowVersion; ShowGymParts(); return;
             case "home_coach": DoorSurvey.RemoteHomeCoach(); SyncTwoPathView(); return;
-            case "home_stop":  DoorSurvey.RemoteHomeStop();  SyncTwoPathView(); return;
-            case "home_next":  DoorSurvey.RemoteHomeNext();  SyncTwoPathView(); return;
-            case "home_end":   DoorSurvey.RemoteHomeEnd(); lastFlowVersion = DoorSurvey.FlowVersion; ShowGymParts(); return;
-            case "pain_none":  ShowGymParts(); return; // 큰 화면과 같이 코스 없이 자유 탐색
+            case "home_stop": DoorSurvey.RemoteHomeStop(); SyncTwoPathView(); return;
+            case "home_next": DoorSurvey.RemoteHomeNext(); SyncTwoPathView(); return;
+            case "home_end": DoorSurvey.RemoteHomeEnd(); lastFlowVersion = DoorSurvey.FlowVersion; ShowGymParts(); return;
+            case "pain_none": ShowGymParts(); return; // 큰 화면과 같이 코스 없이 자유 탐색
             case "route_show":
                 CloseTabletIfOpen();
                 ShowGymRoute();
@@ -670,8 +687,8 @@ public class GymRemoteController : MonoBehaviour
     static bool TryFindChoice(string id, out MachineChoice result)
     {
         foreach (var c in UpperMachines) if (c.id == id) { result = c; return true; }
-        foreach (var c in BackMachines)  if (c.id == id) { result = c; return true; }
-        foreach (var c in LegMachines)   if (c.id == id) { result = c; return true; }
+        foreach (var c in BackMachines) if (c.id == id) { result = c; return true; }
+        foreach (var c in LegMachines) if (c.id == id) { result = c; return true; }
         if (CardioMachine.id == id) { result = CardioMachine; return true; }
         result = default;
         return false;
@@ -737,20 +754,20 @@ public class GymRemoteController : MonoBehaviour
         switch (DoorSurvey.FlowStage)
         {
             case "redflag":
-            {
-                view = RemoteView.GymRedFlag;
-                var qs = PainPathPlanner.RedFlagQuestions;
-                int i = Mathf.Clamp(DoorSurvey.RedFlagIndex, 0, qs.Length - 1);
-                bridge.PublishUi("gym_redflag", qs[i].Replace("\n", " "),
-                    $"{i + 1} / {qs.Length} · 운동 전에 꼭 확인하는 질문이에요 · {DoorSurvey.NotDiagnosis}",
-                    new List<RemoteOption>
-                    {
+                {
+                    view = RemoteView.GymRedFlag;
+                    var qs = PainPathPlanner.RedFlagQuestions;
+                    int i = Mathf.Clamp(DoorSurvey.RedFlagIndex, 0, qs.Length - 1);
+                    bridge.PublishUi("gym_redflag", qs[i].Replace("\n", " "),
+                        $"{i + 1} / {qs.Length} · 운동 전에 꼭 확인하는 질문이에요 · {DoorSurvey.NotDiagnosis}",
+                        new List<RemoteOption>
+                        {
                         new RemoteOption("rf_yes",    "예"),
                         new RemoteOption("rf_no",     "아니요"),
                         new RemoteOption("flow_back", "← 다시 고르기"),
-                    });
-                return;
-            }
+                        });
+                    return;
+                }
             case "score":
             case "home_check":
                 view = RemoteView.GymScore;
@@ -767,31 +784,31 @@ public class GymRemoteController : MonoBehaviour
                     });
                 return;
             case "doctor":
-            {
-                view = RemoteView.GymDoctor;
-                var opts = new List<RemoteOption>
+                {
+                    view = RemoteView.GymDoctor;
+                    var opts = new List<RemoteOption>
                 {
                     new RemoteOption("doc_browse", DoorSurvey.DoctorAllowsBack ? "기구 구경만 하기" : "기구 구경하기"),
                 };
-                if (DoorSurvey.DoctorAllowsBack) opts.Add(new RemoteOption("flow_back", "← 다시 고르기"));
-                bridge.PublishUi("gym_doctor", DoorSurvey.DoctorTitle, DoorSurvey.DoctorSub.Replace("\n", " "), opts);
-                return;
-            }
+                    if (DoorSurvey.DoctorAllowsBack) opts.Add(new RemoteOption("flow_back", "← 다시 고르기"));
+                    bridge.PublishUi("gym_doctor", DoorSurvey.DoctorTitle, DoorSurvey.DoctorSub.Replace("\n", " "), opts);
+                    return;
+                }
             case "home":
-            {
-                view = RemoteView.GymHome;
-                var opts = new List<RemoteOption>
+                {
+                    view = RemoteView.GymHome;
+                    var opts = new List<RemoteOption>
                 {
                     new RemoteOption("home_coach", DoorSurvey.CurrentHomeHasCamera ? "카메라로 따라 하기" : "카메라 코칭 (준비 중)"),
                     new RemoteOption("home_stop", "불편하면 멈추기"),
                     new RemoteOption("home_next", DoorSurvey.HomeNextLabel),
                     new RemoteOption("home_end", "그만하기"),
                 };
-                string sub = $"맨몸 운동 · {DoorSurvey.HomeNumber} / {DoorSurvey.HomeTotal} · {DoorSurvey.CurrentHomeCaution}";
-                if (!string.IsNullOrEmpty(DoorSurvey.HomeMessage)) sub = DoorSurvey.HomeMessage + " · " + sub;
-                bridge.PublishUi("gym_home", DoorSurvey.CurrentHomeName, sub, opts);
-                return;
-            }
+                    string sub = $"맨몸 운동 · {DoorSurvey.HomeNumber} / {DoorSurvey.HomeTotal} · {DoorSurvey.CurrentHomeCaution}";
+                    if (!string.IsNullOrEmpty(DoorSurvey.HomeMessage)) sub = DoorSurvey.HomeMessage + " · " + sub;
+                    bridge.PublishUi("gym_home", DoorSurvey.CurrentHomeName, sub, opts);
+                    return;
+                }
             case "home_done":
                 view = RemoteView.GymHome;
                 bridge.PublishUi("gym_home", "맨몸 운동 완료!",
