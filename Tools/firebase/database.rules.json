@@ -9,6 +9,10 @@
         "emg": {
           ".write": true
         },
+        "owner": {
+          ".write": "!data.exists() || !newData.exists() || data.child('cid').val() == newData.child('cid').val()",
+          ".validate": "newData.hasChildren(['cid', 'ts']) && newData.child('cid').isString() && newData.child('cid').val().length <= 40 && newData.child('ts').isNumber()"
+        },
         "input": {
           ".write": true,
           ".validate": "newData.val() == null || (newData.hasChildren(['id', 'seq', 'ts']) && newData.child('id').isString() && newData.child('id').val().length <= 40 && newData.child('seq').isNumber())"
