@@ -57,6 +57,34 @@ python -m http.server 8000
 
 `GymRemoteController`에는 원래 `case "go_intro"`가 있어서 고치지 않았다. 에디터 컴파일과 플레이 확인은 아직 하지 않았다.
 
+## '메인으로' 동작 흐름
+
+```mermaid
+flowchart TD
+    A["리모컨 '메인으로' 누름<br/>(remote2.js homeBtn)"] --> B{"버튼이 보이는가?<br/>updateHome"}
+    B -- "숨김: 연결 전·번호·기다림 화면,<br/>step=intro, 목록에 go_intro 있음" --> X1[아무 일 없음]
+    B -- 보임 --> C["press({id:'go_intro'})<br/>stations/{번호}/input 에<br/>{id, seq: 지금 seq, ts, cid} 저장"]
+    C --> D["Unity RemoteBridge.HandleInput"]
+    D --> E{"seq == CurrentSeq?"}
+    E -- 아니오 --> X2["무시 (이전 화면 입력)"]
+    E -- 예 --> F{"이 seq 이미 처리?"}
+    F -- 예 --> X3[무시 - 중복 입력]
+    F -- 아니오 --> G{"id == go_intro?<br/>(always)"}
+    G -- 예 --> I["OptionChosen(id) 이벤트"]
+    G -- 아니오 --> H{"지금 화면 목록에 있는 id?"}
+    H -- 아니오 --> X4[무시 - 목록에 없는 id]
+    H -- 예 --> I
+    I --> J{"어느 씬?"}
+    J -- 스쿼트 스테이션 --> K["ExperienceFlow.OnRemoteOptionChosen<br/>→ 선택 강조 → ProcessOption"]
+    K --> L["맨 앞 if (id == go_intro)<br/>OnGoMain(): 음성 멈춤, intro 씬"]
+    J -- 헬스장 --> M["GymRemoteController.OnRemoteOption<br/>case go_intro: 팝업 닫고 intro 씬"]
+```
+
+- 리모컨은 버튼을 누를 때 지금 `seq`를 같이 보낸다. 그래서 큰 화면이 이미 다음 화면으로 넘어간 뒤에 들어온 입력은 버려진다. 같은 화면에서 두 번 눌러도 한 번만 처리된다.
+- `go_intro`만 "지금 화면 목록에 있는 id인가" 검사를 건너뛴다. 메인으로는 목록 버튼이 아니라 맨 위에 늘 있는 버튼이기 때문이다.
+- 스쿼트 스테이션에서는 `ProcessOption`이 단계(`switch (CurrentStep)`)를 보기 전에 `go_intro`를 먼저 처리한다. 그래서 어느 단계에서 눌러도 intro로 간다.
+- 스쿼트 스테이션에서 선택 강조가 진행 중일 때(`awaitingTransition`)는 `OnRemoteOptionChosen`이 입력을 받지 않는다. 이때는 한 번 더 누르면 된다.
+
 ## 다음 할 일
 
 - 서버 `public/remote2`에 올리기 전에 지금 있는 파일을 백업한다.
