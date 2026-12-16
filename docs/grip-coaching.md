@@ -58,23 +58,48 @@ UI는 코드가 실행 중에 만드는 게 아니라 **씬 Canvas 오브젝트*
    - `SquatCanvas` 아래에 `Panel_Grip`이 생기고, `MiriBridge` 오브젝트에 `GripCoach`가 붙고 연결까지 돼요.
    - 이미 있으면 다시 만들지 물어봐요.
 3. **Ctrl+S**로 씬 저장.
-4. 플레이해서 첫 화면(`intro`)의 `주먹 꽉 쥐기` 버튼, 또는 SquatStation 대기 화면에서 아이패드 리모컨·직원 키 `2`로 고르기. 에디터에서는 센서 없이 **G 키를 누르고 있으면** 쥐는 신호가 올라가요.
+4. 플레이해서 첫 화면(`intro`)의 `주먹 꽉 쥐기` 버튼(GripStation), 또는 SquatStation 대기 화면에서 아이패드 리모컨·직원 키 `2`로 고르기. 에디터에서는 센서 없이 **G 키를 누르고 있으면** 쥐는 신호가 올라가요.
    - G 키는 `SquatSimulator`가 켜진 에디터에서만 돼요. WebGL 빌드에서는 `Force Enable`을 켜지 않으면 G 키로는 아무 일도 안 일어나요. 주먹 쥐기 화면은 대기 화면에서 `2`를 누르면 떠요.
 
-## 첫 화면 센서 버튼 (2026-12-16)
+## 주먹 쥐기 씬과 첫 화면 버튼 (2026-12-16)
 
-`intro` 씬 `Canvas/Card` 아래 마지막 줄에 버튼 두 개를 나란히 두었어요. 모두 씬 오브젝트라 인스펙터에서 고쳐요.
+주먹 쥐기는 **`Assets/Scenes/GripStation.unity`** 씬에서 해요.
+
+- `GripStation`은 `SquatStation`을 복사한 씬이에요. 센서·아이패드 리모컨·음성 연결(`MiriBridge`)을 그대로 쓰기 위해서예요.
+- 다른 점은 `MiriBridge`의 `ExperienceFlow`에서 **Start In Grip** 체크가 켜져 있는 것 하나예요.
+  - 씬이 열리면 대기 화면 대신 바로 주먹 쥐기 화면(`SquatCanvas/Panel_Grip`)이 떠요.
+  - `← 뒤로`, `처음으로`, 결과 화면 30초 대기 후에는 메인(`intro`)으로 가요.
+  - 아이패드 결과 화면에 `앉았다 일어나기 하기`가 나오지 않아요.
+- `SquatStation`에서도 대기 화면의 `주먹 꽉 쥐기`(아이패드, 직원 키 `2`)로 예전처럼 할 수 있어요.
+- Build Profiles 장면 목록에서 `SquatStation` 바로 뒤에 넣었어요.
+
+### 첫 화면(`intro`) 버튼
+
+`Canvas/Card` 아래 마지막 줄에 버튼 두 개를 나란히 두었어요. 모두 씬 오브젝트라 인스펙터에서 고쳐요.
 
 | 오브젝트 | 지금 상태 | 누르면 |
 | --- | --- | --- |
 | `Btn_SquatStation` (의자 앉았다 일어나기) | 막힘: 회색 + `준비 중` 딱지 | 아무 일 없음 |
-| `Btn_GripStation` (주먹 꽉 쥐기) | 열림 | 로딩 팝업 → `SceneLoader.LoadGripStation()` → SquatStation이 열리자마자 주먹 쥐기 화면 |
+| `Btn_GripStation` (주먹 꽉 쥐기) | 열림 | 로딩 팝업 → `SceneLoader.LoadSceneAsync("GripStation")` |
 
-- **의자 버튼 다시 열기**: `Btn_SquatStation`의 Button에서 **Interactable** 체크를 켜고, 자식 `ComingSoonBadge`를 꺼요. 초록색은 Button의 Normal Color, 회색은 Disabled Color예요.
-- 허벅지(앉았다 일어나기) 코드와 OnClick(`SceneLoader.LoadSceneAsync("SquatStation")`)은 그대로 두었어요.
-- 바로 주먹 쥐기로 가는 데만 코드가 조금 들어갔어요: `SceneLoader.LoadGripStation()`이 `ExperienceFlow.OpenGripOnStart`를 켜고, `ExperienceFlow.Start()`가 이 값을 보고 대기 화면 대신 주먹 쥐기로 들어간 뒤 끄요.
-- 아이패드 리모컨 첫 화면에는 아직 `의자 앉았다 일어나기`가 있고 `주먹 꽉 쥐기`는 없어요(코드를 늘리지 않으려고 손대지 않았어요).
-- 서버: `https://seowon2003.duckdns.org/s202210674/seowon/`에 올렸고, 올리기 전 상태는 `~/backups/seowon-before-20261216-2.tar.gz`에 있어요. 강력 새로고침 후 회색 버튼은 눌리지 않고, 주먹 꽉 쥐기는 바로 주먹 쥐기 화면이 뜨는 것까지 봤어요.
+- **의자 버튼 다시 열기**: `Btn_SquatStation`의 Button에서 **Interactable**을 켜고, 자식 `ComingSoonBadge`를 꺼요. 초록색은 Button의 Normal Color, 회색은 Disabled Color예요.
+- 허벅지(앉았다 일어나기) 코드와 의자 버튼의 OnClick(`LoadSceneAsync("SquatStation")`)은 그대로예요.
+
+### 아이패드 리모컨
+
+리모컨 웹페이지(`https://seowon2003.duckdns.org/s202210674/remote/`)는 Unity가 보내는 버튼을 그대로 그려요. 그래서 바꾼 곳은 Unity 코드뿐이고, 서버 `remote/` 폴더는 그대로예요.
+
+- 첫 화면: `체험 시작하기`, `주먹 꽉 쥐기 (근력센서)`. `의자 앉았다 일어나기 (AI 코칭)`은 첫 화면 `Btn_SquatStation`의 Interactable이 켜져 있을 때만 나와요(`GymRemoteController`).
+- 센서 붙이기 화면과 결과 화면에 **`목표 낮추기` / `목표 높이기`** 가 있어요. 한 번에 5%씩(`GripCoach`의 Target Step), 약함 기준+5% ~ 90% 사이에서 바뀌어요. 지금 목표는 부제목에 `목표 힘 45%`처럼 나오고, 화면 막대의 목표선도 같이 움직여요.
+  - 쥐는 중에는 바꾸지 않아요. 씬을 다시 열면 인스펙터 값(Target Level, 기본 45%)으로 돌아가요.
+
+### 서버에서 확인한 것
+
+`https://seowon2003.duckdns.org/s202210674/seowon/`에 올렸어요. 올리기 전 상태는 `~/backups/seowon-before-20261216-3.tar.gz`에 있어요. 강력 새로고침한 뒤 아래를 확인했어요.
+- 첫 화면의 회색 버튼은 눌리지 않아요.
+- 화면의 `주먹 꽉 쥐기`와 리모컨의 `주먹 꽉 쥐기` 모두 GripStation을 열어요.
+- 리모컨 `목표 높이기` 두 번에 45% → 55%로 바뀌고 목표선이 움직여요.
+- 리모컨 `← 뒤로`로 메인으로 돌아가요.
 
 ## 스위치와 단축키
 
