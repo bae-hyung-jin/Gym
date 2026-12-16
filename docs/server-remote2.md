@@ -150,3 +150,26 @@
 - 이유: 큰 화면 `WorkoutBenefitPopup`에는 닫기 버튼 하나뿐이라 리모컨과 달랐다. 기구 운동을 막 끝낸 화면에서 다른 씬(SquatStation)으로 바로 넘어가는 것도 흐름에 맞지 않았다.
 - 의자 체험은 부위 화면에서 고를 수 있다. 처음으로 가려면 맨 위 `메인으로`를 누른다.
 - `remote-parts-buttons`에도 같은 줄을 고쳤다.
+
+## 서버 배포: 리모컨 맞춤 코스·앉는 자세·태블릿 (2026-12-17 05:25 KST)
+
+- 올린 빌드: `737d88d`. `6def31c`(리모컨 부위 선택 → 추천 결과, `99ad1f9` 앉는 자세, `8aa0cdc` 태블릿)에 운동 완료 화면 '의자 앉았다 일어나기' 버튼 빼기를 더한 것이다.
+  - `6def31c`만으로 만든 빌드는 다음 빌드(`737d88d`)가 `build_web`에 덮어써서 남아 있지 않았다. 형진 확인을 받고 `737d88d`로 올렸다.
+  - 빌드 결과: Unity 6000.6.8f1 batchmode, 컴파일 오류 0개, 성공(90.2 MB 보고, `build_web` 74 MB).
+- 백업: `~/backups/2026-12-17_0525_before-survey-remote/`에 `seowon`, `remote`를 통째로 복사하고 `diff -rq`로 같은지 확인했다. 기존 백업은 건드리지 않았다.
+- 키 검사: 키가 든 것은 `miri/config.js`의 Firebase 웹 설정 `apiKey`뿐이었다. 이 값은 원래 공개되는 값이고, Gemini 키는 없었다. `remoteUrl`은 `.../s202210674/remote/`이다.
+- 올린 것
+  - `build_web`(`index.html`, `Build/`, `StreamingAssets/`, `miri/`) → `~/public/seowon`
+  - `Tools/remote2`의 `index.html`, `remote2.css`, `remote2.js` → `~/public/remote`
+  - 서버 `remote/config.js`는 그대로 뒀다. `remote2.js`는 `./config.js`를 불러온다.
+  - `public/remote2`는 만들지 않았다. 홈페이지 파일과 다른 폴더는 건드리지 않았다.
+- 확인
+  - md5: `seowon` 파일 22개와 `remote` 파일 3개가 로컬과 모두 같았다.
+  - curl로 열어 본 결과
+    - `/s202210674/seowon/` 200
+    - `/s202210674/remote/` 200
+    - `remote2.js`, `remote2.css`, `remote/config.js` 200
+    - `/s202210674/remote2/` 404
+  - 서버 `remote2.js`에 `./config.js`를 불러오는 줄과 `gym_result`가 들어 있다.
+- 되돌리기: 백업 폴더의 `seowon`, `remote`를 `~/public/`에 다시 복사한다.
+- 남은 확인: 아이패드에서 '맞춤 코스 선택' → 부위 → '추천 코스로 시작하기' → '이 기구 체험하기'가 되는지, 레그 익스텐션 자세와 태블릿 위치가 괜찮은지 실기기에서 본다.
