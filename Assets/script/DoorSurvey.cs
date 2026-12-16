@@ -455,6 +455,9 @@ public class DoorSurvey : MonoBehaviour
         if (openCoachBtn != null) openCoachBtn.SetActive(true);
     }
 
+    // '맞춤 코스 선택' 버튼 On Click(): 하던 운동을 조용히 끝내고 설문을 연다 (운동이 뒤에서 계속 돌며 말하지 않게)
+    public void EndExerciseQuietly() { if (ExerciseStation.InUse) ExerciseStation.ActiveStation.StopQuietly(); }
+
     // [추가] '대화창 보기' 버튼 On Click() — 닫았던 말풍선을 마지막 코칭 그대로 다시 연다
     public void OpenCoachBar()
     {
