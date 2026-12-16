@@ -45,3 +45,19 @@
 빌드 결과: Unity 6000.6.8f1 batchmode, 컴파일 오류 0개, 성공(10.4분, 90.2 MB 보고, `build_web` 폴더 74 MB). 서버 업로드와 실기기 확인은 아직 하지 않았다.
 
 `go_intro`가 리모컨에서 유니티까지 가는 흐름도는 [remote2.md](remote2.md)의 "'메인으로' 동작 흐름"에 있다.
+
+## 서버 배포 (2026-12-17 04:57 KST)
+
+- 백업: `~/backups/2026-12-17_0457_before-server-remote2/`에 배포 전 `~/public/seowon`과 `~/public/remote`를 통째로 복사했다(`cp -a`, `diff -rq`로 같은지 확인). 기존 백업은 건드리지 않았다.
+- 게임: `server-remote2`의 `4e776be`에서 만든 `build_web`을 `~/public/seowon`에 올렸다(`index.html`, `Build/`, `StreamingAssets/`, `miri/`). 빌드 때 바뀐 WebGL 설정은 `d32306f`로 커밋돼 있다. 올리기 전에 확인한 결과, 키가 든 것은 `miri/config.js`의 Firebase 웹 설정 `apiKey`뿐이었다. 이 값은 원래 공개되는 값이고, Gemini 키 파일은 없었다.
+- 리모컨: `Tools/remote2`의 `index.html`, `remote2.css`, `remote2.js`를 새 폴더 `~/public/remote2`에 올렸다. `~/public/remote`는 그대로 뒀다(`remote2`가 `../remote/config.js`를 쓴다).
+- 홈페이지 파일(`index.html`, `study.html`, `semester`, `files`)과 다른 폴더는 건드리지 않았다.
+- 확인
+  - 서버 파일 26개의 md5가 로컬과 모두 같았다.
+  - curl로 열어 본 결과
+    - `/s202210674/seowon/` 200
+    - `/s202210674/remote2/` 200(`remote2.js`, `remote2.css`도 200)
+    - `/s202210674/remote/config.js` 200
+  - 서버의 `seowon/miri/config.js`에 들어 있는 `remoteUrl`이 `.../s202210674/remote2/`인 것을 확인했다.
+- 되돌리기: 백업 폴더의 `seowon`, `remote`를 `~/public/`에 다시 복사하고 `~/public/remote2`를 지운다.
+- 남은 확인: 큰 화면 QR로 remote2가 열리는지, 짝짓기가 되는지, '메인으로'를 누르면 intro로 가는지 실기기에서 본다.
