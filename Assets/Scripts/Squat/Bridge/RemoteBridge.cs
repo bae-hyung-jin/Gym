@@ -157,7 +157,9 @@ namespace MiriSquat
                 return false;
             }
 
-            if (CurrentUi != null && CurrentUi.options != null && CurrentUi.options.Count > 0)
+            // '메인으로'는 리모컨 맨 위 버튼이라 그 화면 목록에 없어도 받는다
+            bool always = id == "go_intro";
+            if (!always && CurrentUi != null && CurrentUi.options != null && CurrentUi.options.Count > 0)
             {
                 bool valid = false;
                 for (int i = 0; i < CurrentUi.options.Count; i++)

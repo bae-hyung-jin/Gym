@@ -247,6 +247,9 @@ namespace MiriSquat
 
         void ProcessOption(string id)
         {
+            // 리모컨 맨 위 '메인으로': 어느 단계에서든 intro로
+            if (id == "go_intro") { OnGoMain(); return; }
+
             switch (CurrentStep)
             {
                 case Step.Idle:
