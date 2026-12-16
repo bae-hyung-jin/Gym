@@ -458,8 +458,7 @@ public class GymRemoteController : MonoBehaviour
             "큰 화면의 재미있는 효과를 확인해 보세요",
             new List<RemoteOption>
             {
-                new RemoteOption("close_benefit", "계속 둘러보기"),
-                new RemoteOption("go_squat",      "의자 앉았다 일어나기"),
+                new RemoteOption("close_benefit", "계속 둘러보기"), // 큰 화면 팝업에도 닫기 버튼 하나뿐이다
             });
     }
 
