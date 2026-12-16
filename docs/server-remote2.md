@@ -234,5 +234,4 @@
     - `/remote/`, `remote2.js`, `remote2.css` 200
     - `/remote2/` 404
 - 남은 것
-  - 서버 `seowon/StreamingAssets/RoutineVideos`에 옛 이름 영상 11개(`*_a/_b/_c.mp4`)가 남아 있다. 새 빌드는 이 파일을 쓰지 않는다.
-  - 지우려면 형진 확인 뒤 지운다. 백업 폴더에도 같은 파일이 있다.
+  - 서버 `seowon/StreamingAssets/RoutineVideos`에 남아 있던 옛 이름 영상 11개(`*_a/_b/_c.mp4`)는 형진 확인 뒤 지웠다(05:4x). 지우기 전에 백업 폴더의 같은 파일과 `cmp`로 같은지 확인했고, 새 이름 12개만 남았다.
