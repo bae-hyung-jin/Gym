@@ -58,8 +58,23 @@ UI는 코드가 실행 중에 만드는 게 아니라 **씬 Canvas 오브젝트*
    - `SquatCanvas` 아래에 `Panel_Grip`이 생기고, `MiriBridge` 오브젝트에 `GripCoach`가 붙고 연결까지 돼요.
    - 이미 있으면 다시 만들지 물어봐요.
 3. **Ctrl+S**로 씬 저장.
-4. 플레이해서 대기 화면에서 `주먹 꽉 쥐기` 고르기(아이패드 리모컨, 또는 직원 키 `2`). 에디터에서는 센서 없이 **G 키를 누르고 있으면** 쥐는 신호가 올라가요.
+4. 플레이해서 첫 화면(`intro`)의 `주먹 꽉 쥐기` 버튼, 또는 SquatStation 대기 화면에서 아이패드 리모컨·직원 키 `2`로 고르기. 에디터에서는 센서 없이 **G 키를 누르고 있으면** 쥐는 신호가 올라가요.
    - G 키는 `SquatSimulator`가 켜진 에디터에서만 돼요. WebGL 빌드에서는 `Force Enable`을 켜지 않으면 G 키로는 아무 일도 안 일어나요. 주먹 쥐기 화면은 대기 화면에서 `2`를 누르면 떠요.
+
+## 첫 화면 센서 버튼 (2026-12-16)
+
+`intro` 씬 `Canvas/Card` 아래 마지막 줄에 버튼 두 개를 나란히 두었어요. 모두 씬 오브젝트라 인스펙터에서 고쳐요.
+
+| 오브젝트 | 지금 상태 | 누르면 |
+| --- | --- | --- |
+| `Btn_SquatStation` (의자 앉았다 일어나기) | 막힘: 회색 + `준비 중` 딱지 | 아무 일 없음 |
+| `Btn_GripStation` (주먹 꽉 쥐기) | 열림 | 로딩 팝업 → `SceneLoader.LoadGripStation()` → SquatStation이 열리자마자 주먹 쥐기 화면 |
+
+- **의자 버튼 다시 열기**: `Btn_SquatStation`의 Button에서 **Interactable** 체크를 켜고, 자식 `ComingSoonBadge`를 꺼요. 초록색은 Button의 Normal Color, 회색은 Disabled Color예요.
+- 허벅지(앉았다 일어나기) 코드와 OnClick(`SceneLoader.LoadSceneAsync("SquatStation")`)은 그대로 두었어요.
+- 바로 주먹 쥐기로 가는 데만 코드가 조금 들어갔어요: `SceneLoader.LoadGripStation()`이 `ExperienceFlow.OpenGripOnStart`를 켜고, `ExperienceFlow.Start()`가 이 값을 보고 대기 화면 대신 주먹 쥐기로 들어간 뒤 끄요.
+- 아이패드 리모컨 첫 화면에는 아직 `의자 앉았다 일어나기`가 있고 `주먹 꽉 쥐기`는 없어요(코드를 늘리지 않으려고 손대지 않았어요).
+- 서버: `https://seowon2003.duckdns.org/s202210674/seowon/`에 올렸고, 올리기 전 상태는 `~/backups/seowon-before-20261216-2.tar.gz`에 있어요. 강력 새로고침 후 회색 버튼은 눌리지 않고, 주먹 꽉 쥐기는 바로 주먹 쥐기 화면이 뜨는 것까지 봤어요.
 
 ## 스위치와 단축키
 
