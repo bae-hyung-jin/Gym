@@ -22,7 +22,7 @@
 - 20:18 의자도 켠 빌드를 다시 올렸어요. 백업은 `~/backups/seowon-before-squaton-20261216.tar.gz`예요.
 - 바꾼 파일은 `public/seowon/Build/`(빌드 4개)와 `public/remote/remote.js`·`remote.css`뿐이에요. `seowon/index.html`, `StreamingAssets`, `miri/`, 리모컨 `index.html`·`config.js`, 홈페이지 파일은 해시가 그대로예요.
 - 새로 만든 빌드의 `miri/speech.js`는 서버 것과 달라요. 하지만 `miri/`는 올리지 않았어요(서버 `miri/`는 12-03 판 그대로).
-- 20:47 리모컨 버튼을 큰 화면과 같게 맞춘 빌드를 올렸어요([remote-screens.md](remote-screens.md)). 백업은 `~/backups/seowon-before-remotematch-20261216.tar.gz`예요.
+- 20:47 리모컨 버튼을 큰 화면과 같게 맞춘 빌드를 올렸어요([remote.md](remote.md) 1장). 백업은 `~/backups/seowon-before-remotematch-20261216.tar.gz`예요.
 - 되돌리기: `cd ~/public && rm -rf seowon remote && tar xzf ~/backups/seowon-before-gripparts-20261216.tar.gz`(18:42 빌드 + 12-05 리모컨으로)
 
 ## 확인한 것 (헤드리스 Chrome)
