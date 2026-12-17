@@ -1,6 +1,6 @@
 # 웹서버 HTTPS 설정 (hyungjin.duckdns.org, Linux + nginx)
 
-웹캠(손 커서, 스쿼트 자세 인식)은 브라우저가 **HTTPS 또는 localhost**에서만 켜 준다. Unity의 Brotli(`.br`) 빌드도 HTTPS에서만 빠르게 풀린다.
+웹캠(스쿼트 자세 인식)은 브라우저가 **HTTPS 또는 localhost**에서만 켜 준다. Unity의 Brotli(`.br`) 빌드도 HTTPS에서만 빠르게 풀린다.
 `http://211.233.201.85`처럼 접속하면 카메라가 꺼진 채로 동작하므로 아래 순서로 HTTPS를 붙인다. (Let's Encrypt 무료 인증서, 90일 자동 갱신)
 
 ## 0. 전제

@@ -313,3 +313,25 @@
     - 둘 다 아니면(자유 탐색) 부위 화면
   - 옛 `pain_back`~`pain_none` 처리, `ShowRouteResult`, `StartRoute`를 지웠다.
 - `Tools/remote2/remote2.js`: `?demo=survey`를 새 버튼으로 바꿨다. `analyze`는 노란색으로 보이게 했다.
+
+## 손가락 클릭(웹캠 손 커서) 기능 뺌 (2026-12-17)
+
+- **이유:** 아이패드 리모컨으로 진행하는데, 큰 화면 앞에서 손을 들면 웹캠이 손을 잡아 버튼이 저절로 눌렸다(간섭).
+- **무엇이었나:** 씬에 저장된 오브젝트가 아니었다.
+  - Unity: `Assets/Scripts/Squat/Bridge/HandCursor.cs`
+    - 실행할 때 `RuntimeInitializeOnLoadMethod`로 `MiriHandCursor` 오브젝트를 스스로 만든다(DontDestroyOnLoad).
+    - 손이 버튼 위에 1.5초 머물면 `onClick`, 에디터 F4 시험 모드도 있었다.
+  - 웹: `WebGLTemplates/MiriSquat/miri/pose_runner.js`
+    - 스쿼트 씬이 아닐 때도 웹캠 포즈 인식을 `handFps`(15)로 돌렸다.
+    - `extractHand` 결과를 `SendMessage("MiriHandCursor", "OnHand", ...)`로 보냈다.
+  - 설정: `miri/config.js`의 `handCursor`, `handFps`
+- **바꾼 것**
+  - `HandCursor.cs`(+ `.meta`)를 지웠다.
+  - `pose_runner.js`에서 손 전송(`sendHand`)과 스쿼트 씬 밖 추론을 뺐다. 이제 SquatStation에서만 포즈 인식을 돌린다.
+  - `config.js`에서 `handCursor`, `handFps`를 지웠다.
+  - `pose_core.js`의 `extractHand`는 쓰는 곳이 없지만 남겨 두었다(`Tools/pose_test`와 같은 파일 모양 유지).
+- **그대로 둔 것**
+  - 카메라 코칭: SquatStation의 `OnPose` 자세 인식, 미리보기, `PoseBridge`
+  - 아이패드 리모컨: Firebase, `RemoteBridge`, `GymRemoteController`
+- **서버에 올릴 때:** 서버의 `miri/config.js`에 `handCursor: true`가 남아 있어도 이제 읽지 않는다. `pose_runner.js`를 새 것으로 바꿔야 손 전송이 멈춘다(옛 것이 남으면 없는 `MiriHandCursor`로 보내 콘솔 오류가 난다).
+- **확인하지 못한 것:** 클라우드 세션에서 고쳐 Unity 컴파일·WebGL 빌드·브라우저 확인은 하지 않았다.
