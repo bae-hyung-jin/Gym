@@ -2,7 +2,8 @@
 // 담당: stations/{code}/ui 쓰기, stations/{code}/input·owner 구독, stations/{emgSid}/emg 구독, .info/connected, records/{yyyy-MM-dd} 저장·구독
 //
 // [리모컨 짝짓기] 예전에는 모든 화면과 리모컨이 같은 stations/station1을 써서, 리모컨 주소를 연 사람이면 누구나
-// 남의 화면을 바꿀 수 있었다. 이제 큰 화면이 켜질 때마다 4자리 연결 번호를 새로 만들어 화면 왼쪽 아래에 번호와 QR을 띄우고,
+// 남의 화면을 바꿀 수 있었다. 이제 큰 화면이 켜질 때마다 4자리 연결 번호를 새로 만들어 화면 오른쪽 위에 작은 배지로 띄우고,
+// 배지를 누르면 중앙에 큰 QR 팝업이 열려 멀리서도 편하게 찍을 수 있다.
 // ui·input은 stations/{번호} 아래에서만 주고받는다. 같은 번호로 처음 들어온 리모컨이 owner가 되고, 다른 리모컨의 입력은 무시한다.
 // 근전도(ESP32)는 기기에 박힌 고정 경로를 쓰므로 stations/{stationId}/emg를 그대로 구독한다.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -16,6 +17,9 @@ const STALE_MS = 10 * 60 * 1000; // 10분 넘게 갱신이 없는 번호는 비�
 
 let code = null;           // 이 화면의 연결 번호 (stations/{code})
 let ownerCid = null;       // 이 화면을 조종하는 리모컨 id (없으면 아직 연결된 리모컨 없음)
+let currentStep = "";      // 현재 Unity 화면 step (우상단 버튼과 안 겹치게 배지 위치 조정)
+let modalOpen = false;     // 중앙 QR 팝업 열림 여부
+let escListenerBound = false;
 let db = null;
 let unity = null;
 let initialized = false;
@@ -41,16 +45,22 @@ function getTodayKey() {
 
 window.miriPublishUi = function (json) {
   pendingUiJson = json;
-  if (!db || !code) return;
+  let ui;
   try {
-    const ui = JSON.parse(json);
-    ui.ts = Date.now();
-    set(ref(db, `stations/${code}/ui`), ui).catch((err) => {
-      console.warn("[MiriFirebase] ui 쓰기 실패:", err);
-    });
+    ui = JSON.parse(json);
   } catch (err) {
     console.warn("[MiriFirebase] ui JSON 파싱 실패:", err);
+    return;
   }
+  if (ui && typeof ui.step === "string" && ui.step !== currentStep) {
+    currentStep = ui.step;
+    updatePairPosition();
+  }
+  if (!db || !code) return;
+  ui.ts = Date.now();
+  set(ref(db, `stations/${code}/ui`), ui).catch((err) => {
+    console.warn("[MiriFirebase] ui 쓰기 실패:", err);
+  });
 };
 
 window.miriSaveRecord = function (json) {
@@ -137,8 +147,14 @@ async function startPairing() {
   // 이 화면을 조종하는 리모컨 (먼저 들어온 리모컨이 owner를 적는다)
   onValue(ref(db, `stations/${code}/owner`), (snap) => {
     const v = snap.val();
+    const prevOwner = ownerCid;
     ownerCid = v && typeof v.cid === "string" ? v.cid : null;
+    // 방금 리모컨이 연결되면 열려 있던 QR 팝업을 자동으로 닫아 운동 화면을 바로 보여 준다
+    if (!prevOwner && ownerCid && modalOpen) {
+      closePairModal();
+    }
     renderPairBadge();
+    if (modalOpen) renderPairModal();
   }, (err) => {
     console.warn("[MiriFirebase] owner 구독 오류:", err);
   });
@@ -165,50 +181,161 @@ async function startPairing() {
   console.info(`[MiriFirebase] 리모컨 연결 번호 ${code}`);
 }
 
-// 화면 왼쪽 아래 안내: 리모컨이 없으면 QR + 번호, 연결되면 작게 "리모컨 연결됨"
+// 화면 오른쪽 위 작은 배지 + 클릭 시 중앙 QR 팝업
+// (하단 트레이너 코칭 말풍선·캐릭터와 겹치지 않도록 우상단에 작은 알약으로 두고, 필요할 때만 QR을 크게 띄운다)
+const GYM_TOP_RIGHT_STEPS = new Set(["gym_parts", "gym_machines", "gym_at_machine", "gym_route"]);
+const FREE_TOP_RIGHT_STEPS = new Set([
+  "", "intro", "how_to", "gx_studio",
+  "gym_exercising", "gym_survey", "gym_result", "gym_video", "gym_benefit",
+]);
+
+const QR_MINI_ICON =
+  `<svg class="pair-icon" viewBox="0 0 20 20" aria-hidden="true">` +
+  `<rect x="2" y="2" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="2"/>` +
+  `<rect x="12" y="2" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="2"/>` +
+  `<rect x="2" y="12" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="2"/>` +
+  `<rect x="12" y="12" width="2.5" height="2.5" fill="currentColor"/>` +
+  `<rect x="15.5" y="15.5" width="2.5" height="2.5" fill="currentColor"/>` +
+  `<rect x="15.5" y="12" width="2.5" height="2.5" fill="currentColor"/>` +
+  `</svg>`;
+
 function remoteLink() {
   const base = (remoteUrl || "").trim();
   if (!base) return "";
   return `${base}${base.includes("?") ? "&" : "?"}code=${code}`;
 }
 
+function buildQrSvg(cellSize) {
+  const link = remoteLink();
+  if (!link || typeof window.qrcode !== "function") return "";
+  try {
+    const qr = window.qrcode(0, "M");
+    qr.addData(link);
+    qr.make();
+    return qr.createSvgTag({ cellSize, margin: 2 });
+  } catch (err) {
+    console.warn("[MiriFirebase] QR 만들기 실패:", err);
+    return "";
+  }
+}
+
+function pairOffsetClass() {
+  if (GYM_TOP_RIGHT_STEPS.has(currentStep)) return "offset-gym";
+  if (!FREE_TOP_RIGHT_STEPS.has(currentStep)) return "offset-station";
+  return "";
+}
+
+function updatePairPosition() {
+  const el = document.getElementById("miri-pair");
+  if (!el) return;
+  el.classList.remove("offset-gym", "offset-station");
+  const cls = pairOffsetClass();
+  if (cls) el.classList.add(cls);
+}
+
+function bindEscHandler() {
+  if (escListenerBound) return;
+  escListenerBound = true;
+  // 캡처 단계에서 가로채 QR 팝업을 닫을 때 Unity의 ESC(운동 그만하기)가 같이 눌리지 않게 한다
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modalOpen) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      closePairModal();
+    }
+  }, true);
+}
+
+function openPairModal() {
+  if (!code) return;
+  modalOpen = true;
+  bindEscHandler();
+  renderPairModal();
+}
+
+function closePairModal() {
+  modalOpen = false;
+  const modal = document.getElementById("miri-pair-modal");
+  if (modal) modal.remove();
+}
+
+function renderPairModal() {
+  if (!code || !modalOpen) return;
+  let modal = document.getElementById("miri-pair-modal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "miri-pair-modal";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-label", "리모컨 연결 QR");
+    modal.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (e.target === modal) closePairModal();
+    });
+    modal.addEventListener("pointerdown", (e) => e.stopPropagation());
+    document.body.appendChild(modal);
+  }
+
+  const digits = code.split("").join(" ");
+  const qrSvg = buildQrSvg(6);
+  const statusHtml = ownerCid
+    ? `<div class="pair-modal-status paired"><span class="pair-dot"></span>리모컨 연결됨</div>`
+    : `<div class="pair-modal-status waiting">리모컨 연결 대기 중</div>`;
+
+  modal.innerHTML =
+    `<div class="pair-modal-card">` +
+      statusHtml +
+      `<div class="pair-modal-title">리모컨 연결 번호</div>` +
+      (qrSvg ? `<div class="pair-modal-qr">${qrSvg}</div>` : "") +
+      `<div class="pair-modal-code">${digits}</div>` +
+      `<div class="pair-modal-hint">${qrSvg ? "휴대폰·아이패드 카메라로 찍거나<br>리모컨 화면에 위 번호를 눌러 주세요" : "리모컨 화면에 위 번호를 눌러 주세요"}</div>` +
+      `<button type="button" class="pair-modal-close">닫기</button>` +
+    `</div>`;
+
+  const closeBtn = modal.querySelector(".pair-modal-close");
+  if (closeBtn) {
+    closeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closePairModal();
+    });
+  }
+}
+
 function renderPairBadge() {
   if (!code) return;
   let el = document.getElementById("miri-pair");
   if (!el) {
-    el = document.createElement("div");
+    el = document.createElement("button");
     el.id = "miri-pair";
+    el.type = "button";
     el.setAttribute("aria-live", "polite");
+    el.addEventListener("pointerdown", (e) => e.stopPropagation());
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (modalOpen) closePairModal();
+      else openPairModal();
+    });
     document.body.appendChild(el);
   }
 
   const digits = code.split("").join(" ");
+  const offsetCls = pairOffsetClass();
   if (ownerCid) {
-    el.className = "paired";
-    el.innerHTML = `<span class="pair-dot"></span><span class="pair-small">리모컨 연결됨 · ${digits}</span>`;
+    el.className = `paired${offsetCls ? " " + offsetCls : ""}`;
+    el.setAttribute("aria-label", `리모컨 연결됨 ${code}. 누르면 QR 코드 보기`);
+    el.innerHTML =
+      `<span class="pair-dot"></span>` +
+      `<span class="pair-small">리모컨 연결됨 · ${digits}</span>`;
     return;
   }
 
-  el.className = "waiting";
-  const link = remoteLink();
-  let qrSvg = "";
-  if (link && typeof window.qrcode === "function") {
-    try {
-      const qr = window.qrcode(0, "M");
-      qr.addData(link);
-      qr.make();
-      qrSvg = qr.createSvgTag({ cellSize: 4, margin: 2 });
-    } catch (err) {
-      console.warn("[MiriFirebase] QR 만들기 실패:", err);
-    }
-  }
+  el.className = `waiting${offsetCls ? " " + offsetCls : ""}`;
+  el.setAttribute("aria-label", `리모컨 연결 번호 ${code}. 누르면 QR 코드 크게 보기`);
   el.innerHTML =
-    (qrSvg ? `<div class="pair-qr">${qrSvg}</div>` : "") +
-    `<div class="pair-text">` +
-    `<div class="pair-label">리모컨 연결 번호</div>` +
-    `<div class="pair-code">${digits}</div>` +
-    `<div class="pair-hint">${qrSvg ? "휴대폰 카메라로 찍어 주세요" : "리모컨 화면에 이 번호를 눌러 주세요"}</div>` +
-    `</div>`;
+    QR_MINI_ICON +
+    `<span class="pair-label">리모컨</span>` +
+    `<span class="pair-code">${digits}</span>` +
+    `<span class="pair-pill">QR</span>`;
 }
 
 function startFirebaseLink(unityInstance) {

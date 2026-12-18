@@ -10,8 +10,8 @@
 
 1. 큰 화면이 켜질 때 **4자리 연결 번호**를 새로 만든다(예: `4827`). 다른 화면이 최근 10분 안에 쓴 번호는 피한다.
    같은 탭에서 새로 고침하면 번호를 그대로 쓴다(`sessionStorage`).
-2. 큰 화면 **왼쪽 아래**에 번호와 QR이 뜬다. QR은 `리모컨주소?code=4827`로 연결된다.
-   리모컨이 붙으면 작은 초록 배지 "리모컨 연결됨 · 4 8 2 7"로 줄어든다.
+2. 큰 화면 **오른쪽 위**에 작은 알약 배지(`리모컨 4 8 2 7 QR`)가 뜬다.
+   배지를 누르면 화면 중앙에 큰 QR 팝업(`리모컨주소?code=4827`)이 열리고, 리모컨이 붙으면 팝업이 자동으로 닫히며 배지도 "리모컨 연결됨 · 4 8 2 7"로 바뀐다.
 3. 리모컨은 QR로 열면 바로 연결되고, 주소만 열면 숫자 버튼 화면이 나온다. 4자리를 다 누르면 바로 연결한다.
 4. ui·input은 `stations/{번호}` 아래에서만 주고받는다. 다른 번호의 리모컨은 이 화면에 닿지 않는다.
 5. 같은 번호에 **먼저 들어온 리모컨**이 `stations/{번호}/owner`에 자기 id를 적는다.
@@ -30,7 +30,7 @@ C# 코드는 바꾸지 않았다. 모두 `RemoteBridge`의 기존 `MiriPublishUi
 |---|---|
 | `Assets/WebGLTemplates/MiriSquat/miri/firebase_link.js` | 번호 만들기, 번호·QR 배지, owner 구독, owner 아닌 입력 무시, 끊기면 정리 |
 | `Assets/WebGLTemplates/MiriSquat/miri/config.js` | `remoteUrl` 추가 (QR이 가리키는 리모컨 주소) |
-| `Assets/WebGLTemplates/MiriSquat/miri/style.css` | 왼쪽 아래 번호 배지 모양 |
+| `Assets/WebGLTemplates/MiriSquat/miri/style.css` | 오른쪽 위 작은 연결 배지와 중앙 QR 팝업 모양 |
 | `Assets/WebGLTemplates/MiriSquat/index.html` | QR 라이브러리(`qrcode-generator` 1.4.4, jsDelivr) 불러오기. 못 불러오면 번호만 뜬다 |
 | `Tools/remote/remote.js`, `index.html`, `remote.css`, `config.js` | 번호 넣기 화면(숫자 버튼), `?code=` 읽기, owner 등록, 입력에 리모컨 id(`cid`) 포함 |
 | `Tools/firebase/database.rules.json` | `stations/{번호}/owner` 규칙 추가 |
