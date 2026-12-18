@@ -335,3 +335,15 @@
   - 아이패드 리모컨: Firebase, `RemoteBridge`, `GymRemoteController`
 - **서버에 올릴 때:** 서버의 `miri/config.js`에 `handCursor: true`가 남아 있어도 이제 읽지 않는다. `pose_runner.js`를 새 것으로 바꿔야 손 전송이 멈춘다(옛 것이 남으면 없는 `MiriHandCursor`로 보내 콘솔 오류가 난다).
 - **확인하지 못한 것:** 클라우드 세션에서 고쳐 Unity 컴파일·WebGL 빌드·브라우저 확인은 하지 않았다.
+
+## 기구 운동 중 사람 손이 바에 안 닿음 (2026-12-19)
+
+**증상**: 맞춤 코스·리모컨으로 등 당기기(랫풀다운)를 시작하면 사람이 의자 앞·아래쪽에 앉아 두 팔만 허공으로 들고, 바(손잡이)는 위에 따로 오르내렸다.
+
+**원인**: 2026-12-17에 고친 기구 Animator 문제와 같다. 이번에는 사람(`Player_Bomio`) Animator다. 이 Animator도 `CullUpdateTransforms`라서, `Begin()`이 시작할 때 몸이 화면에 안 보이면(1인칭) `playerAnim.Update(0f)`가 뼈를 움직이지 않는다. 그래서 서 있는 자세의 엉덩이 위치로 사람 자리를 잡았다.
+
+**고친 곳**: `ExerciseStation.Begin()`에서 사람 Animator를 `AlwaysAnimate`로 바꾸고, `End()`에서 원래 값으로 되돌린다.
+
+**확인**: batch 모드 플레이 테스트로 기구 17대를 차례로 리모컨 방식(`StartFromRemote`)으로 시작했다. 모두 바가 0~1까지 움직였고 횟수가 올라갔다. 사람 손과 시범자 손의 차이는 최대 18 cm였다(랫풀다운 고치기 전 약 50 cm, 고친 뒤 6 cm). 끝나면 Animator가 `CullUpdateTransforms`로 돌아온다. WebGL은 다시 빌드하지 않았다.
+
+**참고**: `GymUI` 오브젝트에 `machine`이 비어 있는 `ExerciseStation`(랫풀다운)이 하나 더 있다. `machine`이 없으면 `Update`가 바로 끝나서 지금은 문제가 없다.

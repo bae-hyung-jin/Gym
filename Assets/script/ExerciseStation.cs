@@ -88,6 +88,7 @@ public class ExerciseStation : MonoBehaviour
     int reps;
     Vector3 exitPos;
     Vector3 origPlayerScale;
+    AnimatorCullingMode origPlayerCulling = AnimatorCullingMode.CullUpdateTransforms;
     float yaw, pitch;
     Quaternion baseRot;
     Camera cam, fpCam;
@@ -735,6 +736,10 @@ public class ExerciseStation : MonoBehaviour
         headParts = parts.ToArray();
         if (!string.IsNullOrEmpty(playerAnimState))
         {
+            // 사람 Animator도 CullUpdateTransforms라서, 시작할 때 몸이 화면에 안 보이면(1인칭·맞춤 코스·리모컨) Update(0)이 뼈를 안 움직인다.
+            // 그러면 서 있는 자세의 엉덩이로 자리를 잡아 사람이 의자 앞·아래에 앉고 손이 바에 안 닿는다. 운동 중에는 항상 갱신한다.
+            origPlayerCulling = playerAnim.cullingMode;
+            playerAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             playerAnim.speed = 0f;
             playerAnim.Play(playerAnimState, 0, 0f);
             playerAnim.Update(0f);
@@ -773,6 +778,7 @@ public class ExerciseStation : MonoBehaviour
         if (playerAnim != null && !string.IsNullOrEmpty(playerAnimState))
         {
             playerAnim.speed = 1f;
+            playerAnim.cullingMode = origPlayerCulling;
             playerAnim.Play("Idle Walk Run Blend", 0, 0f);
         }
         cam.gameObject.SetActive(false); fpCam.enabled = true;
