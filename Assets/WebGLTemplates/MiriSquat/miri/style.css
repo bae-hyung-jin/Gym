@@ -90,11 +90,12 @@ body {
   display: none;
 }
 
-/* 리모컨 연결 배지 (오른쪽 위 작은 알약). 누르면 중앙에 큰 QR 팝업이 열린다 */
+/* 리모컨 연결 배지. 오른쪽 위 '체험 끝내기 · 요약'(320×66, 기준 1920×1080) 왼쪽에 둔다.
+   그 버튼 왼쪽 끝은 화면 오른쪽에서 약 18.5vw다. 누르면 중앙에 큰 QR 팝업이 열린다. */
 #miri-pair {
   position: fixed;
-  top: 16px;
-  right: 18px;
+  top: max(14px, calc(1.5vw - 4px));
+  right: calc(18.6vw + 16px);
   z-index: 30;
   display: inline-flex;
   align-items: center;
@@ -118,30 +119,11 @@ body {
   transform: translateY(0);
 }
 
-/* AIGym 자유 이동 중 우상단 '체험 끝내기' 버튼과 겹치지 않게 비켜 준다 */
-#miri-pair.offset-gym {
-  top: 2.9%;
-  right: calc(18.8% + 12px);
-}
-
-/* 스쿼트·악력 씬 우상단 '메인으로' 버튼과 겹치지 않게 비켜 준다 */
+/* 단계별 클래스가 붙어도 다시 오른쪽 끝으로 보내지 않는다 */
+#miri-pair.offset-gym,
 #miri-pair.offset-station {
-  top: 2.4%;
-  right: calc(13.8% + 12px);
-}
-
-@media (max-width: 1360px) {
-  #miri-pair.offset-gym {
-    top: calc(9.5% + 6px);
-    right: 18px;
-  }
-}
-
-@media (max-width: 1100px) {
-  #miri-pair.offset-station {
-    top: calc(9.2% + 6px);
-    right: 18px;
-  }
+  top: max(14px, calc(1.5vw - 4px));
+  right: calc(18.6vw + 16px);
 }
 
 #miri-pair.waiting {

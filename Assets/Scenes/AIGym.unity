@@ -64962,7 +64962,6 @@ GameObject:
   - component: {fileID: 2051067937}
   - component: {fileID: 2051067935}
   - component: {fileID: 2051067938}
-  - component: {fileID: 2051067939}
   - component: {fileID: 2051067940}
   - component: {fileID: 2051067942}
   - component: {fileID: 2051067941}
@@ -65034,59 +65033,6 @@ MonoBehaviour:
   subtitleLabel: {fileID: 1992000099}
   toastDuration: 3
   customGreetingText: 
---- !u!114 &2051067939
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2051067934}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e7fb8faf6e560574fb24166fc533a13f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ExerciseStation
-  font: {fileID: 12800000, guid: 2f82c5addb6e6e64bb1fc2c87cf7f09e, type: 3}
-  player: {fileID: 920393823}
-  machine: {fileID: 0}
-  seatPoint: {fileID: 0}
-  facing: {fileID: 0}
-  trainer: {fileID: 2051067938}
-  machineName: "\uB7AB\uD480\uB2E4\uC6B4"
-  useRange: 2.2
-  exitDistance: 2.2
-  pullSpeed: 1.4
-  pose: {fileID: 920393829}
-  machineAnimState: Scene
-  playerAnimState: 
-  hipsOffsetLocal: {x: 0, y: 0, z: 0}
-  camDistance: 3.2
-  camYawOffset: 0
-  fullPullTime: 0.5
-  targetReps: 10
-  promptBanner: {fileID: 0}
-  promptLabel: {fileID: 0}
-  exerciseHudRoot: {fileID: 0}
-  hudTitleText: {fileID: 0}
-  hudSubText: {fileID: 0}
-  strengthFill: {fileID: 0}
-  strengthValueText: {fileID: 0}
-  pullButton: {fileID: 0}
-  pullButtonLabel: {fileID: 0}
-  stopButton: {fileID: 0}
-  infoCardRoot: {fileID: 0}
-  infoTitleText: {fileID: 0}
-  infoPartText: {fileID: 0}
-  infoHowToText: {fileID: 0}
-  infoCautionText: {fileID: 0}
-  customTargetPart: 
-  customHowToUse: 
-  customSafetyTip: 
-  customHudTip: 
-  customActionVerb: 
-  isContinuousCardio: 0
-  forceDemoHandIK: 0
-  muscleGroupOverride: 0
 --- !u!114 &2051067940
 MonoBehaviour:
   m_ObjectHideFlags: 0
