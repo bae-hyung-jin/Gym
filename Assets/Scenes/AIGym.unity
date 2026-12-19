@@ -1687,6 +1687,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 109719878}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &114968673 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8408746966694936595, guid: e3dff4a312525e245a37cd9e20d81368, type: 3}
+  m_PrefabInstance: {fileID: 2047691868}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &115602145
 GameObject:
   m_ObjectHideFlags: 0
@@ -2151,6 +2156,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &181734312 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -1608348135933480661, guid: a9d41e7b82c34f6a91b0e4c8d3f25a11, type: 3}
+  m_PrefabInstance: {fileID: 2001288987}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &183142587
 GameObject:
   m_ObjectHideFlags: 0
@@ -2569,6 +2579,8 @@ MonoBehaviour:
   isContinuousCardio: 0
   forceDemoHandIK: 0
   alignLimbsToDemo: 1
+  gripParts: []
+  gripShiftLocal: {x: 0, y: 0, z: 0}
   muscleGroupOverride: 0
 --- !u!95 &211588955
 Animator:
@@ -3193,6 +3205,11 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!4 &282282804 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6724018843911063835, guid: e3dff4a312525e245a37cd9e20d81368, type: 3}
+  m_PrefabInstance: {fileID: 582696762}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &285468645
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4716,6 +4733,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 387434970}
   m_CullTransparentMesh: 1
+--- !u!4 &388254337 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2385301128658683775, guid: e3dff4a312525e245a37cd9e20d81368, type: 3}
+  m_PrefabInstance: {fileID: 582696762}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &391653580
 GameObject:
   m_ObjectHideFlags: 0
@@ -8089,6 +8111,16 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!4 &512414612 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8408746966694936595, guid: e3dff4a312525e245a37cd9e20d81368, type: 3}
+  m_PrefabInstance: {fileID: 582696762}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &514207802 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2385301128658683775, guid: e3dff4a312525e245a37cd9e20d81368, type: 3}
+  m_PrefabInstance: {fileID: 2047691868}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &515604483
 GameObject:
   m_ObjectHideFlags: 0
@@ -9423,6 +9455,8 @@ MonoBehaviour:
   isContinuousCardio: 0
   forceDemoHandIK: 0
   alignLimbsToDemo: 1
+  gripParts: []
+  gripShiftLocal: {x: 0, y: 0, z: 0}
   muscleGroupOverride: 0
 --- !u!95 &559079728
 Animator:
@@ -11430,6 +11464,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2070925441746177912, guid: a1a802ecaf6775746bb2a929fb554ad8, type: 3}
   m_PrefabInstance: {fileID: 628304545}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &630612964 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -7649370946698730498, guid: e3dff4a312525e245a37cd9e20d81368, type: 3}
+  m_PrefabInstance: {fileID: 582696762}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &639209373 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 9ff25c0859854814b91bb7ded41429c6, type: 3}
@@ -11677,6 +11716,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 657123685}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &657865020 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -1608348135933480661, guid: a9d41e7b82c34f6a91b0e4c8d3f25a11, type: 3}
+  m_PrefabInstance: {fileID: 1994003001}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &670499537
 GameObject:
   m_ObjectHideFlags: 0
@@ -12614,6 +12658,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 765584973}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &766206797 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 192468143888427094, guid: a9d41e7b82c34f6a91b0e4c8d3f25a11, type: 3}
+  m_PrefabInstance: {fileID: 2001288987}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &768681091
 GameObject:
   m_ObjectHideFlags: 0
@@ -14973,6 +15022,11 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1995000002}
   m_SourcePrefab: {fileID: 100100000, guid: 5c9b5023a9c1b1849bde5b67d06dc84a, type: 3}
+--- !u!4 &873447582 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -7055165002720479204, guid: a9d41e7b82c34f6a91b0e4c8d3f25a11, type: 3}
+  m_PrefabInstance: {fileID: 1994003001}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &874273536
 GameObject:
   m_ObjectHideFlags: 0
@@ -16945,6 +16999,11 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!4 &990696754 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -2027839298941638266, guid: e3dff4a312525e245a37cd9e20d81368, type: 3}
+  m_PrefabInstance: {fileID: 2047691868}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1006811151
 GameObject:
   m_ObjectHideFlags: 0
@@ -18129,6 +18188,11 @@ CanvasRenderer:
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 9c8295ef85f88c24d83970426f97bcb9, type: 3}
   m_PrefabInstance: {fileID: 285468645}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1086967338 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6724018843911063835, guid: e3dff4a312525e245a37cd9e20d81368, type: 3}
+  m_PrefabInstance: {fileID: 2047691868}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1101697017
 GameObject:
@@ -19781,6 +19845,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1303200861}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
+--- !u!4 &1124372041 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5737255683401602135, guid: e3dff4a312525e245a37cd9e20d81368, type: 3}
+  m_PrefabInstance: {fileID: 2047691868}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1129423781
 GameObject:
   m_ObjectHideFlags: 0
@@ -21420,6 +21489,11 @@ MonoBehaviour:
     - rid: 9220923480925536465
       type: {class: Cube, ns: UnityEngine.ProBuilder.Shapes, asm: Unity.ProBuilder}
       data: 
+--- !u!4 &1243457682 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -7055165002720479204, guid: a9d41e7b82c34f6a91b0e4c8d3f25a11, type: 3}
+  m_PrefabInstance: {fileID: 2001288987}
+  m_PrefabAsset: {fileID: 0}
 --- !u!43 &1248189472
 Mesh:
   m_ObjectHideFlags: 0
@@ -23449,6 +23523,11 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!4 &1349699899 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -7024543670012838772, guid: a9d41e7b82c34f6a91b0e4c8d3f25a11, type: 3}
+  m_PrefabInstance: {fileID: 2001288987}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1353718895 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8944336655422409503, guid: f6d148d888ffbf54b9afe9936dfaec1f, type: 3}
@@ -23770,6 +23849,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1408914604}
   m_CullTransparentMesh: 1
+--- !u!4 &1410292632 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1097365145615216939, guid: a9d41e7b82c34f6a91b0e4c8d3f25a11, type: 3}
+  m_PrefabInstance: {fileID: 1994003001}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1413543690
 GameObject:
   m_ObjectHideFlags: 0
@@ -27403,6 +27487,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9ff25c0859854814b91bb7ded41429c6, type: 3}
+--- !u!4 &1626120293 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -7024543670012838772, guid: a9d41e7b82c34f6a91b0e4c8d3f25a11, type: 3}
+  m_PrefabInstance: {fileID: 1994003001}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1636446793
 GameObject:
   m_ObjectHideFlags: 0
@@ -34674,6 +34763,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1753942873}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &1755151395 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4398695806861388415, guid: a9d41e7b82c34f6a91b0e4c8d3f25a11, type: 3}
+  m_PrefabInstance: {fileID: 1994003001}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1806824949
 GameObject:
   m_ObjectHideFlags: 0
@@ -34705,6 +34799,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1704478870}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &1809208539 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4398695806861388415, guid: a9d41e7b82c34f6a91b0e4c8d3f25a11, type: 3}
+  m_PrefabInstance: {fileID: 2001288987}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1812949117
 GameObject:
   m_ObjectHideFlags: 0
@@ -34963,6 +35062,16 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!4 &1836523113 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 192468143888427094, guid: a9d41e7b82c34f6a91b0e4c8d3f25a11, type: 3}
+  m_PrefabInstance: {fileID: 1994003001}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1841834634 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -2027839298941638266, guid: e3dff4a312525e245a37cd9e20d81368, type: 3}
+  m_PrefabInstance: {fileID: 582696762}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1848859676 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: e3dff4a312525e245a37cd9e20d81368, type: 3}
@@ -35257,6 +35366,11 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!4 &1866537458 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -7649370946698730498, guid: e3dff4a312525e245a37cd9e20d81368, type: 3}
+  m_PrefabInstance: {fileID: 2047691868}
+  m_PrefabAsset: {fileID: 0}
 --- !u!43 &1868397845
 Mesh:
   m_ObjectHideFlags: 0
@@ -36684,6 +36798,11 @@ MeshRenderer:
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 9c8295ef85f88c24d83970426f97bcb9, type: 3}
   m_PrefabInstance: {fileID: 1877467811}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1948042947 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5737255683401602135, guid: e3dff4a312525e245a37cd9e20d81368, type: 3}
+  m_PrefabInstance: {fileID: 582696762}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1949590287
 GameObject:
@@ -48922,6 +49041,8 @@ MonoBehaviour:
   isContinuousCardio: 0
   forceDemoHandIK: 0
   alignLimbsToDemo: 1
+  gripParts: []
+  gripShiftLocal: {x: 0, y: 0, z: 0}
   muscleGroupOverride: 0
 --- !u!114 &1991002002
 MonoBehaviour:
@@ -48976,6 +49097,8 @@ MonoBehaviour:
   isContinuousCardio: 0
   forceDemoHandIK: 0
   alignLimbsToDemo: 1
+  gripParts: []
+  gripShiftLocal: {x: 0, y: 0, z: 0}
   muscleGroupOverride: 0
 --- !u!114 &1991002003
 MonoBehaviour:
@@ -49030,6 +49153,8 @@ MonoBehaviour:
   isContinuousCardio: 0
   forceDemoHandIK: 0
   alignLimbsToDemo: 1
+  gripParts: []
+  gripShiftLocal: {x: 0, y: 0, z: 0}
   muscleGroupOverride: 0
 --- !u!114 &1991002004
 MonoBehaviour:
@@ -49084,6 +49209,8 @@ MonoBehaviour:
   isContinuousCardio: 0
   forceDemoHandIK: 0
   alignLimbsToDemo: 1
+  gripParts: []
+  gripShiftLocal: {x: 0, y: 0, z: 0}
   muscleGroupOverride: 0
 --- !u!114 &1991002005
 MonoBehaviour:
@@ -49138,6 +49265,14 @@ MonoBehaviour:
   isContinuousCardio: 0
   forceDemoHandIK: 0
   alignLimbsToDemo: 1
+  gripParts:
+  - {fileID: 1086967338}
+  - {fileID: 1124372041}
+  - {fileID: 990696754}
+  - {fileID: 1866537458}
+  - {fileID: 114968673}
+  - {fileID: 514207802}
+  gripShiftLocal: {x: 0, y: 0.144, z: -0.035}
   muscleGroupOverride: 0
 --- !u!114 &1991002006
 MonoBehaviour:
@@ -49192,6 +49327,14 @@ MonoBehaviour:
   isContinuousCardio: 0
   forceDemoHandIK: 0
   alignLimbsToDemo: 1
+  gripParts:
+  - {fileID: 282282804}
+  - {fileID: 1948042947}
+  - {fileID: 1841834634}
+  - {fileID: 630612964}
+  - {fileID: 512414612}
+  - {fileID: 388254337}
+  gripShiftLocal: {x: 0, y: 0.144, z: -0.035}
   muscleGroupOverride: 0
 --- !u!1 &1992000001
 GameObject:
@@ -55445,6 +55588,8 @@ MonoBehaviour:
   isContinuousCardio: 0
   forceDemoHandIK: 0
   alignLimbsToDemo: 1
+  gripParts: []
+  gripShiftLocal: {x: 0, y: 0, z: 0}
   muscleGroupOverride: 0
 --- !u!1001 &1994002001
 PrefabInstance:
@@ -55609,6 +55754,8 @@ MonoBehaviour:
   isContinuousCardio: 0
   forceDemoHandIK: 0
   alignLimbsToDemo: 1
+  gripParts: []
+  gripShiftLocal: {x: 0, y: 0, z: 0}
   muscleGroupOverride: 0
 --- !u!1001 &1994003001
 PrefabInstance:
@@ -55773,6 +55920,14 @@ MonoBehaviour:
   isContinuousCardio: 0
   forceDemoHandIK: 0
   alignLimbsToDemo: 1
+  gripParts:
+  - {fileID: 657865020}
+  - {fileID: 1410292632}
+  - {fileID: 1755151395}
+  - {fileID: 1836523113}
+  - {fileID: 1626120293}
+  - {fileID: 873447582}
+  gripShiftLocal: {x: 0, y: 0.1, z: -0.099}
   muscleGroupOverride: 0
 --- !u!1001 &1994004001
 PrefabInstance:
@@ -55937,6 +56092,8 @@ MonoBehaviour:
   isContinuousCardio: 0
   forceDemoHandIK: 0
   alignLimbsToDemo: 1
+  gripParts: []
+  gripShiftLocal: {x: 0, y: 0, z: 0}
   muscleGroupOverride: 0
 --- !u!1001 &1994005001
 PrefabInstance:
@@ -56101,6 +56258,8 @@ MonoBehaviour:
   isContinuousCardio: 0
   forceDemoHandIK: 0
   alignLimbsToDemo: 1
+  gripParts: []
+  gripShiftLocal: {x: 0, y: 0, z: 0}
   muscleGroupOverride: 0
 --- !u!1001 &1994006001
 PrefabInstance:
@@ -56265,6 +56424,8 @@ MonoBehaviour:
   isContinuousCardio: 0
   forceDemoHandIK: 0
   alignLimbsToDemo: 1
+  gripParts: []
+  gripShiftLocal: {x: 0, y: 0, z: 0}
   muscleGroupOverride: 0
 --- !u!1001 &1994007001
 PrefabInstance:
@@ -56429,6 +56590,8 @@ MonoBehaviour:
   isContinuousCardio: 1
   forceDemoHandIK: 0
   alignLimbsToDemo: 1
+  gripParts: []
+  gripShiftLocal: {x: 0, y: 0, z: 0}
   muscleGroupOverride: 0
 --- !u!1001 &1994008001
 PrefabInstance:
@@ -56593,6 +56756,8 @@ MonoBehaviour:
   isContinuousCardio: 0
   forceDemoHandIK: 0
   alignLimbsToDemo: 1
+  gripParts: []
+  gripShiftLocal: {x: 0, y: 0, z: 0}
   muscleGroupOverride: 0
 --- !u!1 &1994009001
 GameObject:
@@ -64193,6 +64358,14 @@ MonoBehaviour:
   isContinuousCardio: 0
   forceDemoHandIK: 0
   alignLimbsToDemo: 1
+  gripParts:
+  - {fileID: 181734312}
+  - {fileID: 2040079806}
+  - {fileID: 1809208539}
+  - {fileID: 766206797}
+  - {fileID: 1349699899}
+  - {fileID: 1243457682}
+  gripShiftLocal: {x: 0, y: 0.1, z: -0.099}
   muscleGroupOverride: 0
 --- !u!95 &2001288992
 Animator:
@@ -64890,6 +65063,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2028649139}
   m_CullTransparentMesh: 1
+--- !u!4 &2040079806 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1097365145615216939, guid: a9d41e7b82c34f6a91b0e4c8d3f25a11, type: 3}
+  m_PrefabInstance: {fileID: 2001288987}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &2047691868
 PrefabInstance:
   m_ObjectHideFlags: 0

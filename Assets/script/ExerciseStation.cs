@@ -53,7 +53,10 @@ public class ExerciseStation : MonoBehaviour
     [SerializeField] string customActionVerb;       // [추가] 인스펙터에서 직접 정할 버튼 문구 (예: 밀기, 모으기, 오르기)
     [SerializeField] bool isContinuousCardio;       // [추가] 천국의 계단처럼 앞으로만 계속 오르는 유산소 기구 체크박스
     [SerializeField] bool forceDemoHandIK = false;  // [수정] 체크 시(또는 벤치프레스 자동) 시범자 손잡이 위치에 2-Bone IK 밀착 (다른 기구는 원래 애니메이션 유지)
-    [SerializeField] bool alignLimbsToDemo = true;  // [추가] 체형이 다른 시범자 기준으로 만든 동작이라도 손·발을 시범자 손·발 자리(손잡이·발판)에 매 프레임 맞춘다
+    [SerializeField] bool alignLimbsToDemo = true;
+    [Header("▼ [손잡이 옮기기] 시범자 몸통이 보미오보다 짧아 손이 안 닿는 기구만 (레그프레스·레그익스텐션)")]
+    [SerializeField] Transform[] gripParts;          // [추가] 운동하는 동안만 옮길 손잡이 부품 (손잡이·끝캡·받침)
+    [SerializeField] Vector3 gripShiftLocal;         // [추가] 기구(machine) 로컬 기준 이동량. 손 IK 목표도 같이 옮긴다  // [추가] 체형이 다른 시범자 기준으로 만든 동작이라도 손·발을 시범자 손·발 자리(손잡이·발판)에 매 프레임 맞춘다
     [SerializeField] MuscleHighlighter.ExerciseMuscleGroup muscleGroupOverride = MuscleHighlighter.ExerciseMuscleGroup.Auto; // [추가] 3D 몸통 색칠 부위 (Auto면 기구 이름으로 자동 판별)
 
     // 운동 중에는 질문 버튼·T키·시점 고정 버튼을 막아 화면 버튼과 겹치지 않게 한다
@@ -82,6 +85,8 @@ public class ExerciseStation : MonoBehaviour
     Transform demoHips;       // 기존 시범 캐릭터 Hips 본 (보미오 앉는 위치 1:1 기준)
     Transform demoLeftForeArm, demoLeftHand, demoRightForeArm, demoRightHand; // [추가] 시범 캐릭터 양손·팔꿈치 본 (손잡이 IK 정렬 기준)
     Transform demoLeftLeg, demoLeftFoot, demoRightLeg, demoRightFoot;         // [추가] 시범 캐릭터 무릎·발 본 (발판·바닥 IK 정렬 기준)
+    Vector3[] gripOrigPos;    // [추가] 옮기기 전 손잡이 부품 위치 (운동이 끝나면 되돌린다)
+    Vector3 gripShiftWorld;   // [추가] 이번 운동에서 손잡이와 손 목표를 옮긴 월드 이동량
     bool demoIsMixamoRig;     // [추가] 동일 Mixamo 보미오 리그 여부 (손목 회전 1:1 복사 가능 판별)
     bool active, wentDown;
     float pull;
@@ -630,6 +635,32 @@ public class ExerciseStation : MonoBehaviour
         cam.transform.LookAt(pivot);
     }
 
+    // 시범자 몸통이 보미오보다 짧은 기구는 엉덩이를 맞추면 보미오 어깨가 높아 옆 손잡이에 손이 안 닿는다.
+    // 운동하는 동안만 손잡이 부품을 보미오 팔이 닿는 자리로 옮기고, 끝나면 되돌린다. 평소 시범자는 원래 손잡이를 잡는다.
+    void ShiftGrips(bool on)
+    {
+        if (gripParts == null || gripParts.Length == 0) { gripShiftWorld = Vector3.zero; return; }
+        if (on)
+        {
+            gripShiftWorld = machine.transform.TransformVector(gripShiftLocal);
+            gripOrigPos = new Vector3[gripParts.Length];
+            for (int i = 0; i < gripParts.Length; i++)
+            {
+                if (gripParts[i] == null) continue;
+                gripOrigPos[i] = gripParts[i].position;
+                gripParts[i].position += gripShiftWorld;
+            }
+        }
+        else
+        {
+            if (gripOrigPos != null)
+                for (int i = 0; i < gripParts.Length && i < gripOrigPos.Length; i++)
+                    if (gripParts[i] != null) gripParts[i].position = gripOrigPos[i];
+            gripOrigPos = null;
+            gripShiftWorld = Vector3.zero;
+        }
+    }
+
     // 시범자는 기구에 맞춰 만든 동작이라 손은 손잡이, 발은 발판·바닥에 있다. 보미오 손·발을 그 자리에 붙여 기구와 같이 움직이게 한다.
     // 시범자 체형이 보미오와 달라도(레그프레스·랫풀다운 등) 손·발이 기구에서 떨어지지 않는다. LateUpdate에서만 부른다.
     void ApplyDemoHandIK()
@@ -639,8 +670,8 @@ public class ExerciseStation : MonoBehaviour
 
         if (demoLeftHand != null && demoRightHand != null)
         {
-            SolveOneArm(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, demoLeftHand, demoLeftForeArm);
-            SolveOneArm(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, demoRightHand, demoRightForeArm);
+            SolveOneArm(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, demoLeftHand, demoLeftForeArm, gripShiftWorld);
+            SolveOneArm(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, demoRightHand, demoRightForeArm, gripShiftWorld);
         }
         if (alignLimbsToDemo && demoLeftFoot != null && demoRightFoot != null)
         {
@@ -650,7 +681,7 @@ public class ExerciseStation : MonoBehaviour
     }
 
     // 팔(어깨-팔꿈치-손)이나 다리(엉덩이-무릎-발) 하나를 목표에 닿게 구부린다. 이름은 팔이지만 다리에도 쓴다.
-    void SolveOneArm(HumanBodyBones upBone, HumanBodyBones loBone, HumanBodyBones handBone, Transform demoHand, Transform demoElbow)
+    void SolveOneArm(HumanBodyBones upBone, HumanBodyBones loBone, HumanBodyBones handBone, Transform demoHand, Transform demoElbow, Vector3 targetShift = default)
     {
         var up = playerAnim.GetBoneTransform(upBone);
         var lo = playerAnim.GetBoneTransform(loBone);
@@ -658,12 +689,13 @@ public class ExerciseStation : MonoBehaviour
         if (up == null || lo == null || ha == null || demoHand == null) return;
 
         float reach = (lo.position - up.position).magnitude + (ha.position - lo.position).magnitude;
-        float dist = Vector3.Distance(up.position, demoHand.position);
+        Vector3 target = demoHand.position + targetShift;
+        float dist = Vector3.Distance(up.position, target);
         // 어깨에서 손 목표까지의 거리가 정상 팔 길이 범위 내일 때만 적용 (비정상 튐 방지)
         if (dist < 0.08f || dist > reach * 1.35f) return;
 
-        Vector3 pole = demoElbow != null ? demoElbow.position : lo.position;
-        TrainerIK.Solve(up, lo, ha, demoHand.position, pole);
+        Vector3 pole = demoElbow != null ? demoElbow.position + targetShift : lo.position;
+        TrainerIK.Solve(up, lo, ha, target, pole);
         if (demoIsMixamoRig) ha.rotation = demoHand.rotation;
     }
 
@@ -726,6 +758,7 @@ public class ExerciseStation : MonoBehaviour
             ? (Vector3?)(demoHips.position + machine.transform.TransformVector(hipsOffsetLocal))
             : null;
         SetDemoVisible(false);
+        ShiftGrips(true);
 
         var faceT = facing != null ? facing : seatPoint;
         var f = Flat(faceT.forward).normalized;
@@ -804,7 +837,8 @@ public class ExerciseStation : MonoBehaviour
         cc.enabled = true; player.enabled = true;
         player.SetExerciseUiHidden(false); // [추가] 시점 고정 버튼 복구
 
-        // 운동이 끝나면 기존 시범 캐릭터를 다시 보이게 하고 시범 애니메이션 재개
+        // 운동이 끝나면 손잡이를 원래 자리로 돌리고, 기존 시범 캐릭터를 다시 보이게 하고 시범 애니메이션 재개
+        ShiftGrips(false);
         SetDemoVisible(true);
         machine.speed = 1f; machine.enabled = true;
         machine.Play(machineAnimState, 0, 0f);
