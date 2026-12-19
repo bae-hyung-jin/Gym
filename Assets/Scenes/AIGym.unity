@@ -2551,7 +2551,7 @@ MonoBehaviour:
   pose: {fileID: 920393829}
   machineAnimState: Scene
   playerAnimState: ArmCurl
-  hipsOffsetLocal: {x: 0, y: 0, z: 0}
+  hipsOffsetLocal: {x: 0.0000000016298151, y: -0.0078125, z: -0.06250001}
   camDistance: 3.7
   camYawOffset: 0
   fullPullTime: 0.5
@@ -2581,6 +2581,14 @@ MonoBehaviour:
   alignLimbsToDemo: 1
   gripParts: []
   gripShiftLocal: {x: 0, y: 0, z: 0}
+  gripFollow: {fileID: 1441777562}
+  gripTargetLeftLocal: {x: -0.002026773, y: 0.001673485, z: 0.002966772}
+  gripTargetRightLocal: {x: 0.002007158, y: 0.00166345, z: 0.002959376}
+  gripRotLeftLocal: {x: 0.9655323, y: -0.04851635, z: -0.01283357, w: -0.2554004}
+  gripRotRightLocal: {x: 0.9657894, y: 0.04380307, z: 0.01157985, w: -0.25534}
+  footShiftLocal: {x: 0.000000001862649, y: 0, z: -0.21093756}
+  gripWristRelax: 0.25
+  spineLeanDeg: 7
   muscleGroupOverride: 0
 --- !u!95 &211588955
 Animator:
@@ -9457,6 +9465,14 @@ MonoBehaviour:
   alignLimbsToDemo: 1
   gripParts: []
   gripShiftLocal: {x: 0, y: 0, z: 0}
+  gripFollow: {fileID: 0}
+  gripTargetLeftLocal: {x: 0, y: 0, z: 0}
+  gripTargetRightLocal: {x: 0, y: 0, z: 0}
+  gripRotLeftLocal: {x: 0, y: 0, z: 0, w: 1}
+  gripRotRightLocal: {x: 0, y: 0, z: 0, w: 1}
+  footShiftLocal: {x: 0, y: 0, z: 0}
+  gripWristRelax: 0.25
+  spineLeanDeg: 0
   muscleGroupOverride: 0
 --- !u!95 &559079728
 Animator:
@@ -12478,6 +12494,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 713600020}
   m_CullTransparentMesh: 1
+--- !u!4 &744021291 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -9129144441674185069, guid: 3876191657a51d641981ecbbe548d1b7, type: 3}
+  m_PrefabInstance: {fileID: 1994001001}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &746383461
 GameObject:
   m_ObjectHideFlags: 0
@@ -24231,6 +24252,11 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!4 &1441777562 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -9129144441674185069, guid: 3876191657a51d641981ecbbe548d1b7, type: 3}
+  m_PrefabInstance: {fileID: 211588950}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1445203682
 GameObject:
   m_ObjectHideFlags: 0
@@ -49043,6 +49069,14 @@ MonoBehaviour:
   alignLimbsToDemo: 1
   gripParts: []
   gripShiftLocal: {x: 0, y: 0, z: 0}
+  gripFollow: {fileID: 0}
+  gripTargetLeftLocal: {x: 0, y: 0, z: 0}
+  gripTargetRightLocal: {x: 0, y: 0, z: 0}
+  gripRotLeftLocal: {x: 0, y: 0, z: 0, w: 1}
+  gripRotRightLocal: {x: 0, y: 0, z: 0, w: 1}
+  footShiftLocal: {x: 0, y: 0, z: 0}
+  gripWristRelax: 0.25
+  spineLeanDeg: 0
   muscleGroupOverride: 0
 --- !u!114 &1991002002
 MonoBehaviour:
@@ -49099,6 +49133,14 @@ MonoBehaviour:
   alignLimbsToDemo: 1
   gripParts: []
   gripShiftLocal: {x: 0, y: 0, z: 0}
+  gripFollow: {fileID: 0}
+  gripTargetLeftLocal: {x: 0, y: 0, z: 0}
+  gripTargetRightLocal: {x: 0, y: 0, z: 0}
+  gripRotLeftLocal: {x: 0, y: 0, z: 0, w: 1}
+  gripRotRightLocal: {x: 0, y: 0, z: 0, w: 1}
+  footShiftLocal: {x: 0, y: 0, z: 0}
+  gripWristRelax: 0.25
+  spineLeanDeg: 0
   muscleGroupOverride: 0
 --- !u!114 &1991002003
 MonoBehaviour:
@@ -49155,6 +49197,14 @@ MonoBehaviour:
   alignLimbsToDemo: 1
   gripParts: []
   gripShiftLocal: {x: 0, y: 0, z: 0}
+  gripFollow: {fileID: 0}
+  gripTargetLeftLocal: {x: 0, y: 0, z: 0}
+  gripTargetRightLocal: {x: 0, y: 0, z: 0}
+  gripRotLeftLocal: {x: 0, y: 0, z: 0, w: 1}
+  gripRotRightLocal: {x: 0, y: 0, z: 0, w: 1}
+  footShiftLocal: {x: 0, y: 0, z: 0}
+  gripWristRelax: 0.25
+  spineLeanDeg: 0
   muscleGroupOverride: 0
 --- !u!114 &1991002004
 MonoBehaviour:
@@ -49211,6 +49261,14 @@ MonoBehaviour:
   alignLimbsToDemo: 1
   gripParts: []
   gripShiftLocal: {x: 0, y: 0, z: 0}
+  gripFollow: {fileID: 0}
+  gripTargetLeftLocal: {x: 0, y: 0, z: 0}
+  gripTargetRightLocal: {x: 0, y: 0, z: 0}
+  gripRotLeftLocal: {x: 0, y: 0, z: 0, w: 1}
+  gripRotRightLocal: {x: 0, y: 0, z: 0, w: 1}
+  footShiftLocal: {x: 0, y: 0, z: 0}
+  gripWristRelax: 0.25
+  spineLeanDeg: 0
   muscleGroupOverride: 0
 --- !u!114 &1991002005
 MonoBehaviour:
@@ -49273,6 +49331,14 @@ MonoBehaviour:
   - {fileID: 114968673}
   - {fileID: 514207802}
   gripShiftLocal: {x: 0, y: 0.144, z: -0.035}
+  gripFollow: {fileID: 0}
+  gripTargetLeftLocal: {x: 0, y: 0, z: 0}
+  gripTargetRightLocal: {x: 0, y: 0, z: 0}
+  gripRotLeftLocal: {x: 0, y: 0, z: 0, w: 1}
+  gripRotRightLocal: {x: 0, y: 0, z: 0, w: 1}
+  footShiftLocal: {x: 0, y: 0, z: 0}
+  gripWristRelax: 0.25
+  spineLeanDeg: 0
   muscleGroupOverride: 0
 --- !u!114 &1991002006
 MonoBehaviour:
@@ -49335,6 +49401,14 @@ MonoBehaviour:
   - {fileID: 512414612}
   - {fileID: 388254337}
   gripShiftLocal: {x: 0, y: 0.144, z: -0.035}
+  gripFollow: {fileID: 0}
+  gripTargetLeftLocal: {x: 0, y: 0, z: 0}
+  gripTargetRightLocal: {x: 0, y: 0, z: 0}
+  gripRotLeftLocal: {x: 0, y: 0, z: 0, w: 1}
+  gripRotRightLocal: {x: 0, y: 0, z: 0, w: 1}
+  footShiftLocal: {x: 0, y: 0, z: 0}
+  gripWristRelax: 0.25
+  spineLeanDeg: 0
   muscleGroupOverride: 0
 --- !u!1 &1992000001
 GameObject:
@@ -55560,7 +55634,7 @@ MonoBehaviour:
   pose: {fileID: 920393829}
   machineAnimState: Scene
   playerAnimState: ArmCurl
-  hipsOffsetLocal: {x: 0, y: 0, z: 0}
+  hipsOffsetLocal: {x: 0.0000000016298151, y: -0.0078125, z: -0.06250001}
   camDistance: 3.7
   camYawOffset: 0
   fullPullTime: 0.5
@@ -55590,6 +55664,14 @@ MonoBehaviour:
   alignLimbsToDemo: 1
   gripParts: []
   gripShiftLocal: {x: 0, y: 0, z: 0}
+  gripFollow: {fileID: 744021291}
+  gripTargetLeftLocal: {x: -0.002026773, y: 0.001673485, z: 0.002966772}
+  gripTargetRightLocal: {x: 0.002007158, y: 0.00166345, z: 0.002959376}
+  gripRotLeftLocal: {x: 0.9655323, y: -0.04851635, z: -0.01283357, w: -0.2554004}
+  gripRotRightLocal: {x: 0.9657894, y: 0.04380307, z: 0.01157985, w: -0.25534}
+  footShiftLocal: {x: 0.000000001862649, y: 0, z: -0.21093756}
+  gripWristRelax: 0.25
+  spineLeanDeg: 7
   muscleGroupOverride: 0
 --- !u!1001 &1994002001
 PrefabInstance:
@@ -55756,6 +55838,14 @@ MonoBehaviour:
   alignLimbsToDemo: 1
   gripParts: []
   gripShiftLocal: {x: 0, y: 0, z: 0}
+  gripFollow: {fileID: 0}
+  gripTargetLeftLocal: {x: 0, y: 0, z: 0}
+  gripTargetRightLocal: {x: 0, y: 0, z: 0}
+  gripRotLeftLocal: {x: 0, y: 0, z: 0, w: 1}
+  gripRotRightLocal: {x: 0, y: 0, z: 0, w: 1}
+  footShiftLocal: {x: 0, y: 0, z: 0}
+  gripWristRelax: 0.25
+  spineLeanDeg: 0
   muscleGroupOverride: 0
 --- !u!1001 &1994003001
 PrefabInstance:
@@ -55928,6 +56018,14 @@ MonoBehaviour:
   - {fileID: 1626120293}
   - {fileID: 873447582}
   gripShiftLocal: {x: 0, y: 0.1, z: -0.099}
+  gripFollow: {fileID: 0}
+  gripTargetLeftLocal: {x: 0, y: 0, z: 0}
+  gripTargetRightLocal: {x: 0, y: 0, z: 0}
+  gripRotLeftLocal: {x: 0, y: 0, z: 0, w: 1}
+  gripRotRightLocal: {x: 0, y: 0, z: 0, w: 1}
+  footShiftLocal: {x: 0, y: 0, z: 0}
+  gripWristRelax: 0.25
+  spineLeanDeg: 0
   muscleGroupOverride: 0
 --- !u!1001 &1994004001
 PrefabInstance:
@@ -56094,6 +56192,14 @@ MonoBehaviour:
   alignLimbsToDemo: 1
   gripParts: []
   gripShiftLocal: {x: 0, y: 0, z: 0}
+  gripFollow: {fileID: 0}
+  gripTargetLeftLocal: {x: 0, y: 0, z: 0}
+  gripTargetRightLocal: {x: 0, y: 0, z: 0}
+  gripRotLeftLocal: {x: 0, y: 0, z: 0, w: 1}
+  gripRotRightLocal: {x: 0, y: 0, z: 0, w: 1}
+  footShiftLocal: {x: 0, y: 0, z: 0}
+  gripWristRelax: 0.25
+  spineLeanDeg: 0
   muscleGroupOverride: 0
 --- !u!1001 &1994005001
 PrefabInstance:
@@ -56260,6 +56366,14 @@ MonoBehaviour:
   alignLimbsToDemo: 1
   gripParts: []
   gripShiftLocal: {x: 0, y: 0, z: 0}
+  gripFollow: {fileID: 0}
+  gripTargetLeftLocal: {x: 0, y: 0, z: 0}
+  gripTargetRightLocal: {x: 0, y: 0, z: 0}
+  gripRotLeftLocal: {x: 0, y: 0, z: 0, w: 1}
+  gripRotRightLocal: {x: 0, y: 0, z: 0, w: 1}
+  footShiftLocal: {x: 0, y: 0, z: 0}
+  gripWristRelax: 0.25
+  spineLeanDeg: 0
   muscleGroupOverride: 0
 --- !u!1001 &1994006001
 PrefabInstance:
@@ -56426,6 +56540,14 @@ MonoBehaviour:
   alignLimbsToDemo: 1
   gripParts: []
   gripShiftLocal: {x: 0, y: 0, z: 0}
+  gripFollow: {fileID: 0}
+  gripTargetLeftLocal: {x: 0, y: 0, z: 0}
+  gripTargetRightLocal: {x: 0, y: 0, z: 0}
+  gripRotLeftLocal: {x: 0, y: 0, z: 0, w: 1}
+  gripRotRightLocal: {x: 0, y: 0, z: 0, w: 1}
+  footShiftLocal: {x: 0, y: 0, z: 0}
+  gripWristRelax: 0.25
+  spineLeanDeg: 0
   muscleGroupOverride: 0
 --- !u!1001 &1994007001
 PrefabInstance:
@@ -56592,6 +56714,14 @@ MonoBehaviour:
   alignLimbsToDemo: 1
   gripParts: []
   gripShiftLocal: {x: 0, y: 0, z: 0}
+  gripFollow: {fileID: 0}
+  gripTargetLeftLocal: {x: 0, y: 0, z: 0}
+  gripTargetRightLocal: {x: 0, y: 0, z: 0}
+  gripRotLeftLocal: {x: 0, y: 0, z: 0, w: 1}
+  gripRotRightLocal: {x: 0, y: 0, z: 0, w: 1}
+  footShiftLocal: {x: 0, y: 0, z: 0}
+  gripWristRelax: 0.25
+  spineLeanDeg: 0
   muscleGroupOverride: 0
 --- !u!1001 &1994008001
 PrefabInstance:
@@ -56758,6 +56888,14 @@ MonoBehaviour:
   alignLimbsToDemo: 1
   gripParts: []
   gripShiftLocal: {x: 0, y: 0, z: 0}
+  gripFollow: {fileID: 0}
+  gripTargetLeftLocal: {x: 0, y: 0, z: 0}
+  gripTargetRightLocal: {x: 0, y: 0, z: 0}
+  gripRotLeftLocal: {x: 0, y: 0, z: 0, w: 1}
+  gripRotRightLocal: {x: 0, y: 0, z: 0, w: 1}
+  footShiftLocal: {x: 0, y: 0, z: 0}
+  gripWristRelax: 0.25
+  spineLeanDeg: 0
   muscleGroupOverride: 0
 --- !u!1 &1994009001
 GameObject:
@@ -64366,6 +64504,14 @@ MonoBehaviour:
   - {fileID: 1349699899}
   - {fileID: 1243457682}
   gripShiftLocal: {x: 0, y: 0.1, z: -0.099}
+  gripFollow: {fileID: 0}
+  gripTargetLeftLocal: {x: 0, y: 0, z: 0}
+  gripTargetRightLocal: {x: 0, y: 0, z: 0}
+  gripRotLeftLocal: {x: 0, y: 0, z: 0, w: 1}
+  gripRotRightLocal: {x: 0, y: 0, z: 0, w: 1}
+  footShiftLocal: {x: 0, y: 0, z: 0}
+  gripWristRelax: 0.25
+  spineLeanDeg: 0
   muscleGroupOverride: 0
 --- !u!95 &2001288992
 Animator:

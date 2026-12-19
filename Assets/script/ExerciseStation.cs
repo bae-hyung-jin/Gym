@@ -53,10 +53,19 @@ public class ExerciseStation : MonoBehaviour
     [SerializeField] string customActionVerb;       // [추가] 인스펙터에서 직접 정할 버튼 문구 (예: 밀기, 모으기, 오르기)
     [SerializeField] bool isContinuousCardio;       // [추가] 천국의 계단처럼 앞으로만 계속 오르는 유산소 기구 체크박스
     [SerializeField] bool forceDemoHandIK = false;  // [수정] 체크 시(또는 벤치프레스 자동) 시범자 손잡이 위치에 2-Bone IK 밀착 (다른 기구는 원래 애니메이션 유지)
-    [SerializeField] bool alignLimbsToDemo = true;
+    [SerializeField] bool alignLimbsToDemo = true;   // [추가] 체형이 다른 시범자 기준으로 만든 동작이라도 손·발을 시범자 손·발 자리(손잡이·발판)에 매 프레임 맞춘다
     [Header("▼ [손잡이 옮기기] 시범자 몸통이 보미오보다 짧아 손이 안 닿는 기구만 (레그프레스·레그익스텐션)")]
     [SerializeField] Transform[] gripParts;          // [추가] 운동하는 동안만 옮길 손잡이 부품 (손잡이·끝캡·받침)
-    [SerializeField] Vector3 gripShiftLocal;         // [추가] 기구(machine) 로컬 기준 이동량. 손 IK 목표도 같이 옮긴다  // [추가] 체형이 다른 시범자 기준으로 만든 동작이라도 손·발을 시범자 손·발 자리(손잡이·발판)에 매 프레임 맞춘다
+    [SerializeField] Vector3 gripShiftLocal;         // [추가] 기구(machine) 로컬 기준 이동량. 손 IK 목표도 같이 옮긴다
+    [Header("▼ [앉은 자세·손잡이] 시범자 자세가 기구와 안 맞는 기구만 (암컬)")]
+    [SerializeField] Transform gripFollow;           // [추가] 손이 따라갈 움직이는 손잡이 부품. 비우면 시범자 손을 따른다
+    [SerializeField] Vector3 gripTargetLeftLocal;    // [추가] gripFollow 로컬 기준 왼손목 목표 (손바닥이 손잡이를 감싸는 자리)
+    [SerializeField] Vector3 gripTargetRightLocal;   // [추가] gripFollow 로컬 기준 오른손목 목표
+    [SerializeField] Quaternion gripRotLeftLocal = Quaternion.identity;  // [추가] gripFollow 기준 왼손 회전 (손잡이를 감싼 손 모양 유지)
+    [SerializeField] Quaternion gripRotRightLocal = Quaternion.identity; // [추가] gripFollow 기준 오른손 회전
+    [SerializeField] Vector3 footShiftLocal;         // [추가] 기구 로컬 기준 발 목표 이동량 (발을 의자 쪽으로 당겨 무릎을 굽힌다)
+    [SerializeField, Range(0f, 1f)] float gripWristRelax = 0.25f; // [추가] 손을 손잡이에 붙이는 정도 (0=손잡이와 같이 돎, 1=손목 각도 고정)
+    [SerializeField] float spineLeanDeg;             // [추가] 허리·가슴 마디마다 앞으로 더 굽히는 각도 (등을 말아 어깨를 패드 윗모서리로 내린다)
     [SerializeField] MuscleHighlighter.ExerciseMuscleGroup muscleGroupOverride = MuscleHighlighter.ExerciseMuscleGroup.Auto; // [추가] 3D 몸통 색칠 부위 (Auto면 기구 이름으로 자동 판별)
 
     // 운동 중에는 질문 버튼·T키·시점 고정 버튼을 막아 화면 버튼과 겹치지 않게 한다
@@ -86,6 +95,13 @@ public class ExerciseStation : MonoBehaviour
     Transform demoLeftForeArm, demoLeftHand, demoRightForeArm, demoRightHand; // [추가] 시범 캐릭터 양손·팔꿈치 본 (손잡이 IK 정렬 기준)
     Transform demoLeftLeg, demoLeftFoot, demoRightLeg, demoRightFoot;         // [추가] 시범 캐릭터 무릎·발 본 (발판·바닥 IK 정렬 기준)
     Vector3[] gripOrigPos;    // [추가] 옮기기 전 손잡이 부품 위치 (운동이 끝나면 되돌린다)
+    // [추가] gripFollow 기구: 시작 자세(pull 0)에서 한 번 잰 손 잡는 모양. 이후 손목 각도와 팔꿈치 방향을 고정해 팔이 튀지 않게 한다
+    bool gripCalibrated;
+    readonly Quaternion[] gripHandRel = new Quaternion[2];   // 아래팔 기준 손 회전 (손목 각도)
+    readonly Vector3[] gripPalmLocal = new Vector3[2];       // 손 뼈 기준 손바닥 점
+    readonly Vector3[] gripAnchorLocal = new Vector3[2];     // 손잡이(gripFollow) 기준 손바닥이 닿는 점
+    readonly Vector3[] gripPoleLocal = new Vector3[2];       // 기구 기준 팔꿈치 방향 점
+    readonly Quaternion[] gripHandOnBar = new Quaternion[2]; // 손잡이 기준 손 회전 (주먹으로 바를 쥔 모양)
     Vector3 gripShiftWorld;   // [추가] 이번 운동에서 손잡이와 손 목표를 옮긴 월드 이동량
     bool demoIsMixamoRig;     // [추가] 동일 Mixamo 보미오 리그 여부 (손목 회전 1:1 복사 가능 판별)
     bool active, wentDown;
@@ -668,15 +684,53 @@ public class ExerciseStation : MonoBehaviour
         bool needIK = alignLimbsToDemo || forceDemoHandIK || (machineName != null && machineName.Contains("벤치프레스"));
         if (!needIK || playerAnim == null || !playerAnim.isHuman) return;
 
+        if (spineLeanDeg != 0f)
+        {
+            // 허리·가슴 마디마다 같은 각도로 굽혀 등을 둥글게 말고, 고개는 그만큼 들어 시선을 유지한다
+            int bent = 0;
+            foreach (var b in new[] { HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest })
+            {
+                var t = playerAnim.GetBoneTransform(b);
+                if (t == null) continue;
+                t.rotation = Quaternion.AngleAxis(spineLeanDeg, player.transform.right) * t.rotation;
+                bent++;
+            }
+            var neck = playerAnim.GetBoneTransform(HumanBodyBones.Neck);
+            if (neck != null && bent > 1) neck.rotation = Quaternion.AngleAxis(-spineLeanDeg * (bent - 1) * 0.6f, player.transform.right) * neck.rotation;
+        }
         if (demoLeftHand != null && demoRightHand != null)
         {
-            SolveOneArm(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, demoLeftHand, demoLeftForeArm, gripShiftWorld);
-            SolveOneArm(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, demoRightHand, demoRightForeArm, gripShiftWorld);
+            if (gripFollow != null)
+            {
+                // 손목 목표를 움직이는 손잡이에 붙여, 반복하는 동안 손바닥이 손잡이를 계속 감싼다
+                SolveGripArm(0, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.LeftMiddleProximal,
+                    gripTargetLeftLocal, gripRotLeftLocal, demoLeftHand, demoLeftForeArm);
+                SolveGripArm(1, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, HumanBodyBones.RightMiddleProximal,
+                    gripTargetRightLocal, gripRotRightLocal, demoRightHand, demoRightForeArm);
+                gripCalibrated = true;
+            }
+            else
+            {
+                SolveOneArm(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, demoLeftHand, demoLeftForeArm, gripShiftWorld);
+                SolveOneArm(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, demoRightHand, demoRightForeArm, gripShiftWorld);
+            }
         }
         if (alignLimbsToDemo && demoLeftFoot != null && demoRightFoot != null)
         {
-            SolveOneArm(HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, demoLeftFoot, demoLeftLeg);
-            SolveOneArm(HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, demoRightFoot, demoRightLeg);
+            if (footShiftLocal != Vector3.zero)
+            {
+                // 발을 옮겨도 무릎 방향은 시범자 무릎(앞쪽)을 그대로 써서 무릎이 앞으로 굽게 한다
+                var fs = machine.transform.TransformVector(footShiftLocal);
+                SolveLimb(HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, demoLeftFoot.position + fs,
+                    demoLeftLeg != null ? demoLeftLeg.position : (Vector3?)null, demoLeftFoot);
+                SolveLimb(HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, demoRightFoot.position + fs,
+                    demoRightLeg != null ? demoRightLeg.position : (Vector3?)null, demoRightFoot);
+            }
+            else
+            {
+                SolveOneArm(HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, demoLeftFoot, demoLeftLeg);
+                SolveOneArm(HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, demoRightFoot, demoRightLeg);
+            }
         }
     }
 
@@ -697,6 +751,64 @@ public class ExerciseStation : MonoBehaviour
         Vector3 pole = demoElbow != null ? demoElbow.position + targetShift : lo.position;
         TrainerIK.Solve(up, lo, ha, target, pole);
         if (demoIsMixamoRig) ha.rotation = demoHand.rotation;
+    }
+
+    // 손잡이를 잡는 팔. 시작 자세(pull 0)에서는 저장해 둔 손목 목표·손 회전으로 잡고, 그 모양(손목 각도, 손바닥 점, 팔꿈치 방향)을 잰다.
+    // 그다음부터는 손목 각도를 되도록 그대로 두고(바 방향만 맞춤) 손바닥 점이 손잡이의 같은 점에 오도록 손목 목표를 다시 계산한다. 팔꿈치는 기구에 고정된 방향으로 굽는다.
+    void SolveGripArm(int i, HumanBodyBones upBone, HumanBodyBones loBone, HumanBodyBones handBone, HumanBodyBones midBone,
+        Vector3 wristLocal, Quaternion rotLocal, Transform demoHand, Transform demoElbow)
+    {
+        var up = playerAnim.GetBoneTransform(upBone);
+        var lo = playerAnim.GetBoneTransform(loBone);
+        var ha = playerAnim.GetBoneTransform(handBone);
+        var mid = playerAnim.GetBoneTransform(midBone);
+        if (up == null || lo == null || ha == null) return;
+        if (!gripCalibrated)
+        {
+            var t = gripFollow.TransformPoint(wristLocal);
+            SolveLimb(upBone, loBone, handBone, t, demoElbow != null ? demoElbow.position + (t - demoHand.position) : (Vector3?)null, null, gripFollow.rotation * rotLocal);
+            var palm = mid != null ? (ha.position + mid.position) * 0.5f : ha.position;
+            gripHandRel[i] = Quaternion.Inverse(lo.rotation) * ha.rotation;
+            gripPalmLocal[i] = Quaternion.Inverse(ha.rotation) * (palm - ha.position);
+            gripAnchorLocal[i] = gripFollow.InverseTransformPoint(palm);
+            gripHandOnBar[i] = Quaternion.Inverse(gripFollow.rotation) * ha.rotation;
+            var away = lo.position - (up.position + ha.position) * 0.5f;
+            gripPoleLocal[i] = machine.transform.InverseTransformPoint(lo.position + (away.sqrMagnitude > 1e-6f ? away.normalized : Vector3.down) * 0.3f);
+            return;
+        }
+        Vector3 anchor = gripFollow.TransformPoint(gripAnchorLocal[i]);
+        Vector3 pole = machine.transform.TransformPoint(gripPoleLocal[i]);
+        Quaternion handRot = GripHandRot(i, lo);
+        for (int k = 0; k < 2; k++)
+        {
+            TrainerIK.Solve(up, lo, ha, anchor - handRot * gripPalmLocal[i], pole);
+            handRot = GripHandRot(i, lo);
+        }
+        ha.rotation = handRot;
+    }
+
+    // 손 회전: 실제로 바를 꽉 쥐면 손은 바 위에서 미끄러지거나 구르지 않는다. 그래서 손은 손잡이와 함께 돈다.
+    // 다만 손목이 시작 자세보다 지나치게 꺾이지 않도록, 아래팔 기준 손목 각도와 비교해 꺾임을 가볍게 덜어 준다.
+    Quaternion GripHandRot(int i, Transform lo)
+    {
+        var onBar = gripFollow.rotation * gripHandOnBar[i];
+        var relaxed = lo.rotation * gripHandRel[i];
+        return Quaternion.Slerp(onBar, relaxed, gripWristRelax);
+    }
+
+    // 목표 점과 무릎·팔꿈치 방향을 직접 받아 팔·다리 하나를 구부린다. 끝 뼈 회전은 시범자 것을 쓴다.
+    void SolveLimb(HumanBodyBones upBone, HumanBodyBones loBone, HumanBodyBones endBone, Vector3 target, Vector3? pole, Transform rotFrom, Quaternion? endRot = null)
+    {
+        var up = playerAnim.GetBoneTransform(upBone);
+        var lo = playerAnim.GetBoneTransform(loBone);
+        var en = playerAnim.GetBoneTransform(endBone);
+        if (up == null || lo == null || en == null) return;
+        float reach = (lo.position - up.position).magnitude + (en.position - lo.position).magnitude;
+        float dist = Vector3.Distance(up.position, target);
+        if (dist < 0.08f || dist > reach * 1.35f) return;
+        TrainerIK.Solve(up, lo, en, target, pole ?? lo.position);
+        if (endRot.HasValue) en.rotation = endRot.Value;
+        else if (demoIsMixamoRig && rotFrom != null) en.rotation = rotFrom.rotation;
     }
 
     static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
@@ -759,6 +871,7 @@ public class ExerciseStation : MonoBehaviour
             : null;
         SetDemoVisible(false);
         ShiftGrips(true);
+        gripCalibrated = false;
 
         var faceT = facing != null ? facing : seatPoint;
         var f = Flat(faceT.forward).normalized;
