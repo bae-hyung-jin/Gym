@@ -53,6 +53,7 @@ public class ExerciseStation : MonoBehaviour
     [SerializeField] string customActionVerb;       // [추가] 인스펙터에서 직접 정할 버튼 문구 (예: 밀기, 모으기, 오르기)
     [SerializeField] bool isContinuousCardio;       // [추가] 천국의 계단처럼 앞으로만 계속 오르는 유산소 기구 체크박스
     [SerializeField] bool forceDemoHandIK = false;  // [수정] 체크 시(또는 벤치프레스 자동) 시범자 손잡이 위치에 2-Bone IK 밀착 (다른 기구는 원래 애니메이션 유지)
+    [SerializeField] bool alignLimbsToDemo = true;  // [추가] 체형이 다른 시범자 기준으로 만든 동작이라도 손·발을 시범자 손·발 자리(손잡이·발판)에 매 프레임 맞춘다
     [SerializeField] MuscleHighlighter.ExerciseMuscleGroup muscleGroupOverride = MuscleHighlighter.ExerciseMuscleGroup.Auto; // [추가] 3D 몸통 색칠 부위 (Auto면 기구 이름으로 자동 판별)
 
     // 운동 중에는 질문 버튼·T키·시점 고정 버튼을 막아 화면 버튼과 겹치지 않게 한다
@@ -80,6 +81,7 @@ public class ExerciseStation : MonoBehaviour
     Renderer[] demoRenderers; // 기존 시범 캐릭터 렌더러 (E키 운동 중 완벽 숨김, 끝나면 복구)
     Transform demoHips;       // 기존 시범 캐릭터 Hips 본 (보미오 앉는 위치 1:1 기준)
     Transform demoLeftForeArm, demoLeftHand, demoRightForeArm, demoRightHand; // [추가] 시범 캐릭터 양손·팔꿈치 본 (손잡이 IK 정렬 기준)
+    Transform demoLeftLeg, demoLeftFoot, demoRightLeg, demoRightFoot;         // [추가] 시범 캐릭터 무릎·발 본 (발판·바닥 IK 정렬 기준)
     bool demoIsMixamoRig;     // [추가] 동일 Mixamo 보미오 리그 여부 (손목 회전 1:1 복사 가능 판별)
     bool active, wentDown;
     float pull;
@@ -144,6 +146,10 @@ public class ExerciseStation : MonoBehaviour
                 if (demoLeftHand == null && tn.EndsWith("LeftHand")) { demoLeftHand = t; if (tn.Contains("mixamorig:")) demoIsMixamoRig = true; }
                 if (demoRightForeArm == null && (tn.EndsWith("RightForeArm") || tn.EndsWith("RightLowerArm"))) demoRightForeArm = t;
                 if (demoRightHand == null && tn.EndsWith("RightHand")) demoRightHand = t;
+                if (demoLeftLeg == null && (tn.EndsWith("LeftLeg") || tn.EndsWith("LeftLowerLeg"))) demoLeftLeg = t;
+                if (demoLeftFoot == null && tn.EndsWith("LeftFoot")) demoLeftFoot = t;
+                if (demoRightLeg == null && (tn.EndsWith("RightLeg") || tn.EndsWith("RightLowerLeg"))) demoRightLeg = t;
+                if (demoRightFoot == null && tn.EndsWith("RightFoot")) demoRightFoot = t;
             }
             foreach (var r in machine.GetComponentsInChildren<Renderer>(true))
             {
@@ -520,7 +526,6 @@ public class ExerciseStation : MonoBehaviour
             {
                 playerAnim.Play(playerAnimState, 0, cardioTime);
                 playerAnim.Update(0f);
-                ApplyDemoHandIK();
             }
             if (muscleHighlighter != null) muscleHighlighter.UpdateHighlight(pull);
 
@@ -549,7 +554,6 @@ public class ExerciseStation : MonoBehaviour
         {
             playerAnim.Play(playerAnimState, 0, pull * fullPullTime);
             playerAnim.Update(0f);
-            ApplyDemoHandIK();
         }
         if (muscleHighlighter != null) muscleHighlighter.UpdateHighlight(pull);
 
@@ -618,23 +622,34 @@ public class ExerciseStation : MonoBehaviour
     void LateUpdate()
     {
         if (!active) return;
+        // 사람 Animator는 이 스크립트의 Update 뒤에 자세를 다시 계산한다. 그래서 손·발 맞춤은 Animator가 끝난 LateUpdate에서 해야 화면에 남는다.
+        if (playerAnim != null && !string.IsNullOrEmpty(playerAnimState)) ApplyDemoHandIK();
         var pivot = seatPoint.position + Vector3.up * 1.12f; // [수정] 헬스장 통합 스케일(1.28x) 기구에 맞춘 3인칭 시선 높이
         var rot = baseRot * Quaternion.Euler(-pitch, yaw + camYawOffset, 0f); // 기구 방향에 맞춘 3인칭 카메라 보정
         cam.transform.position = pivot + rot * new Vector3(0f, 0f, camDistance);
         cam.transform.LookAt(pivot);
     }
 
-    // [수정] 벤치프레스(또는 forceDemoHandIK 체크 기구)에만 선택 적용 + 중복 호출 제거로 암컬 등 타 기구 팔 뻣뻣함 완벽 방지
+    // 시범자는 기구에 맞춰 만든 동작이라 손은 손잡이, 발은 발판·바닥에 있다. 보미오 손·발을 그 자리에 붙여 기구와 같이 움직이게 한다.
+    // 시범자 체형이 보미오와 달라도(레그프레스·랫풀다운 등) 손·발이 기구에서 떨어지지 않는다. LateUpdate에서만 부른다.
     void ApplyDemoHandIK()
     {
-        bool needIK = forceDemoHandIK || (machineName != null && machineName.Contains("벤치프레스"));
+        bool needIK = alignLimbsToDemo || forceDemoHandIK || (machineName != null && machineName.Contains("벤치프레스"));
         if (!needIK || playerAnim == null || !playerAnim.isHuman) return;
-        if (demoLeftHand == null || demoRightHand == null) return;
 
-        SolveOneArm(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, demoLeftHand, demoLeftForeArm);
-        SolveOneArm(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, demoRightHand, demoRightForeArm);
+        if (demoLeftHand != null && demoRightHand != null)
+        {
+            SolveOneArm(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, demoLeftHand, demoLeftForeArm);
+            SolveOneArm(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, demoRightHand, demoRightForeArm);
+        }
+        if (alignLimbsToDemo && demoLeftFoot != null && demoRightFoot != null)
+        {
+            SolveOneArm(HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, demoLeftFoot, demoLeftLeg);
+            SolveOneArm(HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, demoRightFoot, demoRightLeg);
+        }
     }
 
+    // 팔(어깨-팔꿈치-손)이나 다리(엉덩이-무릎-발) 하나를 목표에 닿게 구부린다. 이름은 팔이지만 다리에도 쓴다.
     void SolveOneArm(HumanBodyBones upBone, HumanBodyBones loBone, HumanBodyBones handBone, Transform demoHand, Transform demoElbow)
     {
         var up = playerAnim.GetBoneTransform(upBone);

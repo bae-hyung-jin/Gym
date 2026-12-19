@@ -2541,7 +2541,7 @@ MonoBehaviour:
   pose: {fileID: 920393829}
   machineAnimState: Scene
   playerAnimState: ArmCurl
-  hipsOffsetLocal: {x: 0, y: -0.06, z: 0.02}
+  hipsOffsetLocal: {x: 0, y: 0, z: 0}
   camDistance: 3.7
   camYawOffset: 0
   fullPullTime: 0.5
@@ -2568,6 +2568,7 @@ MonoBehaviour:
   customActionVerb: 
   isContinuousCardio: 0
   forceDemoHandIK: 0
+  alignLimbsToDemo: 1
   muscleGroupOverride: 0
 --- !u!95 &211588955
 Animator:
@@ -9421,6 +9422,7 @@ MonoBehaviour:
   customActionVerb: "\uC811\uAE30"
   isContinuousCardio: 0
   forceDemoHandIK: 0
+  alignLimbsToDemo: 1
   muscleGroupOverride: 0
 --- !u!95 &559079728
 Animator:
@@ -48919,6 +48921,7 @@ MonoBehaviour:
   customActionVerb: 
   isContinuousCardio: 0
   forceDemoHandIK: 0
+  alignLimbsToDemo: 1
   muscleGroupOverride: 0
 --- !u!114 &1991002002
 MonoBehaviour:
@@ -48972,6 +48975,7 @@ MonoBehaviour:
   customActionVerb: 
   isContinuousCardio: 0
   forceDemoHandIK: 0
+  alignLimbsToDemo: 1
   muscleGroupOverride: 0
 --- !u!114 &1991002003
 MonoBehaviour:
@@ -48998,7 +49002,7 @@ MonoBehaviour:
   pose: {fileID: 920393829}
   machineAnimState: Scene
   playerAnimState: LatPulldown
-  hipsOffsetLocal: {x: 0, y: 0.05, z: -0.04}
+  hipsOffsetLocal: {x: 0, y: 0, z: 0}
   camDistance: 4.3
   camYawOffset: 0
   fullPullTime: 0.5
@@ -49025,6 +49029,7 @@ MonoBehaviour:
   customActionVerb: 
   isContinuousCardio: 0
   forceDemoHandIK: 0
+  alignLimbsToDemo: 1
   muscleGroupOverride: 0
 --- !u!114 &1991002004
 MonoBehaviour:
@@ -49051,7 +49056,7 @@ MonoBehaviour:
   pose: {fileID: 920393829}
   machineAnimState: Scene
   playerAnimState: LatPulldown
-  hipsOffsetLocal: {x: 0, y: 0.05, z: -0.04}
+  hipsOffsetLocal: {x: 0, y: 0, z: 0}
   camDistance: 4.3
   camYawOffset: 0
   fullPullTime: 0.5
@@ -49078,6 +49083,7 @@ MonoBehaviour:
   customActionVerb: 
   isContinuousCardio: 0
   forceDemoHandIK: 0
+  alignLimbsToDemo: 1
   muscleGroupOverride: 0
 --- !u!114 &1991002005
 MonoBehaviour:
@@ -49104,7 +49110,7 @@ MonoBehaviour:
   pose: {fileID: 920393829}
   machineAnimState: Scene
   playerAnimState: LegExtension
-  hipsOffsetLocal: {x: 0, y: -0.01, z: -0.01}
+  hipsOffsetLocal: {x: 0, y: 0, z: 0}
   camDistance: 3.8
   camYawOffset: 0
   fullPullTime: 0.5
@@ -49131,6 +49137,7 @@ MonoBehaviour:
   customActionVerb: 
   isContinuousCardio: 0
   forceDemoHandIK: 0
+  alignLimbsToDemo: 1
   muscleGroupOverride: 0
 --- !u!114 &1991002006
 MonoBehaviour:
@@ -49157,7 +49164,7 @@ MonoBehaviour:
   pose: {fileID: 920393829}
   machineAnimState: Scene
   playerAnimState: LegExtension
-  hipsOffsetLocal: {x: 0, y: -0.01, z: -0.01}
+  hipsOffsetLocal: {x: 0, y: 0, z: 0}
   camDistance: 3.8
   camYawOffset: 0
   fullPullTime: 0.5
@@ -49184,6 +49191,7 @@ MonoBehaviour:
   customActionVerb: 
   isContinuousCardio: 0
   forceDemoHandIK: 0
+  alignLimbsToDemo: 1
   muscleGroupOverride: 0
 --- !u!1 &1992000001
 GameObject:
@@ -55409,7 +55417,7 @@ MonoBehaviour:
   pose: {fileID: 920393829}
   machineAnimState: Scene
   playerAnimState: ArmCurl
-  hipsOffsetLocal: {x: 0, y: -0.06, z: 0.02}
+  hipsOffsetLocal: {x: 0, y: 0, z: 0}
   camDistance: 3.7
   camYawOffset: 0
   fullPullTime: 0.5
@@ -55436,6 +55444,7 @@ MonoBehaviour:
   customActionVerb: 
   isContinuousCardio: 0
   forceDemoHandIK: 0
+  alignLimbsToDemo: 1
   muscleGroupOverride: 0
 --- !u!1001 &1994002001
 PrefabInstance:
@@ -55599,6 +55608,7 @@ MonoBehaviour:
   customActionVerb: 
   isContinuousCardio: 0
   forceDemoHandIK: 0
+  alignLimbsToDemo: 1
   muscleGroupOverride: 0
 --- !u!1001 &1994003001
 PrefabInstance:
@@ -55762,6 +55772,7 @@ MonoBehaviour:
   customActionVerb: 
   isContinuousCardio: 0
   forceDemoHandIK: 0
+  alignLimbsToDemo: 1
   muscleGroupOverride: 0
 --- !u!1001 &1994004001
 PrefabInstance:
@@ -55925,6 +55936,7 @@ MonoBehaviour:
   customActionVerb: "\uBAA8\uC73C\uAE30"
   isContinuousCardio: 0
   forceDemoHandIK: 0
+  alignLimbsToDemo: 1
   muscleGroupOverride: 0
 --- !u!1001 &1994005001
 PrefabInstance:
@@ -56088,6 +56100,7 @@ MonoBehaviour:
   customActionVerb: "\uC811\uAE30"
   isContinuousCardio: 0
   forceDemoHandIK: 0
+  alignLimbsToDemo: 1
   muscleGroupOverride: 0
 --- !u!1001 &1994006001
 PrefabInstance:
@@ -56251,6 +56264,7 @@ MonoBehaviour:
   customActionVerb: "\uBC00\uAE30"
   isContinuousCardio: 0
   forceDemoHandIK: 0
+  alignLimbsToDemo: 1
   muscleGroupOverride: 0
 --- !u!1001 &1994007001
 PrefabInstance:
@@ -56414,6 +56428,7 @@ MonoBehaviour:
   customActionVerb: "\uC624\uB974\uAE30"
   isContinuousCardio: 1
   forceDemoHandIK: 0
+  alignLimbsToDemo: 1
   muscleGroupOverride: 0
 --- !u!1001 &1994008001
 PrefabInstance:
@@ -56577,6 +56592,7 @@ MonoBehaviour:
   customActionVerb: "\uBC00\uAE30"
   isContinuousCardio: 0
   forceDemoHandIK: 0
+  alignLimbsToDemo: 1
   muscleGroupOverride: 0
 --- !u!1 &1994009001
 GameObject:
@@ -64176,6 +64192,7 @@ MonoBehaviour:
   customActionVerb: 
   isContinuousCardio: 0
   forceDemoHandIK: 0
+  alignLimbsToDemo: 1
   muscleGroupOverride: 0
 --- !u!95 &2001288992
 Animator:
