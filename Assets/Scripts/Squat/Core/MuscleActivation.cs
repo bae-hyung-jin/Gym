@@ -12,8 +12,8 @@ namespace MiriSquat
         [Tooltip("이 시간 동안 값이 안 오면 끊김으로 본다. WebGL에서는 Firebase로 0.5~1초에 한 번 오므로 3초 이상 (3초보다 작게 넣어도 3초로 씀)")]
         [SerializeField] float disconnectTimeoutSeconds = 3.0f;
         const float MinDisconnectTimeoutSeconds = 3.0f;
-        [SerializeField] float defaultRestValue = 40f;  // 보정 전 기본 휴식값 (2026-12-21 실측 아래팔)
-        [SerializeField] float defaultMaxValue = 300f;  // 보정 전 기본 최대값
+        [SerializeField] float defaultRestValue = 5f;   // 보정 전 기본 휴식값 (2026-12-22 잡음 필터 펌웨어, 아래팔 쉴 때 2~8)
+        [SerializeField] float defaultMaxValue = 100f;  // 보정 전 기본 최대값 (쥘 때 50~100)
 
         public float NormalizedLeft { get; private set; }
         public float NormalizedRight { get; private set; }
