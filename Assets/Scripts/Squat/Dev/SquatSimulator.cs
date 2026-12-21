@@ -82,6 +82,8 @@ namespace MiriSquat
             }
 
             // 10Hz로 가짜 EMG 주입 (움직이거나 앉아 있을 때 값이 상승, 좌우 약간 다르게)
+            // 에디터에서 실제 센서를 읽는 중(PoseBridge Editor Read Real Emg 켜짐)이면 가짜 값은 넣지 않는다
+            if (PoseBridge.Instance.EditorReadsRealEmg) return;
             emgTimer += Time.deltaTime;
             if (emgTimer >= 0.1f)
             {

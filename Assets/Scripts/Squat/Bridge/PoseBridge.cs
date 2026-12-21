@@ -1,6 +1,8 @@
 using System;
+using System.Collections;
 using System.Runtime.InteropServices;
 using UnityEngine;
+using UnityEngine.Networking;
 
 namespace MiriSquat
 {
@@ -16,6 +18,18 @@ namespace MiriSquat
 
         [Header("▼ [디버그 로그]")]
         [SerializeField] bool logIncomingFrames = false;
+
+        // 2026-12-21: WebGL 빌드는 firebase_link.js가 근전도를 넣어 주지만, 에디터에는 그 경로가 없어서
+        // SquatSimulator의 가짜 값만 들어왔다(실제 센서를 꺼도 막대가 움직인 이유).
+        // 에디터에서도 Firebase를 직접 읽어 실제 ESP32 값을 쓴다. 켜 두면 시뮬레이터의 가짜 근전도는 멈춘다.
+        [Header("▼ [에디터에서 실제 근전도(ESP32) 읽기]")]
+        [Tooltip("에디터 플레이 때 Firebase의 실제 근전도를 읽는다. 끄면 예전처럼 시뮬레이터 가짜 값(G 키)을 쓴다. 빌드에는 영향 없음")]
+        [SerializeField] bool editorReadRealEmg = true;
+        [SerializeField] string editorEmgUrl = "https://miriwabom-default-rtdb.asia-southeast1.firebasedatabase.app/stations/station1/emg.json";
+        [SerializeField] float editorPollSeconds = 0.2f;
+
+        // 에디터에서 실제 센서를 읽는 중이면 true (SquatSimulator가 보고 가짜 근전도를 멈춘다)
+        public bool EditorReadsRealEmg => Application.isEditor && editorReadRealEmg;
 
         public event Action<PoseFrame> PoseReceived;
         public event Action<EmgFrame> EmgReceived;
@@ -44,6 +58,55 @@ namespace MiriSquat
             Instance = this;
             poseFpsWindowStart = Time.unscaledTime;
         }
+
+        void Start()
+        {
+#if UNITY_EDITOR
+            if (editorReadRealEmg) StartCoroutine(EditorPollRealEmg());
+#endif
+        }
+
+#if UNITY_EDITOR
+        // 에디터 전용: Firebase REST로 근전도 값을 계속 읽는다. ms(ESP32 시간)가 바뀐 값만 넣으므로
+        // ESP32를 끄면 값이 더 안 들어오고, 3초 뒤 MuscleActivation이 '끊김'으로 본다.
+        IEnumerator EditorPollRealEmg()
+        {
+            long lastMs = long.MinValue;
+            bool first = true;
+            var wait = new WaitForSecondsRealtime(Mathf.Max(0.05f, editorPollSeconds));
+            Debug.Log($"[PoseBridge] 에디터에서 실제 근전도 읽기 시작: {editorEmgUrl}");
+            while (editorReadRealEmg)
+            {
+                using (var req = UnityWebRequest.Get(editorEmgUrl))
+                {
+                    req.timeout = 3;
+                    yield return req.SendWebRequest();
+                    if (req.result == UnityWebRequest.Result.Success)
+                    {
+                        string json = req.downloadHandler.text;
+                        if (!string.IsNullOrEmpty(json) && json != "null")
+                        {
+                            EmgFrame frame;
+                            try { frame = JsonUtility.FromJson<EmgFrame>(json); }
+                            catch (Exception) { frame = default; }
+                            // 처음 읽은 값은 예전에 남아 있던 값일 수 있어 기준으로만 쓴다
+                            if (first) { lastMs = frame.ms; first = false; }
+                            else if (frame.ms != lastMs)
+                            {
+                                lastMs = frame.ms;
+                                InjectEmg(frame);
+                            }
+                        }
+                    }
+                    else if (logIncomingFrames)
+                    {
+                        Debug.LogWarning($"[PoseBridge] 근전도 읽기 실패: {req.error}");
+                    }
+                }
+                yield return wait;
+            }
+        }
+#endif
 
         void OnEnable()
         {
