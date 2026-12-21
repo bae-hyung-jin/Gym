@@ -21,6 +21,7 @@ constexpr unsigned long SAMPLE_INTERVAL_US = 1000; // 1kHz (1ms)
 constexpr int ENVELOPE_WINDOW = 100;               // 100ms 이동평균 엔벨로프
 constexpr unsigned long SEND_INTERVAL_MS = 125;    // 8Hz (초당 8회 Firebase PUT, 5~10Hz 규격)
 constexpr unsigned long WIFI_RETRY_MS = 5000;
+constexpr float BASELINE_FOLLOW = 0.001f;           // 1ms마다 0.1%씩 = 약 1초에 걸쳐 기준선 따라감
 
 float baselineL = 2048.0f;
 float baselineR = 2048.0f;
@@ -94,6 +95,11 @@ void loop() {
 
     int rawL = analogRead(PIN_EMG_LEFT);
     int rawR = analogRead(PIN_EMG_RIGHT);
+
+    // 기준선(가운데 값)을 천천히 따라가게 함 (약 1초). 센서 가운데 값이 조금씩 흘러가도
+    // 숫자가 혼자 올라가지 않게 한다 (2026-12-21 실측: 가운데 약 1640에서 천천히 이동)
+    baselineL += (rawL - baselineL) * BASELINE_FOLLOW;
+    baselineR += (rawR - baselineR) * BASELINE_FOLLOW;
     int rectL = abs(rawL - (int)baselineL);
     int rectR = abs(rawR - (int)baselineR);
 
