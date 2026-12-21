@@ -6,11 +6,14 @@ namespace MiriSquat
     public class MuscleActivation : MonoBehaviour
     {
         [Header("▼ [정규화·연결 설정]")]
-        [Range(0.05f, 1f)] [SerializeField] float emaAlpha = 0.3f;
-        [SerializeField] float minCalibrationSpan = 200f; // 최소 rest + 200 보장
-        [SerializeField] float disconnectTimeoutSeconds = 1.0f;
-        [SerializeField] float defaultRestValue = 250f;
-        [SerializeField] float defaultMaxValue = 1800f;
+        [Tooltip("값을 부드럽게 만드는 시간(초). 값이 오는 간격과 상관없이 같은 느낌이 나게 시간 기준으로 계산한다. 0이면 받은 값 그대로")]
+        [SerializeField] float smoothingSeconds = 0.15f;
+        [SerializeField] float minCalibrationSpan = 30f; // 최소 rest + 30 보장 (2026-12-21 실측: 휴식 약 40, 주먹 쥠 200 이상)
+        [Tooltip("이 시간 동안 값이 안 오면 끊김으로 본다. WebGL에서는 Firebase로 0.5~1초에 한 번 오므로 3초 이상 (3초보다 작게 넣어도 3초로 씀)")]
+        [SerializeField] float disconnectTimeoutSeconds = 3.0f;
+        const float MinDisconnectTimeoutSeconds = 3.0f;
+        [SerializeField] float defaultRestValue = 40f;  // 보정 전 기본 휴식값 (2026-12-21 실측 아래팔)
+        [SerializeField] float defaultMaxValue = 300f;  // 보정 전 기본 최대값
 
         public float NormalizedLeft { get; private set; }
         public float NormalizedRight { get; private set; }
@@ -67,7 +70,8 @@ namespace MiriSquat
 
         void Update()
         {
-            IsConnected = lastReceiveTime >= 0f && (Time.unscaledTime - lastReceiveTime) <= disconnectTimeoutSeconds;
+            float timeout = Mathf.Max(disconnectTimeoutSeconds, MinDisconnectTimeoutSeconds);
+            IsConnected = lastReceiveTime >= 0f && (Time.unscaledTime - lastReceiveTime) <= timeout;
         }
 
         public void ResetCalibration()
@@ -144,7 +148,9 @@ namespace MiriSquat
 
         void OnEmgReceived(EmgFrame frame)
         {
-            lastReceiveTime = Time.unscaledTime;
+            float now = Time.unscaledTime;
+            float dt = lastReceiveTime >= 0f ? now - lastReceiveTime : 0f;
+            lastReceiveTime = now;
             IsConnected = true;
             RawLeft = frame.l;
             RawRight = frame.r;
@@ -169,8 +175,11 @@ namespace MiriSquat
             float rawNormL = Mathf.Clamp01((frame.l - restL) / spanL);
             float rawNormR = Mathf.Clamp01((frame.r - restR) / spanR);
 
-            NormalizedLeft = emaAlpha * rawNormL + (1f - emaAlpha) * NormalizedLeft;
-            NormalizedRight = emaAlpha * rawNormR + (1f - emaAlpha) * NormalizedRight;
+            // 시간 기준 부드럽게: 값이 0.1초마다 오든 1초마다 오든 같은 반응 속도
+            // (예전엔 받을 때마다 30%씩만 따라가서, 0.6초 간격이면 화면이 2초 가까이 늦었다)
+            float alpha = (smoothingSeconds <= 0f || dt <= 0f) ? 1f : 1f - Mathf.Exp(-dt / smoothingSeconds);
+            NormalizedLeft = alpha * rawNormL + (1f - alpha) * NormalizedLeft;
+            NormalizedRight = alpha * rawNormR + (1f - alpha) * NormalizedRight;
 
             if (recording)
             {

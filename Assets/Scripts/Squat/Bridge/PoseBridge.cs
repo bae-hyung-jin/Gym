@@ -26,7 +26,7 @@ namespace MiriSquat
         public string LastStatus { get; private set; } = "";
 
         public bool PoseAlive => lastPoseTime >= 0f && (Time.unscaledTime - lastPoseTime) <= 1.0f;
-        public bool EmgAlive => lastEmgTime >= 0f && (Time.unscaledTime - lastEmgTime) <= 1.0f;
+        public bool EmgAlive => lastEmgTime >= 0f && (Time.unscaledTime - lastEmgTime) <= 3.0f; // Firebase 경유라 0.5~1초 간격
         public float PoseFps { get; private set; }
 
         float lastPoseTime = -99f;
