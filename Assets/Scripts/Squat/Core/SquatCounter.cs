@@ -29,6 +29,8 @@ namespace MiriSquat
         [SerializeField] float minRepDurationSeconds = 1.2f;
         [SerializeField] float notVisibleHoldSeconds = 0.5f;
         [SerializeField] float feedbackCooldownSeconds = 4.0f;
+        [Tooltip("자세 값이 이 시간 넘게 한 번도 안 오면 카메라가 끊긴 것으로 본다. 사람이 안 보일 때도 0.5초마다 값이 오므로 그보다 길게 둔다")]
+        [SerializeField] float poseSilentSeconds = 1.0f;
 
         public event Action<int> RepCompleted;
         // P2 공개 API: (code, message) — code: hidden | lean | asym | fast | good
@@ -55,6 +57,8 @@ namespace MiriSquat
 
         float lostStartTime = -1f;
         float asymStartTime = -1f;
+        bool everReceivedPose;  // 카메라 없이 진행하는 경우(처음부터 값이 없음)와 도중에 끊긴 경우를 구분한다
+        float silentDuration;   // 마지막 자세 값 뒤로 지난 시간
         string lastFeedbackText = "";
         float lastFeedbackTime = -99f;
 
@@ -81,6 +85,17 @@ namespace MiriSquat
                 PoseBridge.Instance.PoseReceived -= OnPoseReceived;
         }
 
+        // 2026-12-24: 카메라 선이 빠지면 "안 보임(ok:false)"조차 오지 않아 IsTracking이 켜진 채로 남고 30초가 계속 흘렀다.
+        // 값이 끊긴 시간을 직접 재서 "안 보임"과 똑같이 다룬다. (deltaTime을 더하므로 브라우저 탭을 내렸다 와도 한꺼번에 늘지 않는다)
+        void Update()
+        {
+            if (!everReceivedPose) return;
+            silentDuration += Time.deltaTime;
+            if (silentDuration < poseSilentSeconds) return;
+            IsTracking = false;
+            NotVisibleDuration = Mathf.Max(NotVisibleDuration, silentDuration);
+        }
+
         public void ResetCount()
         {
             Count = 0;
@@ -92,6 +107,7 @@ namespace MiriSquat
             lostStartTime = -1f;
             asymStartTime = -1f;
             NotVisibleDuration = 0f;
+            silentDuration = 0f;
             lastFeedbackText = "";
             lastFeedbackTime = -99f;
             records.Clear();
@@ -121,6 +137,8 @@ namespace MiriSquat
         void OnPoseReceived(PoseFrame frame)
         {
             float now = frame.t > 0f ? frame.t : Time.time;
+            everReceivedPose = true;
+            silentDuration = 0f;
 
             // 1순위: 사람 안 보임 (0.5초 이상 시 상태 유지, 카운트 안 함)
             if (!frame.ok)

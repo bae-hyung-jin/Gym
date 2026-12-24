@@ -174,7 +174,10 @@ public class GymTabletGuide : MonoBehaviour
                 || (kw == "스쿼트" && goName.Contains("VSquat"))
                 || (kw == "암컬" && goName.Contains("ArmCurl"))
                 || (kw == "풀업" && goName.Contains("PullUp"))
-                || (kw == "레그프레스" && goName.Contains("PowerLegPress"));
+                || (kw == "레그프레스" && goName.Contains("PowerLegPress"))
+                || (kw == "체스트" && goName.Contains("ChestPress"))
+                || (kw == "랫풀" && goName.Contains("LatPulldown"))
+                || (kw == "익스텐션" && goName.Contains("LegExtension"));
             if (!hit) continue;
 
             st.GetViewpoint(out var pos, out var yaw);
