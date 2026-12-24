@@ -1,0 +1,301 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #10161e;
+  font-family: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+}
+
+#unity-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+#unity-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: #10161e;
+}
+
+#unity-loading-bar {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: #f4f7fb;
+}
+
+.loading-title {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+#unity-progress-bar-empty {
+  width: 340px;
+  height: 18px;
+  background: #233247;
+  border-radius: 9px;
+  overflow: hidden;
+  margin-top: 14px;
+}
+
+#unity-progress-bar-full {
+  width: 0%;
+  height: 100%;
+  background: #ffc531;
+  transition: width 0.15s ease;
+}
+
+/* 오른쪽 아래 웹캠 + 관절 점 미리보기 */
+#miri-preview-wrap {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  width: 240px;
+  height: 180px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid rgba(56, 239, 125, 0.85);
+  background: #000;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  z-index: 20;
+  display: none;
+}
+
+#miri-video,
+#miri-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#miri-perf {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  background: rgba(16, 22, 30, 0.85);
+  color: #38ef7d;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  z-index: 25;
+  display: none;
+}
+
+/* 리모컨 연결 배지. 오른쪽 위 '체험 끝내기 · 요약'(320×66, 기준 1920×1080) 왼쪽에 둔다.
+   그 버튼 왼쪽 끝은 화면 오른쪽에서 약 18.5vw다. 누르면 중앙에 큰 QR 팝업이 열린다. */
+#miri-pair {
+  position: fixed;
+  top: max(14px, calc(1.5vw - 4px));
+  right: calc(18.6vw + 16px);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  font-family: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease, top 0.18s ease, right 0.18s ease;
+}
+
+#miri-pair:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+}
+
+#miri-pair:active {
+  transform: translateY(0);
+}
+
+/* 단계별 클래스가 붙어도 다시 오른쪽 끝으로 보내지 않는다 */
+#miri-pair.offset-gym,
+#miri-pair.offset-station {
+  top: max(14px, calc(1.5vw - 4px));
+  right: calc(18.6vw + 16px);
+}
+
+#miri-pair.waiting {
+  padding: 8px 12px 8px 13px;
+  background: rgba(24, 33, 52, 0.88);
+  color: #fffaf0;
+  border: 1.5px solid rgba(255, 197, 49, 0.72);
+}
+
+#miri-pair.waiting:hover {
+  background: rgba(30, 43, 68, 0.95);
+  border-color: #ffc531;
+}
+
+#miri-pair.paired {
+  padding: 7px 14px;
+  background: rgba(24, 33, 52, 0.78);
+  color: #eef6f1;
+  border: 1px solid rgba(56, 239, 125, 0.55);
+}
+
+#miri-pair.paired:hover {
+  background: rgba(30, 43, 68, 0.92);
+}
+
+#miri-pair .pair-icon {
+  width: 17px;
+  height: 17px;
+  color: #ffc531;
+  flex-shrink: 0;
+}
+
+#miri-pair .pair-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #cfd8e8;
+}
+
+#miri-pair .pair-code {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #ffc531;
+  line-height: 1;
+}
+
+#miri-pair .pair-pill {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: #ffc531;
+  color: #1e2b4a;
+  padding: 3px 7px;
+  border-radius: 999px;
+  line-height: 1;
+}
+
+#miri-pair .pair-dot,
+.pair-modal-status .pair-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #38ef7d;
+  box-shadow: 0 0 6px rgba(56, 239, 125, 0.65);
+  flex-shrink: 0;
+}
+
+#miri-pair .pair-small {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* 중앙 QR 모달 팝업 */
+#miri-pair-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 15, 24, 0.68);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.pair-modal-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 310px;
+  max-width: 90vw;
+  padding: 26px 32px 24px;
+  border-radius: 24px;
+  background: #fffaf0;
+  color: #1e2b4a;
+  box-shadow: 0 22px 56px rgba(0, 0, 0, 0.48);
+}
+
+.pair-modal-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.pair-modal-status.waiting {
+  background: rgba(255, 197, 49, 0.25);
+  color: #8a5a00;
+}
+
+.pair-modal-status.paired {
+  background: rgba(31, 163, 122, 0.16);
+  color: #127053;
+}
+
+.pair-modal-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #5a6680;
+  margin-bottom: 14px;
+}
+
+.pair-modal-qr {
+  padding: 12px;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid rgba(30, 43, 74, 0.1);
+  box-shadow: 0 4px 14px rgba(30, 43, 74, 0.08);
+  margin-bottom: 14px;
+}
+
+.pair-modal-qr svg {
+  display: block;
+  width: 220px;
+  height: 220px;
+}
+
+.pair-modal-code {
+  font-size: 46px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1.1;
+  color: #1e2b4a;
+  margin-bottom: 8px;
+}
+
+.pair-modal-hint {
+  font-size: 15px;
+  line-height: 1.45;
+  color: #5a6680;
+  margin-bottom: 18px;
+}
+
+.pair-modal-close {
+  width: 100%;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 12px;
+  background: #1e2b4a;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.pair-modal-close:hover {
+  background: #2c3e66;
+}
