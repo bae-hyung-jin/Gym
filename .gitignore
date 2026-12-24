@@ -132,6 +132,7 @@ Tools/coach-worker/.wrangler/
 # Firebase 설정값 (예시 파일 config.example.js만 올린다)
 /Assets/WebGLTemplates/MiriSquat/miri/config.js
 /Assets/WebGLTemplates/MiriSquat/miri/config.js.meta
+/Tools/remote/config.js
 /Tools/remote2/config.js
 
 # Unity가 폴더 이름에 맞춰 다시 쓰는 설정
