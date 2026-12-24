@@ -64,4 +64,5 @@ AI 트레이너를 에디터에서 쓰려면 `UserSettings/gemini_key.txt`도 �
 | `Tools/esp32_emg/` | 센서 펌웨어 |
 | `Tools/remote/`, `Tools/remote2/` | 아이패드 리모컨 |
 | `Tools/server/`, `Tools/pi/` | 서버와 라즈베리파이 배포 |
+| `Blender/` | 메인 화면을 만든 블렌더 파일 |
 | `docs/` | 계획과 설명 |
