@@ -134,28 +134,29 @@ public class GeminiClient : MonoBehaviour
     [Serializable] class Response { public Candidate[] candidates; }
 
     // 질문 하나를 보내고 답(또는 오류 문구)을 onDone으로 돌려준다.
-    public void Ask(string question, Action<string> onDone) => StartCoroutine(AskRoutine(question, onDone));
+    // system을 넘기면 기본 역할(systemPrompt: 헬스장 기구 추천 트레이너) 대신 그 역할로 답한다.
+    public void Ask(string question, Action<string> onDone, string system = null) => StartCoroutine(AskRoutine(question, onDone, system));
 
     // 화면에 띄우고 읽어 줄 코칭용: 한국어로만 답하게 하고, 영어·베트남어 같은 라틴 문자 단어가 섞이면 한 번 다시 묻는다.
     // 그래도 섞이면 "[오류] 외국어"를 돌려줘 부르는 쪽이 기구별 기본 문구를 쓰게 한다.
     const string KoreanOnlyRule = "\n반드시 한국어로만 답해. 영어나 베트남어 등 다른 언어 단어는 한 글자도 쓰지 마.";
 
-    public void AskKorean(string question, Action<string> onDone)
+    public void AskKorean(string question, Action<string> onDone, string system = null)
     {
         Ask(question + KoreanOnlyRule, first =>
         {
             if (first.StartsWith("[오류]") || !HasForeignWord(first)) { onDone(first); return; }
             Debug.LogWarning("[GeminiClient] 외국어가 섞여 다시 요청합니다: " + first);
             Ask(question + KoreanOnlyRule, second =>
-                onDone(second.StartsWith("[오류]") || !HasForeignWord(second) ? second : "[오류] 외국어"));
-        });
+                onDone(second.StartsWith("[오류]") || !HasForeignWord(second) ? second : "[오류] 외국어"), system);
+        }, system);
     }
 
     // 라틴 문자(악센트 문자 포함: sâu 등)가 한 글자라도 있으면 true
     public static bool HasForeignWord(string text) =>
         System.Text.RegularExpressions.Regex.IsMatch(text ?? "", "[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]");
 
-    IEnumerator AskRoutine(string question, Action<string> onDone)
+    IEnumerator AskRoutine(string question, Action<string> onDone, string system)
     {
         if (!CanCall)
         {
@@ -164,7 +165,7 @@ public class GeminiClient : MonoBehaviour
             yield break;
         }
 
-        var sysInstr = new Content { parts = new[] { new Part { text = systemPrompt } } };
+        var sysInstr = new Content { parts = new[] { new Part { text = string.IsNullOrEmpty(system) ? systemPrompt : system } } };
         var usrCont  = new[] { new Content { parts = new[] { new Part { text = question } } } };
         long lastCode = 0;
 
