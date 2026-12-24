@@ -17,6 +17,8 @@ flowchart LR
   classDef todo fill:#C0392B,color:#fff,stroke:#C0392B
 ```
 
+지금은 게임 코드보다 먼저 **메인 화면**을 만들고 있어요. 메인 화면 진행률은 **30%** 예요. 자세한 내용은 [docs/메인화면-제작.md](docs/메인화면-제작.md)에 있어요.
+
 단계마다 할 일과 끝나는 기준은 [docs/개발계획.md](docs/개발계획.md)에 있어요.
 
 ## 2. 처음 한 번 할 일
